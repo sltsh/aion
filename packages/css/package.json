@@ -33,5 +33,19 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
-  }
+  },
+  "keywords": [
+    "aion",
+    "theme",
+    "color theme",
+    "css variables",
+    "custom properties",
+    "tailwind",
+    "tailwindcss",
+    "design tokens",
+    "dark theme",
+    "light theme",
+    "oklch"
+  ],
+  "homepage": "https://aion.slt.sh"
 }

@@ -48,6 +48,16 @@ describe('search and sharing metadata', () => {
     });
   }
 
+  it('describes the home page as a free theme in parseable structured data', () => {
+    const html = readFileSync(join(root, 'index.html'), 'utf8');
+    const match = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+    const graph = JSON.parse(match![1]!)['@graph'] as Array<Record<string, unknown>>;
+    const app = graph.find((node) => node['@type'] === 'SoftwareApplication')!;
+    expect(app.url).toBe('https://aion.slt.sh/');
+    expect(app.offers).toMatchObject({ price: '0' });
+    expect(app.sameAs).toContain('https://github.com/sltsh/aion');
+  });
+
   it('publishes the canonical pages through robots.txt and the sitemap', () => {
     const robots = readFileSync(join(root, 'public/robots.txt'), 'utf8');
     const sitemap = readFileSync(join(root, 'public/sitemap.xml'), 'utf8');
