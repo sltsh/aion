@@ -5,6 +5,10 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- A theme file for Ovis with a dark and a light side, generated from the tokens.
+
 ## 1.3.1
 
 ### Changed

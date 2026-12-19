@@ -139,7 +139,7 @@ aion/
   packages/
     tokens/               # @sltsh/aion-tokens — the product
     vscode/               # the .vsix
-    terminal/             # Windows Terminal fragment plus snippet, and the Herdr theme
+    terminal/             # Windows Terminal fragment plus snippet, and the Herdr and Ovis themes
     obsidian/             # writes the root theme.css
     css/                  # custom properties and Tailwind v4 @theme
   .github/workflows/      # ci.yml on every branch (and the site on main), release.yml on an X.Y.Z tag

@@ -46,6 +46,22 @@ Then set `"colorScheme": "Aion"` on a profile.
 into the matching sections of `~/.config/herdr/config.toml`. The build writes the file from
 the tokens, and a test fails when the committed copy differs.
 
+## Ovis
+
+`ovis/aion.json` is a theme file for [Ovis](https://github.com/ovis-sh/ovis) with a dark and
+a light side. Import it under **Settings > Appearance > Theme file > Import**. The build
+writes it from the tokens the VS Code themes use, and a test fails when the committed copy
+differs.
+
+A theme file holds sixteen colours a side, so some VS Code roles have no place in it:
+
+- The accent is blue, not gold, because Ovis draws functions and its accent from one colour.
+- Variables are drawn in the text colour, not coral.
+- On the dark side the terminal keeps xterm's ANSI colours.
+
+Ovis lightens the dark side's dim text and darkens the light side's by a small step, to keep
+it readable on a selected row.
+
 ## Slots
 
 | # | Slot | Hex | # | Slot | Hex |

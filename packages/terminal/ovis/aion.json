@@ -1,0 +1,39 @@
+{
+  "name": "Aion",
+  "dark": {
+    "base00": "#11151c",
+    "base01": "#1e222a",
+    "base02": "#262a32",
+    "base03": "#70757e",
+    "base04": "#848993",
+    "base05": "#a7acb7",
+    "base06": "#e2e8f3",
+    "base07": "#e2e8f3",
+    "base08": "#ed807e",
+    "base09": "#ea955f",
+    "base0A": "#e4c058",
+    "base0B": "#7bce88",
+    "base0C": "#59cdc8",
+    "base0D": "#7db2f7",
+    "base0E": "#bd96e9",
+    "base0F": "#ed807e"
+  },
+  "light": {
+    "base00": "#f6f8fd",
+    "base01": "#e7eaef",
+    "base02": "#dee1e7",
+    "base03": "#7c7f84",
+    "base04": "#64666b",
+    "base05": "#505357",
+    "base06": "#16181c",
+    "base07": "#16181c",
+    "base08": "#81071b",
+    "base09": "#8e4200",
+    "base0A": "#6c5400",
+    "base0B": "#006624",
+    "base0C": "#00635d",
+    "base0D": "#1b589f",
+    "base0E": "#6d4596",
+    "base0F": "#a02e34"
+  }
+}
