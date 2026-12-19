@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.4.1
+
 ### Changed
 
 - The lower block of the Aion glyph is blue instead of teal in the logo, the lockups, the
