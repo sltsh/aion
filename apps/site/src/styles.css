@@ -95,10 +95,10 @@ p { color: var(--aion-fg-secondary); max-width: 64ch; }
   0%, 65% { transform: scaleX(0.35); }
   100% { transform: scaleX(1); }
 }
-.stage-terminal { transform-origin: left; width: 1.75rem; background: var(--aion-teal-solid); clip-path: polygon(0 0, 100% 0, calc(100% - 0.1875rem) 100%, 0 100%); }
+.stage-terminal { transform-origin: left; width: 1.75rem; background: var(--aion-blue-solid); clip-path: polygon(0 0, 100% 0, calc(100% - 0.1875rem) 100%, 0 100%); }
 .editor-bar { display: flex; align-items: center; justify-content: space-between; background: var(--aion-bg-raised); color: var(--aion-fg-secondary); padding: 0 1.25rem; font-size: 0.8rem; }
 .editor-tab { padding: 0.8rem 0; border-top: 2px solid var(--aion-gold-solid); color: var(--aion-fg-primary); }
-.editor-badge { margin-left: 1rem; color: var(--aion-teal-solid); }
+.editor-badge { margin-left: 1rem; color: var(--aion-blue-solid); }
 .editor-body { padding: 1.5rem; overflow-x: auto; }
 .editor-body:focus-visible { outline-offset: -3px; }
 .editor-foot { display: flex; justify-content: space-between; padding: 0.65rem 1.25rem; font-size: 0.75rem; color: var(--aion-fg-secondary); border-top: 1px solid var(--aion-border-hairline); }

@@ -43,7 +43,7 @@ export const SITE_PAIRS: readonly { fg: string; bg: string; floor: 4.5 | 3; wher
   { fg: '--aion-gold-solid', bg: '--aion-bg-surface', floor: 4.5, where: 'site links' },
   { fg: '--aion-fg-on-accent', bg: '--aion-gold-solid', floor: 4.5, where: 'primary buttons' },
   { fg: '--aion-fg-on-accent', bg: '--aion-fg-primary', floor: 4.5, where: 'primary button hover' },
-  { fg: '--aion-teal-solid', bg: '--aion-bg-raised', floor: 4.5, where: 'editor badge' },
+  { fg: '--aion-blue-solid', bg: '--aion-bg-raised', floor: 4.5, where: 'editor badge' },
   { fg: '--aion-status-success-solid', bg: '--aion-bg-surface', floor: 4.5, where: 'copy confirmation' },
   { fg: '--aion-border-focus', bg: '--aion-bg-surface', floor: 3, where: 'page focus edge' },
   { fg: '--aion-border-ui', bg: '--aion-bg-raised', floor: 3, where: 'copy control edge' },

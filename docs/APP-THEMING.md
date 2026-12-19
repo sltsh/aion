@@ -17,8 +17,10 @@ To adopt a later palette, replace this guide with the newer copy and recheck the
 
 Keep the main reading area darkest, with panels and navigation raised above it. Use
 neutral surfaces for most of the interface. Gold identifies focus, active navigation
-and occasional primary emphasis; teal is secondary emphasis. Neither should colour
-every border or label. Blue is for links. Violet belongs to syntax, not general chrome.
+and occasional primary emphasis; blue is secondary emphasis, in badges, icons, charts and
+quote bars. Neither should colour every border or label. Blue is also the link colour, so
+reserve blue running text for links. Teal and violet belong to syntax, not general chrome;
+teal may also mark a category, such as an untracked file.
 Preserve meaningful status distinctions instead of making every indicator gold.
 Do not introduce italics in editor syntax rules.
 

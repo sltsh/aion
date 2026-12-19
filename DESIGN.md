@@ -26,7 +26,8 @@ suite. Do not edit a hex value by hand; change the OKLCH definition and regenera
 | | |
 |---|---|
 | Signature | Gold — §5 carries the value |
-| Secondary | Teal — §5 carries the value |
+| Secondary | Blue — §5 carries the value |
+| Teal | Syntax, terminal cyan, git states, VS Code link hover and structure in Obsidian notes. Not an interface accent beside gold. |
 | Base hue | 264° — the same hue as Ayu Dark, at higher lightness |
 | Structure | Raised sidebar: the editor is the darkest surface |
 | Violet | A syntax hue. Five interface keys carry it, listed in §6. |
@@ -721,6 +722,11 @@ Three values per accent: a subtle fill, a border, and a solid.
 | violet | 305° | 0.124 | `#bd96e9` | `#735d8d` | `#291c37` | 7.58 |
 
 Primary text on any solid fill uses the editor colour `#11151c`.
+
+**Gold leads, blue accompanies.** Gold marks focus, the active item and the primary
+action. Blue is the secondary accent: quote bars, badges, icons, charts and secondary
+highlights. Blue also carries links and the info status, so blue running text is always a
+link, and an info message keeps its icon or label rather than relying on the hue.
 
 ## 6. Syntax
 

@@ -334,7 +334,7 @@
   font-size: 10.5px;
 }
 
-.status-branch { color: var(--a-teal); display: flex; align-items: center; gap: 4px; }
+.status-branch { color: var(--a-blue); display: flex; align-items: center; gap: 4px; }
 .status-error { color: var(--status-error-text); display: flex; align-items: center; gap: 4px; }
 .status-warning { color: var(--status-warning-text); display: flex; align-items: center; gap: 4px; }
 .status-language { color: var(--a-gold); }

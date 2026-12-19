@@ -523,6 +523,12 @@ its own green and coral, solved every Light decoration into three tiers by paint
 and added Light-only coverage gutter keys. The approval was recorded as a whole, not item
 by item.
 
+Blue replaced teal as the secondary interface accent on 2026-12-19. No palette value moved,
+but five keys changed in both themes and are a calculation until checked in VS Code:
+`textBlockQuote.border`, `statusBarItem.remoteBackground`,
+`statusBarItem.remoteHoverBackground`, `extensionBadge.remoteBackground` and
+`extensionIcon.verifiedForeground`.
+
 Checked in the applications themselves on 2026-09-05, not in a calculation:
 
 - **VS Code, dense TypeScript and TSX**, semantic highlighting on and off, the six

@@ -59,7 +59,8 @@ coverage, availability and native acceptance.
 | comment | `#98a0af` | | violet, keywords | `#bd96e9` |
 
 Gold is the signature: the cursor, the focus ring, the search hit and the active tab
-marker. Violet is a syntax hue. It reaches five interface keys and no others: the two
+marker. Blue is the secondary accent: quote bars, the remote indicator and extension badges.
+Violet is a syntax hue. It reaches five interface keys and no others: the two
 bracket-cycle steps, the keyword symbol icon that mirrors the syntax colour, `charts.purple`
 where an extension asks for the hue by name, and ANSI slot 13.
 

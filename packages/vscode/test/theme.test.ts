@@ -307,6 +307,8 @@ test('opaque foreground keys clear the floor on the surface they sit on', () => 
     ['editorHoverWidget.foreground', 'editorHoverWidget.background'],
     ['peekViewResult.fileForeground', 'peekViewResult.background'],
     ['statusBarItem.remoteForeground', 'statusBarItem.remoteBackground'],
+    ['statusBarItem.remoteHoverForeground', 'statusBarItem.remoteHoverBackground'],
+    ['extensionBadge.remoteForeground', 'extensionBadge.remoteBackground'],
     ['statusBarItem.errorForeground', 'statusBarItem.errorBackground'],
     ['statusBarItem.warningForeground', 'statusBarItem.warningBackground'],
     ['statusBar.debuggingForeground', 'statusBar.debuggingBackground'],
@@ -396,6 +398,15 @@ test('bracket pairs cycle gold, teal and violet', () => {
   expect(colors['editorBracketHighlight.foreground1']).toBe(colors['editorBracketHighlight.foreground4']);
   expect(colors['editorBracketHighlight.foreground2']).toBe(colors['editorBracketHighlight.foreground5']);
   expect(colors['editorBracketHighlight.foreground3']).toBe(colors['editorBracketHighlight.foreground6']);
+});
+
+test('secondary interface accents are blue and teal stays out of them', () => {
+  const { border, solid } = accentScale('blue');
+  expect(colors['textBlockQuote.border']).toBe(hex(border));
+  for (const key of ['statusBarItem.remoteBackground', 'statusBarItem.remoteHoverBackground',
+    'extensionBadge.remoteBackground', 'extensionIcon.verifiedForeground']) {
+    expect(colors[key], key).toBe(hex(solid));
+  }
 });
 
 test('the six language overrides are present', () => {

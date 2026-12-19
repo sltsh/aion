@@ -150,7 +150,7 @@ export const CONTENT = {
   gateTitle: "Colour with a purpose.",
   gateIntro: "Readable text, clear focus, and decorations that keep code legible.",
   gateScope: "Aion checks contrast across a named set of reading states. It doesn’t claim to cover every state an app can produce.",
-  footerPitch: "Gold, teal, and room to focus.",
+  footerPitch: "Gold, blue, and room to focus.",
   sourceLicense: "Aion source: MIT licensed.",
   fontLicense: "Archivo & Monaspace Neon · SIL Open Font License 1.1",
   footerDesignHint: "The thinking behind the theme",

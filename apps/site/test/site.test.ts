@@ -364,8 +364,8 @@ describe('contrast and claims', () => {
     expect(summary.lowestDecorated).toBe(Math.min(...decorated.map((row) => row.ratio)).toFixed(2));
   });
 
-  it('keeps teal and gold text readable on their actual website surfaces', () => {
-    for (const name of ['teal', 'gold'] as const) {
+  it('keeps gold, blue and teal text readable on their actual website surfaces', () => {
+    for (const name of ['gold', 'blue', 'teal'] as const) {
       const accent = accentScale(name);
       for (const surface of [neutral.editor, neutral.terminal, neutral.widget, accent.subtle]) {
         expect(contrastEmitted(accent.solid, surface), `${name} on website surface`).toBeGreaterThanOrEqual(4.5);

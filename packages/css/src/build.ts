@@ -44,7 +44,7 @@ const BASE = `
   }
 
   a { color: var(--aion-fg-link); }
-  a:hover { color: var(--aion-teal-solid); }
+  a:hover { color: var(--aion-gold-solid); }
 
   hr { border: 0; border-top: 1px solid var(--aion-border-divider); }
 
@@ -68,7 +68,7 @@ const BASE = `
   }
 
   blockquote {
-    border-left: 2px solid var(--aion-teal-border);
+    border-left: 2px solid var(--aion-blue-border);
     color: var(--aion-fg-secondary);
   }
 

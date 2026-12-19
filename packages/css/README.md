@@ -40,6 +40,9 @@ its release status are described in the [Light variant guide](../../docs/LIGHT.m
 | `--aion-overlay-` | `--aion-overlay-selection`, `--aion-overlay-find-match` |
 | `--aion-diff-` | `--aion-diff-added`, `--aion-diff-removed-gutter` |
 
+Gold is the primary accent and blue the secondary one. Blue is also the link colour, so use
+it on fills, icons and borders and keep blue running text for links.
+
 Surfaces stay monotonic in both schemes: `page`, `surface`, `raised`, `input`, `hover`.
 
 ## Tailwind

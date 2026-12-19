@@ -28,11 +28,11 @@ const ESSENTIAL_FOUNDATIONS: readonly ColourDefinition[] = [
 
 const ESSENTIAL_COLOURS: readonly ColourDefinition[] = [
   ['Gold', 'Primary accent', 'gold-solid'],
-  ['Teal', 'Secondary accent', 'teal-solid'],
+  ['Blue', 'Secondary accent & links', 'blue-solid'],
+  ['Teal', 'Operators & escapes', 'teal-solid'],
   ['Coral', 'Errors & variables', 'coral-solid'],
   ['Copper', 'Warnings & numbers', 'copper-solid'],
   ['Green', 'Success & strings', 'green-solid'],
-  ['Blue', 'Links & functions', 'blue-solid'],
   ['Violet', 'Keywords & emphasis', 'violet-solid'],
 ];
 

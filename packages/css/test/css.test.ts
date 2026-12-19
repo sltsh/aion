@@ -103,6 +103,20 @@ test('selected text clears the floor in both schemes', () => {
 // The edge of a control a keyboard user has to find, measured on the field it encloses and
 // on each surface the field can sit on. A ratio against the page alone is how the light
 // border shipped at 2.56:1 against the input it delimits.
+test('blue frames a quote and gold marks a hovered link, readable on every page surface', () => {
+  expect(rule('blockquote')).toContain('var(--aion-blue-border)');
+  expect(rule('a:hover')).toContain('var(--aion-gold-solid)');
+  for (const [name, variables] of [['dark', dark()], ['light', light()]] as const) {
+    for (const surface of ['page', 'surface', 'raised']) {
+      const ratio = contrastEmitted(
+        hexToOklch(variables['--aion-gold-solid']!),
+        hexToOklch(variables[`--aion-bg-${surface}`]!),
+      );
+      expect(ratio, `${name} hovered link on bg-${surface} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+    }
+  }
+});
+
 test('the control rules use a functional border and clear the non-text floor', () => {
   for (const selector of ['input, textarea, select', 'button[data-variant="secondary"]']) {
     expect(rule(selector), selector).toContain('var(--aion-border-ui)');

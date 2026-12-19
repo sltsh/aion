@@ -13,7 +13,7 @@ const preview = (id: string, scheme: 'dark'|'light'): string => {
  if(id==='obsidian')return obsidian(scheme);
  if(id==='vscode'||id==='ovsx')return `<div class="install-editor">${editorSurface()}</div>`;
  if(id==='wt')return `<div class="install-terminal" data-terminal-preview="dark">${CONTENT.terminal.session.map(line=>`<div>${line.map(([slot,text])=>`<span style="color:var(--ansi-${slot.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())})">${escapeHtml(text)}</span>`).join('')}</div>`).join('')}</div>`;
- return `<div class="install-css"><pre>${escapeHtml(CONTENT.install.cssCode)}</pre><div>${['editor','sidebar','widget'].map(name=>`<i style="background:var(--n-${name})"></i>`).join('')}${['gold','teal','blue','violet','coral'].map(name=>`<i style="background:var(--a-${name})"></i>`).join('')}</div></div>`;
+ return `<div class="install-css"><pre>${escapeHtml(CONTENT.install.cssCode)}</pre><div>${['editor','sidebar','widget'].map(name=>`<i style="background:var(--n-${name})"></i>`).join('')}${['gold','blue','teal','violet','coral'].map(name=>`<i style="background:var(--a-${name})"></i>`).join('')}</div></div>`;
 };
 export function renderInstall(flags: SiteFlags): string {
  return `<section class="chapter install-chapter" id="install" aria-labelledby="install-title"><div class="install-heading"><div><span class="chapter-eyebrow">Install</span><h2 id="install-title">${CONTENT.install.title}</h2></div><p>${CONTENT.install.scope}</p></div><div class="install-tiles">${INSTALL.map(target=>{
