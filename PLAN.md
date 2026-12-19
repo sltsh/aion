@@ -524,10 +524,13 @@ and added Light-only coverage gutter keys. The approval was recorded as a whole,
 by item.
 
 Blue replaced teal as the secondary interface accent on 2026-12-19. No palette value moved,
-but five keys changed in both themes and are a calculation until checked in VS Code:
-`textBlockQuote.border`, `statusBarItem.remoteBackground`,
-`statusBarItem.remoteHoverBackground`, `extensionBadge.remoteBackground` and
-`extensionIcon.verifiedForeground`.
+but five keys changed in both themes. VS Code 1.151.0 (Linux, Xvfb) painted the emitted
+blue that day for `textBlockQuote.border` in a Markdown preview,
+`extensionIcon.verifiedForeground` on unselected extension rows, and
+`statusBarItem.remoteBackground` with its hover key. The remote indicator was checked in Dark
+in a simulated remote window and in Light by applying VS Code's own `remote-kind` class. That
+is evidence of rendering, not an owner review. `extensionBadge.remoteBackground` needs a real
+remote extension host and stays a calculation.
 
 Checked in the applications themselves on 2026-09-05, not in a calculation:
 

@@ -14,7 +14,7 @@ the versions follow Semantic Versioning.
 - Blue replaces teal as the secondary accent beside gold. No palette value moved, and teal
   keeps its syntax, terminal, git and Obsidian roles.
   - VS Code: the quote bar, the remote indicator and the extension remote and verified
-    badges are blue. This is calculation only until checked in VS Code.
+    badges are blue. All but the extension remote badge were checked in VS Code.
   - CSS package: the quote bar is blue and a hovered link turns gold.
   - Site: the footer line names blue, and the editor preview shows its branch in blue.
 
