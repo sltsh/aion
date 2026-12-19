@@ -5,6 +5,11 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- The lower block of the Aion glyph is blue instead of teal in the logo, the lockups, the
+  favicons and the VS Code listing icon, to match the secondary accent.
+
 ## 1.4.0
 
 ### Added
