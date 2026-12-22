@@ -59,12 +59,16 @@ describe('where Aion is available', () => {
       expect(file.toString('latin1', 12, 16), src).toBe('VP8 '); expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], src).toEqual([Number(width), Number(height)]);
     }
   });
+  it('names each app above its window, on one ground with it', () => {
+    for (const [id, item] of Object.entries(items(renderInstall({ released: true })))) { const at = ['<h3>', 'class="cut-button"', 'class="app-picture"'].map((part) => item.indexOf(part)); expect(at, id).toEqual([...at].sort((a, b) => a - b)); expect(at[0], id).toBeGreaterThan(0); }
+    expect(readFileSync(`${root}src/styles/install.css`, 'utf8')).toMatch(/\n\.app \{[^}]*background: var\(--n-input\)/);
+  });
   it('keeps the colour of an app on its button, away from its picture', () => {
-    const css = readFileSync(`${root}src/styles/pictures.css`, 'utf8'); expect(css).not.toMatch(/--site-(?:hue|fill)/); expect(css).toMatch(/\.app-picture \{[^}]*background: var\(--n-input\)/);
+    expect(readFileSync(`${root}src/styles/pictures.css`, 'utf8')).not.toMatch(/--site-(?:hue|fill)|\.app-picture \{[^}]*background/);
   });
   it('keeps the pictures silent and out of the way of the button', () => {
     for (const [id, item] of Object.entries(items(renderInstall({ released: true })))) {
-      const picture = item.slice(item.indexOf('<div class="app-picture"'), item.indexOf('<div class="app-text"'));
+      const picture = item.slice(item.indexOf('<div class="app-picture"'));
       expect(picture, id).toContain('aria-hidden="true"'); expect(picture, id).not.toMatch(/<(?:a|button|input|h\d)\b/);
     }
   });

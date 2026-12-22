@@ -40,8 +40,9 @@ the two takes focus at a time. `src/scroll.ts` turns on smooth scrolling for one
 on the page is pressed, so the Tab key and the back button still move at once.
 
 `src/render/scenes.ts` holds one picture per app: a capture of the app running Aion, or a drawing
-where no capture was possible. Every picture stands in a window on the same plain ground, and the
-app's accent stays on its button. `src/styles/pictures.css` is the only sheet that may round a
+where no capture was possible. Each app is one panel: its name, its button, then its window, on the
+same plain ground. Panels beside each other share their rows, so their windows start on one line.
+The app's accent stays on its button. `src/styles/pictures.css` is the only sheet that may round a
 corner or cast a shadow, because it shows other software as it looks.
 
 The site reads emitted CSS tokens, lab palette variables and Obsidian exports, and no source file
@@ -63,6 +64,9 @@ smaller for the VS Code tile. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` and
 the theme file from this repository. Take them again when a theme changes. The terminal, the Open VSX
 editors and the CSS page are drawn in HTML from the tokens.
 `public/aion-word*.webp` are the wordmarks cut to their letters, to stand in a line of text.
+`public/slt-wordmark*.webp` are smaller copies of the official SLT wordmark from slt.sh. SLT's name
+and wordmark are reserved brand assets and not covered by this repository's MIT licence; do not
+redraw or recolour them.
 
 The Vite plugin serves the generated files in `src/downloads.ts` during development and emits
 identical bytes under `/downloads/`: the Windows Terminal fragment, which stays the dark Aion

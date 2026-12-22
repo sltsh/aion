@@ -1,21 +1,23 @@
 /*
- * What stands inside the app tiles. These are pictures of other people's software, so this is the
+ * What stands inside the app panels. These are pictures of other people's software, so this is the
  * one sheet where windows are rounded and cast a shadow; the page around them stays flat and cut.
- * The ground is a plain step away from both the page and the windows. An app's own colour stays on
- * its button, where it cannot be taken for a part of the app.
  */
 /* A layer each: Safari's engine repaints every shadow on each frame of a scroll otherwise, and drops a third of them. */
-.app-picture { will-change: transform; --site-mat: 40px; --site-w7: calc((100cqi - 352px) * 7 / 12 + 192px); --site-w6: calc(50cqi - 16px); position: relative; grid-column: 1 / -1; height: 440px; overflow: hidden; background: var(--n-input); color: var(--n-text-primary); font-size: 16px; line-height: 1.5; }
-/* As tall as VS Code's whole window, and T3 Code's, with the same margin on every side. */
-.app-vscode .app-picture, .app-obsidian .app-picture { height: calc((var(--site-w7) - var(--site-mat) * 2) * .6255 + var(--site-mat) * 2); }
-.app-t3code .app-picture, .app-ovis .app-picture { height: calc((var(--site-w6) - var(--site-mat) * 2) * .75 + var(--site-mat) * 2); }
+.app-picture { will-change: transform; position: relative; min-height: 360px; color: var(--n-text-primary); font-size: 16px; line-height: 1.5; }
+/*
+ * VS Code and T3 Code show their whole window and set the height; the panel beside each fills it.
+ * Written out from the width of 7 and of 6 columns: Safari's engine leaves an aspect-ratio out of a
+ * shared row, and the window then ran into the bottom of its panel.
+ */
+.app-vscode .app-picture { min-height: calc(((100cqi - 352px) * 7 / 12 + 192px - var(--site-mat) * 2) * .6255); }
+.app-t3code .app-picture { min-height: calc((50cqi - 16px - var(--site-mat) * 2) * .75); }
 .app-picture p, .app-picture b, .app-picture span { margin: 0; }
 
-.window { position: absolute; inset: var(--site-mat); overflow: hidden; background: var(--n-editor); border-radius: 10px; box-shadow: 0 0 0 1px var(--n-divider), 0 18px 40px -12px rgb(0 0 0 / .42); }
+.window { position: absolute; inset: 0; overflow: hidden; background: var(--n-editor); border-radius: 10px; box-shadow: 0 0 0 1px var(--n-divider), 0 18px 40px -12px rgb(0 0 0 / .42); }
 .shot { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 
 /* Obsidian's window is nearly square, so it keeps its shape and stands in the middle. */
-.obsidian { inset: var(--site-mat) auto var(--site-mat) 50%; aspect-ratio: 1440 / 1350; transform: translateX(-50%); }
+.obsidian { inset: 0 auto 0 50%; max-width: 100%; aspect-ratio: 1440 / 1350; transform: translateX(-50%); }
 
 /* VS Code: pointing at it moves the cut between its two schemes. */
 /* Only the slide is registered and moves. Where the cut rests depends on the width, and must not animate in a resize. */
@@ -25,8 +27,8 @@
 .shot-half[data-theme="light"] { clip-path: polygon(calc(var(--site-cut) + var(--site-slide) + 20%) 0, 100% 0, 100% 100%, calc(var(--site-cut) + var(--site-slide) - 42.55%) 100%); }
 
 /* Ovis: the desk, and the phone that asks for an answer. */
-.ovis { inset: var(--site-mat) auto auto var(--site-mat); width: 79%; aspect-ratio: 1500 / 1033; }
-.ovis-phone { inset: auto var(--site-mat) var(--site-mat) auto; height: calc(100% - var(--site-mat) * 2.6); aspect-ratio: 390 / 844; border-radius: 22px; box-shadow: 0 0 0 1px var(--n-border), 0 0 0 6px var(--n-sidebar), 0 0 0 7px var(--n-divider), 0 22px 44px -8px rgb(0 0 0 / .5); }
+.ovis { inset: 0 auto auto 0; width: 79%; aspect-ratio: 1500 / 1033; }
+.ovis-phone { inset: auto 6px 6px auto; height: calc(100% - 24px); aspect-ratio: 390 / 844; border-radius: 22px; box-shadow: 0 0 0 1px var(--n-border), 0 0 0 6px var(--n-sidebar), 0 0 0 7px var(--n-divider), 0 22px 44px -8px rgb(0 0 0 / .5); }
 
 /* Windows Terminal. */
 .shell { color: var(--ansi-white); font: 400 15px/1.7 var(--site-mono); }
@@ -62,7 +64,7 @@
 .review-answer span:last-child { background: var(--a-gold); color: var(--aion-fg-on-accent); }
 
 /* CSS and Tailwind: a page of your own, built from the tokens. */
-.app-css .app-picture { height: auto; padding: var(--site-mat); }
+.app-css .app-picture { min-height: 0; }
 .kit { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 20px; font-size: 15px; }
 .kit-card { display: flex; flex-direction: column; gap: 18px; padding: 24px; background: var(--n-editor); border-radius: 16px; box-shadow: 0 0 0 1px var(--n-hairline), 0 12px 28px -14px rgb(0 0 0 / .34); }
 .kit b { font-weight: 600; }
@@ -102,24 +104,27 @@
 @media (hover: hover) { .app-vscode .app-picture:hover { --site-slide: -34%; } }
 @media (prefers-reduced-motion: no-preference) { .app-vscode .app-picture { transition: --site-slide var(--site-scene) var(--site-ease); } }
 @media (max-width: 1100px) {
-  .app-picture { --site-mat: 28px; --site-w7: calc(50cqi - 12px); --site-w6: calc(50cqi - 12px); height: 400px; }
-  .obsidian { inset: var(--site-mat); aspect-ratio: auto; transform: none; }
+  .app-picture { min-height: 344px; }
+  .app-vscode .app-picture, .app-obsidian .app-picture { min-height: calc((50cqi - 12px - var(--site-mat) * 2) * .6255); }
+  .app-t3code .app-picture { min-height: 360px; }
+  .obsidian { inset: 0; aspect-ratio: auto; transform: none; }
   .tide { --site-band: 18px; height: 117px; }
   .review-ask { margin: 10px 20px 4px; padding-block: 6px; font-size: 15px; }
   .kit { grid-template-columns: 1.3fr 1fr; }
   .kit-booking { display: none; }
 }
 @media (max-width: 900px) {
-  /* A whole window would be too small to read here, so it runs past the right edge. */
-  .app-picture, .app-vscode .app-picture, .app-obsidian .app-picture { --site-mat: 20px; height: 380px; }
+  /* A whole window would be too small to read here, so it runs past the right edge of its panel. */
+  .app-picture, .app-vscode .app-picture, .app-obsidian .app-picture, .app-t3code .app-picture { min-height: 340px; }
+  .app-t3code .app-picture, .app-ovis .app-picture { min-height: 390px; }
+  .app-css .app-picture { min-height: 0; }
   .app-vscode .app-picture { --site-cut: 36%; }
   .window { right: auto; width: 544px; }
-  .obsidian { width: 420px; }
+  .obsidian { width: 420px; max-width: none; }
   .t3code { width: 520px; }
   .review-answer { right: auto; left: 20px; }
-  .app-t3code .app-picture, .app-ovis .app-picture { --site-mat: 20px; height: 430px; }
   .ovis { width: 520px; }
-  .ovis-phone { inset: auto var(--site-mat) var(--site-mat) auto; width: auto; height: 360px; }
+  .ovis-phone { inset: auto 6px 6px auto; width: auto; height: 360px; }
 }
 @media (max-width: 760px) { .kit { grid-template-columns: 1fr; } }
 @media (max-width: 480px) {

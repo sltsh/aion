@@ -34,20 +34,23 @@
 .cut-button:focus-visible { outline-color: currentColor; outline-offset: -6px; }
 .cut-button:active { transform: translateY(2px); }
 
-.site-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; border-top: 1px solid var(--n-divider); }
+.site-foot { border-top: 1px solid var(--n-divider); }
 .site-foot nav { display: flex; }
 .site-foot a { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 0 32px; border-right: 1px solid var(--n-divider); font-size: 17px; font-weight: 600; text-decoration: none; }
 .site-foot a:first-child { padding-left: var(--site-gutter); }
 .site-foot a:focus-visible { outline-offset: -4px; }
 .site-foot a .icon { width: 1.25rem; height: 1.25rem; color: var(--a-gold); }
-.site-foot .scheme-toggle { margin-right: var(--site-gutter); }
-.site-foot p { grid-column: 1 / -1; padding: 20px var(--site-gutter) 32px; border-top: 1px solid var(--n-divider); font-size: 15px; color: var(--n-text-secondary); }
+/* The maker's mark, across from the links. It keeps its own colours, so it is not filled with gold like they are. */
+.site-foot .site-maker { margin-left: auto; padding: 0 var(--site-gutter) 0 32px; border-right: 0; border-left: 1px solid var(--n-divider); }
+.maker-wordmark img { width: auto; height: 22px; max-width: none; }
+.site-foot p { padding: 20px var(--site-gutter) 32px; border-top: 1px solid var(--n-divider); font-size: 15px; color: var(--n-text-secondary); }
 
 @media (hover: hover) {
   .site-nav a:hover::after, .cut-button:hover::after { transform: scaleX(1); }
   .source-link:hover { color: var(--a-gold); }
   .scheme-toggle:hover .switch, .hero-base:has(.scheme-toggle:hover) + .hero-far .switch { background: var(--a-gold); }
   .site-foot a:hover { background: var(--a-gold); color: var(--aion-fg-on-accent); }
+  .site-foot .site-maker:hover { background: var(--n-hover); }
   .site-foot a:hover .icon { color: inherit; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -65,10 +68,9 @@
   .site-bar .mark { display: none; }
   .site-bar .site-nav { gap: 18px; }
   .site-bar .site-nav a { font-size: 15px; }
-  .site-foot { grid-template-columns: 1fr; }
   .site-foot nav { flex-direction: column; }
   .site-foot a { min-height: 60px; padding: 0 var(--site-gutter); border-right: 0; border-bottom: 1px solid var(--n-divider); }
-  .site-foot .scheme-toggle { justify-self: start; margin: 20px var(--site-gutter); }
+  .site-foot .site-maker { margin-left: 0; padding: 0 var(--site-gutter); border: 0; }
 }
 @media (max-width: 600px) {
   .site-head { height: 60px; }

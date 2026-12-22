@@ -1,8 +1,15 @@
 .install { padding: 144px var(--site-gutter) 0; scroll-margin-top: -72px; }
 .install h2 { padding-bottom: 56px; }
-/* The tiles measure themselves in cqi, so a picture can be as tall as the window in it needs. */
-.apps { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 80px 32px; }
-.app { grid-column: span 6; display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 24px; --site-fill: var(--site-hue); --site-on: var(--aion-fg-on-accent); }
+/* The panels measure themselves in cqi, so a picture can be as tall as the window in it needs. */
+.apps { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; }
+/*
+ * One panel per app: its name, its button and its window stand on the same ground, name first, so
+ * there is never a question of which picture a name belongs to. The two rows are shared with the
+ * panel beside it, so neighbouring windows start and end on one line.
+ * The ground is a plain step away from both the page and the windows. An app's own colour stays on
+ * its button, where it cannot be taken for a part of the app.
+ */
+.app { --site-mat: 40px; --site-fill: var(--site-hue); --site-on: var(--aion-fg-on-accent); grid-column: span 6; grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 32px; padding: 36px var(--site-mat) var(--site-mat); overflow: hidden; background: var(--n-input); }
 .app-vscode, .app-openvsx { grid-column: span 7; }
 .app-obsidian, .app-terminal { grid-column: span 5; }
 .app-css { grid-column: 1 / -1; }
@@ -14,21 +21,28 @@
 [data-hue="teal"] { --site-hue: var(--a-teal); }
 [data-hue="copper"] { --site-hue: var(--a-copper); }
 
-.app h3 { font-size: clamp(22px, 2vw, 28px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
-.app-text p { max-width: 38ch; margin-top: 8px; font-size: 16px; color: var(--n-text-secondary); }
-.app-text p a { white-space: nowrap; text-decoration-color: var(--n-border); text-underline-offset: 5px; }
+
+.app-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 20px 24px; }
+.app h3 { grid-column: 1 / -1; font-size: clamp(28px, 3vw, 54px); font-weight: 800; font-stretch: var(--site-wide); line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+.app-head p { align-self: center; max-width: 46ch; font-size: 15px; line-height: 1.45; color: var(--n-text-secondary); }
+.app-head p a { white-space: nowrap; text-decoration-color: var(--n-border); text-underline-offset: 4px; }
 .app .cut-button { align-self: start; justify-self: start; min-height: 46px; padding: 0 20px; font-size: 16px; }
 .app .cut-button::after { inset: auto 20px 10px; }
 
-@media (hover: hover) { .app-text a:hover { text-decoration-color: var(--a-gold); } }
+@media (hover: hover) { .app-head p a:hover { text-decoration-color: var(--a-gold); } }
 @media (max-width: 1100px) {
-  .apps { gap: 64px 24px; }
-  .app, .app-vscode, .app-obsidian, .app-terminal, .app-openvsx { grid-column: span 6; grid-template-columns: 1fr; }
+  .apps { gap: 24px; }
+  .app, .app-vscode, .app-obsidian, .app-terminal, .app-openvsx { --site-mat: 28px; grid-column: span 6; row-gap: 24px; padding-top: 28px; }
   .app-css { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .app { --site-mat: 20px; padding-top: 24px; }
+  .app h3 { font-size: clamp(26px, 7.2vw, 34px); }
+  .app-head { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 @media (max-width: 760px) {
   .install { padding-top: 96px; scroll-margin-top: -48px; }
   .install h2 { padding-bottom: 40px; }
-  .apps { gap: 56px; grid-template-columns: minmax(0, 1fr); }
-  .install .app { grid-column: auto; gap: 18px; }
+  .apps { gap: 20px; grid-template-columns: minmax(0, 1fr); }
+  .install .app { grid-column: auto; }
 }

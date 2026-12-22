@@ -709,4 +709,9 @@ current interface. The scheme switch takes the colours of the hero layer it is i
 used to cross it without changing it. On a phone the thin bar shows the logo once, in "Get Aion".
 The line about the name is a footnote.
 
+**Third owner review, same day:** the app names were small, under the pictures and on another ground,
+so it was hard to tell which picture belonged to which app. Each app is now one panel with its name
+large at the top. The footer carries the SLT wordmark in place of the slt.sh link and lost its scheme
+switch, because the bar always shows one.
+
 Owner visual approval remains separate and open.

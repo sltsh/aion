@@ -34,5 +34,8 @@ export function renderHeader(mode: Mode): string {
 /** The header again, thin, for the page below the hero. The client shows one of the two at a time. */
 export const renderBar = (): string => `<div class="site-bar" data-bar>${home}<nav class="site-nav" aria-label="${SHELL.navigation}">${navLinks}</nav><div class="site-controls">${renderToggle()}${sourceLink}</div></div>`;
 
+/** SLT's own artwork, as it is: the brand rules allow no other colours or shapes for it. */
+const maker = `<a class="site-maker" href="${SHELL.maker.href}">${themedImage('maker-wordmark', '/slt-wordmark.webp', '/slt-wordmark-light.webp', SHELL.maker.label, 384, 112)}</a>`;
+
 export const renderFooter = (): string => `<footer class="site-foot"><nav aria-label="${SHELL.footerNavigation}">${SHELL.footer.map(({ href, label, icon: name }) =>
-  `<a href="${href}">${icon(name)}<span>${label}</span></a>`).join('')}</nav>${renderToggle()}<p>${SHELL.licence}</p></footer>`;
+  `<a href="${href}">${icon(name)}<span>${label}</span></a>`).join('')}${maker}</nav><p>${SHELL.licence}</p></footer>`;

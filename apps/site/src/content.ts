@@ -9,9 +9,8 @@ export const SHELL = {
   github: 'Aion on GitHub', darkName: 'Aion', lightName: 'Aion Light',
   nav: [{ id: 'install', label: 'Get Aion' }, { id: 'palette', label: 'Palette' }],
   toggle: { dark: 'Switch to dark', light: 'Switch to light' },
-  footer: [
-    { href: REPO, label: 'GitHub', icon: 'github' }, { href: `${REPO}/blob/main/DESIGN.md`, label: 'Design notes', icon: 'notes' }, { href: 'https://slt.sh/', label: 'slt.sh', icon: 'globe' },
-  ],
+  footer: [{ href: REPO, label: 'GitHub', icon: 'github' }, { href: `${REPO}/blob/main/DESIGN.md`, label: 'Design notes', icon: 'notes' }],
+  maker: { href: 'https://slt.sh/', label: 'SLT, slt.sh' },
   licence: 'MIT licensed. Fonts: Archivo and Monaspace Neon, SIL OFL 1.1.',
 } as const;
 

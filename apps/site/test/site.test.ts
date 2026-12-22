@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
@@ -189,8 +189,8 @@ describe('the page', () => {
     }
     expect(landing(FLAGS)).toMatch(/<h2 id="install-title">One <span class="theme-image word-logo">/);
   });
-  it('offers the scheme switch in the header, the bar and the footer, once the client can work it', () => {
-    for (const part of [renderHeader('live'), renderBar(), renderFooter()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="[^"]+" hidden>/g)).toHaveLength(1);
+  it('offers the scheme switch in the header and the bar, once the client can work it', () => {
+    expect(renderFooter()).not.toContain('scheme-toggle'); for (const part of [renderHeader('live'), renderBar()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="[^"]+" hidden>/g)).toHaveLength(1);
     const face = (html: string) => /<span class="switch".*?<\/svg><\/span>/s.exec(html)![0]; expect(face(renderHeader('picture'))).toBe(face(renderHeader('live')));
     // No scheme of its own: the seam recolours it because each layer paints it in the colours of that layer.
     expect(face(renderHeader('live'))).not.toContain('data-theme');
@@ -198,6 +198,13 @@ describe('the page', () => {
   it('gives every footer link an icon beside its name', () => {
     const links = [...renderFooter().matchAll(/<a href="([^"]+)"><svg class="icon"[^>]+><path d="[^"]+" \/><\/svg><span>([^<]+)<\/span><\/a>/g)];
     expect(links.map((match) => match.slice(1, 3))).toEqual(SHELL.footer.map(({ href, label }) => [href, label]));
+  });
+  it('signs the footer with the SLT wordmark in both schemes', () => {
+    const maker = /<a class="site-maker" href="https:\/\/slt\.sh\/">.*?<\/a>/s.exec(renderFooter())![0], images = [...maker.matchAll(/data-theme-asset="(dark|light)" src="([^"]+)" alt="([^"]+)"/g)].map((match) => match.slice(1));
+    expect(images).toEqual([['dark', '/slt-wordmark.webp', SHELL.maker.label], ['light', '/slt-wordmark-light.webp', SHELL.maker.label]]);
+    for (const [, src] of images) expect(existsSync(join(root, 'public', src!)), src).toBe(true);
+    // The brand allows the artwork as it is: no filter, blend or mask may recolour it.
+    expect(readFileSync(join(root, 'src/styles/shell.css'), 'utf8')).not.toMatch(/maker[^{]*\{[^}]*(?:filter|mask|blend|opacity)/);
   });
   it('gives every header and footer target 44px', () => {
     const css = readFileSync(join(root, 'src/styles/shell.css'), 'utf8');
