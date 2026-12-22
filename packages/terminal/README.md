@@ -62,6 +62,26 @@ A theme file holds sixteen colours a side, so some VS Code roles have no place i
 Ovis lightens the dark side's dim text and darkens the light side's by a small step, to keep
 it readable on a selected row.
 
+## T3 Code
+
+`t3code/aion.json` is a theme file for [T3 Code](https://github.com/pingdotgg/t3code) 0.1.17
+with a dark and a light side, on the web and desktop apps. Import it under **Settings >
+Appearance > Add theme > Choose files**. To take a newer copy, import it again and pick
+**Update existing**. The build writes the file from the tokens, and a test fails when the
+committed copy differs.
+
+You can also publish it from the server, by copying it to `~/.t3/userdata/themes/aion.json`
+and running `t3 theme set aion`. T3 Code drops the syntax colours from a published theme, so
+import it if you want code in Aion's colours too.
+
+T3 Code leaves a few things out of a theme's reach:
+
+- The terminal keeps T3 Code's own ANSI colours. Its background, text, caret and selection
+  are Aion's.
+- The mobile app does not read theme files.
+- Changed lines in a diff are fainter than the theme asks for, because T3 Code mixes their
+  colour into the background twice.
+
 ## Slots
 
 | # | Slot | Hex | # | Slot | Hex |

@@ -5,6 +5,11 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- A theme file for T3 Code with a dark and a light side, generated from the tokens. It was
+  checked in T3 Code 0.1.17 in Chromium.
+
 ## 1.4.1
 
 ### Changed

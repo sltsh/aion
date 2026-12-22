@@ -29,6 +29,7 @@ export {
 export type { StatusScale } from './status.js';
 export { status, statusLight } from './status.js';
 export { obsidianLightSelection, obsidianLightHighlight, obsidianLightActiveRow, obsidianLightLink, obsidianCodeBackground, obsidianPink, obsidianHoverEdge } from './obsidian.js';
+export { t3codeDiffMark } from './t3code.js';
 
 export {
   bg, fg, border, syntax, accent, brackets, semantic, BOUNDARY_PAIRS,

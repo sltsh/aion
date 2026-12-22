@@ -139,7 +139,7 @@ aion/
   packages/
     tokens/               # @sltsh/aion-tokens — the product
     vscode/               # the .vsix
-    terminal/             # Windows Terminal fragment plus snippet, and the Herdr and Ovis themes
+    terminal/             # Windows Terminal fragment plus snippet, and the Herdr, Ovis and T3 Code themes
     obsidian/             # writes the root theme.css
     css/                  # custom properties and Tailwind v4 @theme
   .github/workflows/      # ci.yml on every branch (and the site on main), release.yml on an X.Y.Z tag
@@ -558,6 +558,10 @@ the same day.
 The listing screenshots, `screenshots/vscode-{dark,light}.png`, are VS Code
 1.139.1 renders of both themes from the 2026-09-27 tokens (Linux, Xvfb, 2x, via
 `scripts/vscode-screenshots.sh`): evidence that the theme renders, not a legibility review.
+The T3 Code theme was imported into T3 Code 0.1.17 in Chromium on 2026-12-22, in both
+schemes. The lowest contrast painted in a one-file diff was 4.68:1 on Dark and 4.85:1 on
+Light. Settings, the composer, the terminal and one destructive button were looked at; chat
+messages, search matches and the desktop app were not.
 Any later palette change makes
 the affected native acceptance a calculation again. The gate covers the named set of
 reading states in §3.1 of `DESIGN.md`, not every state a renderer can produce.
