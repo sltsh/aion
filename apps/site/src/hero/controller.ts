@@ -85,7 +85,9 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     }
     drag = undefined; root.classList.remove('hero-dragging');
   };
-  const commit = (): void => { controller.request(other(controller.theme), { scene: 'wipe' }); };
+  const commit = (scene: 'wipe' | 'none' = 'wipe'): void => { controller.request(other(controller.theme), { scene }); };
+  // A hero fully in the other scheme is only ever on its way there, so it is no place to come back to.
+  const home = (share: number): number => settle(share) === 1 ? 0 : share;
   const tick = (time: number): void => {
     frame = undefined;
     let active = motion;
@@ -151,7 +153,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     endDrag();
     const from = p;
     if (commitsOnRelease(from, velocity, width, height)) {
-      rest = gestureStart;
+      rest = home(gestureStart);
       const minimum = (1 - from) / (TAU * (1 - Math.exp(-720 / TAU)));
       const speed = Math.max(velocity, minimum);
       const duration = from === 1 ? 0 : Math.min(720, -TAU * Math.log1p(-(1 - from) / (speed * TAU)));
@@ -178,8 +180,13 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     active.resolve?.('committed');
   };
   const onResize: EventListener = measure;
-  const onHide: EventListener = () => { if (root.ownerDocument.hidden) { stop(); endDrag(); p = settle(p); paint(); } };
-  const onPageHide: EventListener = () => { stop(); endDrag(); p = settle(p); paint(); };
+  // Nobody sees the rest of a crossing on a hidden page, so it arrives at once.
+  const onPageHide: EventListener = () => {
+    const crossing = motion !== undefined && motion.target === 1 && commits(motion.kind);
+    stop(); endDrag(); p = crossing ? 1 : settle(p); paint();
+    if (p === 1) commit('none');
+  };
+  const onHide: EventListener = (event) => { if (root.ownerDocument.hidden) onPageHide(event); };
   const unsubscribe = controller.subscribe(sync);
   root.addEventListener('pointerdown', onDown); root.addEventListener('pointermove', onMove);
   root.addEventListener('pointerup', onRelease); root.addEventListener('pointercancel', onRelease);
@@ -194,12 +201,20 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   return {
     throwAcross(start = env.now()) {
       if (disposed) return Promise.resolve('superseded');
-      interacted = true; endDrag(); throwStart = p; rest = p;
+      interacted = true; endDrag(); throwStart = rest = home(p);
       return new Promise((resolve) => animate({ kind: 'throw', generation: controller.generation, start, from: p, target: 1, duration: 720, resolve }));
     },
-    cancelThrow() { if (motion?.kind !== 'throw') return; stop(); tween(throwStart, 360, 'cancel'); },
+    cancelThrow() {
+      // The seam can arrive a moment before the page does. Take the request back and return from there.
+      const arrived = !motion && p === 1;
+      if (motion?.kind !== 'throw' && !arrived) return;
+      stop();
+      if (arrived) { controller.request(controller.theme, { scene: 'none' }); p = 1; }
+      tween(throwStart, 360, 'cancel');
+    },
     arrive() { if (disposed || interacted || arrived || controller.generation !== initialGeneration) return; arrived = true; p = 0; paint(); tween(0.42, 720, 'arrival'); },
-    onScreen() { const box = root.getBoundingClientRect(); return box.bottom > 0 && box.top < (root.ownerDocument.defaultView?.innerHeight ?? Infinity); },
+    /** Enough of the hero in view to watch a throw; a strip at the top is not worth the wait. */
+    onScreen() { const box = root.getBoundingClientRect(), view = root.ownerDocument.defaultView?.innerHeight ?? 0; return box.bottom > view / 4 && box.top < view; },
     dispose() {
       if (disposed) return; disposed = true; stop(); endDrag(); unsubscribe(); sizeObserver?.disconnect();
       root.removeEventListener('pointerdown', onDown); root.removeEventListener('pointermove', onMove);

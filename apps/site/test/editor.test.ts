@@ -35,8 +35,8 @@ describe('colouring code by the published theme', () => {
     expect(rulesIsland().slice('<script type="application/json" id="aion-rules">'.length, -'</script>'.length)).not.toContain('<');
   });
   it('keeps all of a long file and stops colouring at a line break', () => {
-    const line = 'const value = 1; // note', code = Array.from({ length: 900 }, () => line).join('\n');
-    const { lines } = highlighter.colour(code, 'typescript'); expect(lines).toHaveLength(900); expect(text(lines)).toBe(code);
+    const line = 'const value = 1; // note', code = Array.from({ length: 2000 }, () => line).join('\n');
+    const { lines } = highlighter.colour(code, 'typescript'); expect(lines).toHaveLength(2000); expect(text(lines)).toBe(code);
     const coloured = lines.filter((row) => row.includes('<span')).length; expect(coloured).toBe(Math.floor(COLOURED_LIMIT / (line.length + 1)));
     const single = `x${'y'.repeat(COLOURED_LIMIT * 2)}`; expect(text(highlighter.colour(single, 'typescript').lines)).toBe(single);
   });
@@ -77,6 +77,24 @@ describe('guessing the language of pasted code', () => {
     ['sql', "SELECT id, name\nFROM users\nWHERE name = 'x'\nORDER BY id;\n"], ['shellscript', '#!/usr/bin/env bash\nset -e\nif [ -f x ]; then\n  echo "yes"\nfi\n'],
     ['json', '{ "name": "x", "version": 1, "ok": true }'], ['yaml', 'name: build\non:\n  push:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n'],
   ])('recognises %s', (language, code) => { expect(guess(code)).toBe(language); });
+  it.each<[string, Language | null, string]>([
+    ['an interface and a function', 'typescript', 'interface Tide {\n  height: number;\n  at: Date;\n}\n\nfunction high(tides: Tide[]) {\n  return tides.filter((tide) => tide.height > 3);\n}\n'],
+    ['a class', 'typescript', 'export class Station {\n  name: string;\n  tides: Tide[] = [];\n  constructor(name: string) {\n    this.name = name;\n  }\n}\n'],
+    ['a module from before classes', 'typescript', '/* Copyright. Do this: keep it. */\nfunction Tide(station) {\n  this.station = station;\n}\n\nTide.prototype.rise = function (by) {\n  this.level += by;\n};\n'],
+    ['a generic call', 'typescript', 'const first = <T,>(items: T[]): T | undefined => items[0];\nconst map = new Map<string, number>();\n'],
+    ['a component of plain tags', 'tsx', 'function List({ items }) {\n  return (\n    <ul>\n      {items.map((item) => <li key={item.id}>{item.name}</li>)}\n    </ul>\n  );\n}\n'],
+    ['a class with a generic field', 'java', 'class Station {\n  private Map<String, Integer> tides = new HashMap<>();\n\n  int high(String day) {\n    return tides.get(day);\n  }\n}\n'],
+    ['a C function', 'cpp', 'static int high(const int *levels, size_t count)\n{\n\tint best = 0;\n\n\tfor (size_t i = 0; i < count; i++)\n\t\tif (levels[i] > best)\n\t\t\tbest = levels[i];\n\treturn best;\n}\n'],
+    ['a small Rust file', 'rust', 'pub struct Tide {\n    pub height: f32,\n}\n\nimpl Tide {\n    pub fn high(&self) -> bool {\n        let limit = 3.0;\n        self.height > limit\n    }\n}\n'],
+    ['minified styles', 'css', ':root{--a:#fff;color:var(--a)}a:hover,button[type="submit"]{color:red}@media (min-width:40em){.b:not(.c){padding:0 4px}}'],
+    ['a Dockerfile', null, 'FROM node:24\nWORKDIR /app\nCOPY . .\nRUN npm ci\nCMD ["node", "server.js"]\n'],
+    ['a letter', null, 'Dear all,\nthe meeting is at noon: please come.\nThanks'],
+  ])('is not misled by %s', (_name, language, code) => { expect(guess(code)).toBe(language); });
+  it('answers at once, whatever is pasted', () => {
+    const start = performance.now();
+    for (const part of ['\n', ' ', '/*\n', 'return <a ', 'url(', '<', '(', '[', 'public A<', '{(a ', 'a.']) guess(part.repeat(100_000));
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
   it('admits it does not know plain words', () => { expect(guess('hello there')).toBeNull(); expect(guess('')).toBeNull(); });
 });
 

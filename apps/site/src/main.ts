@@ -16,6 +16,7 @@ import type { Rules } from './editor/highlight.js';
 import { mountHero } from './hero/controller.js';
 import { isHomepagePath, runIntro, shouldPlayIntro } from './intro.js';
 import type { SchemeMeasures } from './measures.js';
+import { mountPictures } from './pictures.js';
 import { mountScroll } from './scroll.js';
 import { initializeTheme, syncFavicons } from './theme.js';
 import { mountToggles } from './toggle.js';
@@ -37,7 +38,14 @@ const theme = initializeTheme({
 });
 
 const status = document.querySelector<HTMLElement>('.page-status');
-const announce = (message: string): void => { if (status) status.textContent = message; };
+let clearing: number | undefined;
+/** Spoken for everyone who listens; an error also shows, for long enough to read. */
+const announce = (message: string, kind?: 'error'): void => {
+  if (!status) return;
+  window.clearTimeout(clearing);
+  status.textContent = message; status.toggleAttribute('data-visible', kind === 'error');
+  if (kind) clearing = window.setTimeout(() => { if (status.textContent === message) { status.textContent = ''; status.removeAttribute('data-visible'); } }, 8000);
+};
 
 const heroRoot = document.querySelector<HTMLElement>('[data-hero]')!;
 const hero = mountHero(heroRoot, theme, { now: () => performance.now(), raf: (callback) => requestAnimationFrame(callback), cancelRaf: (id) => cancelAnimationFrame(id), reducedMotion, resize: window });
@@ -49,6 +57,7 @@ const disposeEditor = mountEditor(heroRoot, {
 const disposeToggles = mountToggles(document, theme, hero);
 const disposeCopy = mountCopy(document);
 const disposeBar = mountBar(document);
+const disposePictures = mountPictures(document);
 const disposeScroll = mountScroll(document, reducedMotion);
 
 // A theme chosen during the intro is an interaction, so the seam stays where it is.
@@ -87,5 +96,5 @@ reducedMotion.addEventListener('change', (event) => {
 }, { signal });
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) return;
-  disposeScroll(); disposeBar(); disposeCopy(); disposeToggles(); disposeEditor(); hero.dispose(); theme.dispose(); lifetime.abort();
+  disposeScroll(); disposePictures(); disposeBar(); disposeCopy(); disposeToggles(); disposeEditor(); hero.dispose(); theme.dispose(); lifetime.abort();
 }, { signal });

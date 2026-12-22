@@ -24,7 +24,9 @@ motion settles every animation at once.
 caret and the selection cross the seam with the text, and `controller.ts` draws each edit into
 both layers. `highlight.ts` wraps Shiki with the token rules of the published VS Code theme and
 turns each colour into a role class, so one result serves both schemes. Shiki and each grammar
-load on first use. Nothing the visitor types leaves the page. `samples.ts` holds the files and
+load on first use. A browser paints a field's selection in one scheme only, so the selection is
+marked in both drawn layers with the CSS Custom Highlight API; browsers without it keep the field's
+own. Nothing the visitor types leaves the page. `samples.ts` holds the files and
 the language guess for pasted code.
 
 `src/measures.ts` counts how much of the opening sample each colour paints, at build time.
@@ -42,7 +44,8 @@ on the page is pressed, so the Tab key and the back button still move at once.
 `src/render/scenes.ts` holds one picture per app: a capture of the app running Aion, or a drawing
 where no capture was possible. Each app is one panel: its name, its button, then its window, on the
 same plain ground. Panels beside each other share their rows, so their windows start on one line.
-The app's accent stays on its button. `src/styles/pictures.css` is the only sheet that may round a
+The app's accent stays on its button. `src/pictures.ts` loads a capture's other scheme once the
+capture is in view, so the switch has it ready. `src/styles/pictures.css` is the only sheet that may round a
 corner or cast a shadow, because it shows other software as it looks.
 
 The site reads emitted CSS tokens, lab palette variables and Obsidian exports, and no source file

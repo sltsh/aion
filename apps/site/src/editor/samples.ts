@@ -129,28 +129,39 @@ ORDER BY high_water DESC
 LIMIT 10;`,
 };
 
-const SIGNS: readonly (readonly [Language, RegExp])[] = [
-  ['python', /^\s*(def \w+\(.*\).*:|from [\w.]+ import |import \w+( as \w+)?$|elif .*:|if .*:$|for .* in .*:$|@\w+$|class \w+.*:$)/gm],
-  ['rust', /\b(fn \w+|let mut |impl\b|pub (fn|struct|enum|mod)|use [\w:]+(::[\w{*]+)|println!|&self|-> (Self|Result|Option))/g],
-  ['go', /^(package \w+|import \(|func [(\w])|:= |\bfmt\.|\bchan\b|if err != nil/gm],
-  ['java', /\b(public (static |final )*(class|void|int|String|interface)|System\.out|private (final )?\w+ \w+[;=]|import java)/g],
-  ['csharp', /^\s*(using [\w.]+;|namespace )|\b(Console\.|get; (set|init);|public (async |override )*(record|Task)|string\??\s\w+ [{=])/gm],
-  ['cpp', /^\s*#(include|define|ifdef|pragma)|\bstd::\w+ ?[<(]|\b(printf|malloc)\(|\bint main\(/gm],
-  ['ruby', /^\s*(end$|require ['"]|attr_\w+ |def \w+[?!]?(\(.*\))?$|module [A-Z])|\bdo \|/gm],
-  ['tsx', /<\/?[A-Z]\w*[\s/>]|className=|return \(\s*</g],
-  ['typescript', /\b(const|let) [\w{[]|=> |\bfunction\b|\bimport .* from ['"]|\bexport (const|default|function|type|interface)|\binterface \w+ \{|===|console\.log|require\(/g],
-  ['css', /^\s*([.#@:]?[\w-]+[^;{}\n]*\{$|[\w-]+: [^;{}]+;$)/gm],
-  ['sql', /^\s*(select|from|where|join|left join|group by|order by|insert into|create table|update|with \w+ as)\b/gim],
-  ['shellscript', /^\s*(#!.*sh\b|sudo |apt |npm |git |cd |echo |export \w+=|fi$|done$|if \[|\$ )/gm],
-  ['yaml', /^\s*(- )?[\w.-]+:( [^{;]*)?$/gm],
+/** What CSS never holds, once its strings, attribute selectors and addresses are out of the way. */
+const NOT_CSS = /^[ \t]*(export|import|package|public|private|protected|static|final|abstract|async|declare|const|let|var|if|else|for|while|switch|return|try|do|def|func|fn|function|class|interface|type|enum|struct|union|typedef|impl|namespace|unsafe|extern|- [\w.-]+:)\s|[=$]|->|::<|^[ \t]*[\w$.]+\(.*\)(;| ?\{)?$|^[ \t]*#(include|define|if|endif|pragma)/m;
+const CSS_VALUES = /"[^"\n]*"|'[^'\n]*'|\[[^\]\n]*\]|url\([^)\n]*\)/g;
+/** Per language: what must be there at all, then what counts for it. */
+const SIGNS: readonly (readonly [Language, RegExp | null, RegExp])[] = [
+  ['python', /^[ \t]*(def|class|for|while|if|with|try|import|from)\b.*(:|import .*|import [\w.]+( as \w+)?)$/m, /^[ \t]*(def \w+\(|from [\w.]+ import |import [\w.]+( as \w+)?$|(if|elif|for|while|with|except|class) .*:$|(else|try|finally):$|@\w+$|return\b)|\bself\./gm],
+  ['rust', /\b(fn \w+|let mut |impl\b|pub (fn|struct|enum|mod|const|type|use)|use \w+(::[\w{*]+)+|println!|#!?\[\w+)/, /\b(fn \w+|let (mut )?\w+|impl\b|pub\b|use \w+::|mut \w|unsafe\b|match .* \{|(Some|Ok|Err)\(|[ui](8|16|32|64|size)\b)|\w!\(|#!?\[\w+|&self|&mut|-> |=> |::\w/g],
+  ['go', /^(package \w+$|import \($|func [(\w])/m, /^(package \w+|import |func [(\w]|type \w+ (struct|interface))| := |\bfmt\.|\bchan\b|\bnil\b|\b(if|for|switch) .* \{$/gm],
+  ['java', /^[ \t]*(import|package) (static )?[\w.*]+;|\b(public|private|protected) (static |final |abstract )*(class|interface|enum|void|int|long|boolean|String|[A-Z]\w*(<.*>)?) \w+|System\.out/m, /^[ \t]*(import|package) [\w.* ]+;|\b(public|private|protected|final|throws|extends|implements|boolean|String)\b|\bnew [A-Z]|System\.out|@[A-Z]\w+/gm],
+  ['csharp', /^[ \t]*(using [\w.]+;|namespace [\w.]+)|\bConsole\.|\bget; /m, /^[ \t]*(using [\w.]+;|namespace )|\b(public|private|protected|internal|string|var|async|override|readonly)\b|\bConsole\.|\bget; |\bnew \w/gm],
+  ['cpp', /^[ \t]*#(include|define|if|ifdef|ifndef|pragma)\b|\bstd::|\bint main\(|^typedef |^(static |extern |inline |const |unsigned )*(void|int|char|float|double|struct \w+|\w+_t) \*?\w+(\(|\[|;| =)/m, /^[ \t]*(#\w+|typedef\b|(static|extern|inline|const|unsigned|struct|union|void|int|char|long|float|double|bool|auto)\b)|\w->\w|\bstd::|\w_t\b|\b(printf|malloc|sizeof)\(|\bNULL\b/gm],
+  ['ruby', null, /^[ \t]*(end$|require ['"]|attr_\w+ |def \w+[?!]?(\(.*\))?$|module [A-Z])|\bdo \|/gm],
+  ['typescript', null, /\b(const|let|var) ([\w$]+ ?[=:,;]|[{[])|=> |\bfunction\b|\bimport .* from ['"]|\bimport ['"]|\bexport (const|default|function|type|interface|class|declare|\*|\{)|^[ \t]*(declare |export )*(interface|type|class) \w+.*[{=]$| === | !== |\bconsole\.\w+\(|\brequire\(|\bmodule\.exports\b|\w\??: (string|number|boolean|unknown|any)\b|^[ \t]*(public|private|readonly) \w+[(:]|^[ \t]*return\b/gm],
+  ['css', /\{/, /[\w\])*] ?\{|[\w-]+: ?[^;{}\n]+[;}]/g],
+  ['sql', /^[ \t]*(select|insert|update|delete|create|alter|drop|with|grant)\s/im, /^[ \t]*(select|from|where|(left |inner )?join|(group|order) by|insert into|(create|alter|drop) \w+|update|delete from|values|set|having|limit|with \w+ as)\b(?!:)/gim],
+  ['shellscript', null, /^[ \t]*(#!.*sh\b|sudo |apt |npm |git |cd |echo |local |set -|exit |export \w+=|then$|else$|fi$|done$|esac$|if \[|\$ |\w+="?\$)|; (then|do)$|"\$\{?[\w@]|\$\(|\[\[ /gm],
+  ['yaml', null, /^[ \t]*(- )?[\w.-]+:( .*[^;{,])?$|^[ \t]*- [^;{]+$/gm],
 ];
+/** Tags in the middle of code, which plain TypeScript never has. */
+const JSX = /(return|=>|[(?:]|&&) *\(?\s*<[A-Za-z>][^]*?(<\/[\w.]*>|\/>)/;
 /** A guess for pasted code. The list in the status bar corrects it. */
 export function guess(code: string): Language | null {
-  const text = code.slice(0, 6000), start = text.trimStart();
+  const start = code.slice(0, 12_000).trimStart();
   if (/^[[{]/.test(start)) { try { JSON.parse(code); return 'json'; } catch { /* Not JSON. */ } }
   if (start.startsWith('<?php')) return 'php';
   if (/^<(!doctype|[a-z][\w-]*[\s>])/i.test(start)) return 'html';
+  // A licence at the top says nothing about the language.
+  const text = start.replace(/^[ \t]*(\/\*[^]*?\*\/|\/\/.*$)/gm, '').slice(0, 6000);
   let best: Language | null = null, most = 0;
-  for (const [language, sign] of SIGNS) { const hits = text.match(sign)?.length ?? 0; if (hits > most) { best = language; most = hits; } }
-  return best;
+  for (const [language, needed, sign] of SIGNS) {
+    if ((needed && !needed.test(text)) || (language === 'css' && NOT_CSS.test(text.replace(CSS_VALUES, '')))) continue;
+    const hits = text.match(sign)?.length ?? 0;
+    if (hits > most) { best = language; most = hits; }
+  }
+  return best === 'typescript' && JSX.test(text) ? 'tsx' : best;
 }

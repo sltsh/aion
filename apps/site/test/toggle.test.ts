@@ -45,6 +45,17 @@ describe('the scheme switch', () => {
     const h = harness(true); h.header.press(); h.hero.cancelThrow(); await new Promise((resolve) => setTimeout(resolve)); expect(h.header.dataset['state']).toBe('dark');
     h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledTimes(2); h.dispose();
   });
+  it('turns back from a throw that has arrived while the page has not, and starts afresh once it has', async () => {
+    const h = harness(true), wait = () => new Promise((resolve) => setTimeout(resolve)); h.hero.throwAcross.mockImplementation(() => Promise.resolve('committed'));
+    h.header.press(); await wait(); expect(h.header.dataset['state']).toBe('light'); h.header.press();
+    expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); expect(h.header.dataset['state']).toBe('dark');
+    h.header.press(); await wait(); h.theme.request('light'); h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledTimes(3); expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); h.dispose();
+  });
+  it('answers the next press when a throw changes the page at once', async () => {
+    const h = harness(true); h.hero.throwAcross.mockImplementation(() => { h.theme.request(h.theme.theme === 'dark' ? 'light' : 'dark'); return Promise.resolve('committed'); });
+    for (const state of ['light', 'dark', 'light']) { h.header.press(); expect(h.header.dataset['state']).toBe(state); await new Promise((resolve) => setTimeout(resolve)); }
+    expect(h.hero.cancelThrow).not.toHaveBeenCalled(); h.dispose();
+  });
   it('still answers during the wipe, when the page is only a snapshot', () => {
     const h = harness(false); h.clickAt(20, 720); expect(h.theme.request).not.toHaveBeenCalled();
     h.setScene(true); h.clickAt(400, 400); expect(h.theme.request).not.toHaveBeenCalled();

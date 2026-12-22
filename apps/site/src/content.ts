@@ -27,7 +27,7 @@ export const CONTENT = {
     project: 'tidal', file: 'tide', ownFile: 'yours', branch: 'main', files: 'Sample files', language: 'Language',
     field: 'Code to show in Aion', own: 'Use your own code', ready: 'Selected. Now paste', privacy: 'Your code stays on this page',
     selected: 'The sample is selected. Paste your code.',
-    failed: (language: string): string => `${language} colours could not be loaded. Your code is shown without them.`,
+    failed: (language: string): string => `${language} colours could not be loaded. Your code is shown without them. Reload the page to try again.`,
   },
   palette: {
     strip: 'How much of the code above each colour paints',
@@ -92,7 +92,7 @@ export const APPS: readonly App[] = [
   { id: 'obsidian', name: 'Obsidian', hue: 'violet', action: 'Get it for Obsidian', href: 'https://community.obsidian.md/themes/aion', schemes: BOTH },
   {
     id: 'terminal', name: 'Windows Terminal', hue: 'green', action: 'Download theme', href: '/downloads/aion.json', schemes: ['dark'],
-    next: 'Dark only. Save the file in your Fragments folder, then restart Terminal.',
+    next: 'Dark only. Save the file in a new folder inside Fragments, then restart Terminal.',
     guide: { label: 'Find the folder', href: `${REPO}/blob/main/packages/terminal/README.md#fragment-extension-no-settings-edit` },
   },
   { id: 'openvsx', name: 'Cursor, Windsurf, VSCodium', hue: 'coral', action: 'Get it on Open VSX', href: 'https://open-vsx.org/extension/sltsh/aion-theme', schemes: BOTH },

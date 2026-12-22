@@ -712,6 +712,13 @@ The line about the name is a footnote.
 **Third owner review, same day:** the app names were small, under the pictures and on another ground,
 so it was hard to tell which picture belonged to which app. Each app is now one panel with its name
 large at the top. The footer carries the SLT wordmark in place of the slt.sh link and lost its scheme
-switch, because the bar always shows one.
+switch, because the bar always shows one. The owner approved this version.
 
-Owner visual approval remains separate and open.
+**Independent review, same day:** Claude Fable reviewed the whole branch and found no blocker. Fixed
+from it: ordinary JavaScript, Java, Rust and C were taken for CSS or TypeScript when pasted; a second
+press of the switch in the moment between the seam's arrival and the page's, or hiding the page
+mid-crossing, left the hero in the other scheme; selected code in the other scheme's half fell to
+2.1–3.8:1, and now each half paints its own selection; a failed download of the colours gave no
+visible reason; undoing a paste kept the pasted language; a swipe on the sample held the page on a
+phone; the app captures were blank after a switch until they loaded. Left as it is: opening a sample
+file clears the field's undo history. On about 2,000 real source files the guess now names 97 in 100.

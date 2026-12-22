@@ -29,7 +29,7 @@ export interface Highlighter {
 }
 
 /** Longer code keeps its text; only the first part is coloured, so typing stays quick. */
-export const COLOURED_LIMIT = 12_000;
+export const COLOURED_LIMIT = 24_000;
 
 export async function createHighlighter(rules: Rules): Promise<Highlighter> {
   const core = await createHighlighterCore({

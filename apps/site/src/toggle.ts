@@ -18,15 +18,16 @@ export function mountToggles(doc: Document, theme: ThemeController, hero: Hero |
     for (const face of faces) { face.dataset['state'] = scheme; face.hidden = false; }
     for (const button of buttons) button.setAttribute('aria-label', SHELL.toggle[other(scheme)]);
   };
-  const settle = (): void => show(theme.theme);
+  const settle = (): void => { throwing = undefined; show(theme.theme); };
   const press = (): void => {
-    if (throwing) { throwing = undefined; hero!.cancelThrow(); settle(); return; }
+    if (throwing) { hero!.cancelThrow(); settle(); return; }
     if (!hero?.onScreen()) { theme.request(other(theme.theme), { scene: 'wipe' }); return; }
     // The switch leaves with the seam rather than waiting for the page to arrive.
-    show(other(theme.theme));
+    const next = other(theme.theme);
+    show(next);
     const mine = throwing = hero.throwAcross();
-    // A finished throw has asked for the scheme already; only a broken one turns the switch back.
-    void mine.then((result) => { if (throwing !== mine) return; throwing = undefined; if (result === 'superseded') settle(); });
+    // A finished throw has asked for the scheme and the page follows a moment later. Until it does, a press still turns back.
+    void mine.then((result) => { if (throwing === mine && (result === 'superseded' || theme.theme === next)) settle(); });
   };
   for (const button of buttons) button.addEventListener('click', press, { signal });
   // During the wipe the page is a snapshot that takes no clicks, so find the button under the pointer.

@@ -212,6 +212,37 @@ describe('Diptych controller', () => {
     const stale = h.hero.throwAcross(); h.advance(100); h.storage('dark'); expect(await stale).toBe('superseded'); h.advance(720);
     expect(h.request).toHaveBeenCalledTimes(1); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
   });
+  /** A browser takes a picture of the page before it changes the scheme, so a request lands a moment later. */
+  const held = (h: ReturnType<typeof harness>) => {
+    const updates: (() => void)[] = [], never = new Promise(() => {});
+    Object.assign(h.page, { animate: () => ({ finished: never, cancel: () => {} }) });
+    Object.assign(h.page.ownerDocument, { startViewTransition: (update: () => void) => { updates.push(update); return { ready: never, finished: never, skipTransition: () => {} }; } });
+    return () => { for (const update of updates.splice(0)) update(); };
+  };
+  it('a press between the seam\'s arrival and the page\'s turns both back', () => {
+    const h = harness(), land = held(h); h.hero.arrive(); h.advance(720); void h.hero.throwAcross(); h.advance(720);
+    expect(h.root.dataset['heroShare']).toBe('1'); expect(h.controller.theme).toBe('dark');
+    h.hero.cancelThrow(); land(); h.advance(360);
+    expect(h.controller.theme).toBe('dark'); expect(h.base.dataset['theme']).toBe('dark'); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
+  });
+  it('a second throw in that moment cannot leave the hero in the other scheme', () => {
+    const h = harness(), land = held(h); void h.hero.throwAcross(); h.advance(720); void h.hero.throwAcross(); land();
+    expect(h.controller.theme).toBe('light'); expect(h.base.dataset['theme']).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
+  });
+  it('a page hidden mid-crossing arrives, and a drag left at the far edge does too', () => {
+    const hide = (h: ReturnType<typeof harness>) => { Object.assign(h.page.ownerDocument, { hidden: true }); h.page.ownerDocument.dispatchEvent(new Event('visibilitychange')); };
+    for (const time of [100, 700]) { const h = harness(); void h.hero.throwAcross(); h.advance(time); hide(h); expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose(); }
+    const h = harness(); h.pointer('pointerdown', 1040); h.advance(20); h.pointer('pointermove', -340); expect(Number(h.root.dataset['heroShare'])).toBeGreaterThan(.95);
+    hide(h); expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
+  });
+  it('a seam caught near the end of a throw does not come to rest there', () => {
+    const h = harness(); void h.hero.throwAcross(); h.advance(600); const share = Number(h.root.dataset['heroShare']); expect(share).toBeGreaterThan(.95); expect(share).toBeLessThan(1);
+    const x = (1 - share) * 1400 - 360; h.pointer('pointerdown', x); h.advance(20); h.pointer('pointermove', x - 10); h.pointer('pointerup', x - 10); h.advance(3200);
+    expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
+  });
+  it('is on screen only while a good part of it shows', () => {
+    const h = harness(); expect(h.hero.onScreen()).toBe(true); h.setHeight(226); expect(h.hero.onScreen()).toBe(true); h.setHeight(200); expect(h.hero.onScreen()).toBe(false); h.hero.dispose();
+  });
   it('a throw given its caller\'s start keeps that clock', async () => {
     const h = harness(); h.advance(40); const complete = h.hero.throwAcross(30); h.advance(709); expect(h.request).not.toHaveBeenCalled(); h.advance(1);
     expect(await complete).toBe('committed'); h.hero.dispose();

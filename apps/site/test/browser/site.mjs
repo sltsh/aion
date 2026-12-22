@@ -302,9 +302,49 @@ async function engineRun(name) {
       await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 120, y, { steps: 6 }); await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(700);
       const dragged = (await themeState(p)).share; assert.ok(dragged > rest + .03, `the seam did not follow the pointer: ${rest} to ${dragged}`); row.measurements = { rest, dragged };
     });
+    for (const theme of ['dark', 'light']) await run(`editor-selection-${theme}`, { colorScheme: theme }, async (p, _c, row, capture) => {
+      await seen(p); await p.goto(base); await settled(p); await p.locator('button[data-own]').click(); await coloured(p, 'typescript'); await p.waitForTimeout(200); await capture();
+      // Every line is selected, so the most common colour beside its text is the selection as painted.
+      const shot = (await p.screenshot()).toString('base64');
+      const grounds = await p.evaluate(async (shot) => {
+        const image = new Image(); image.src = `data:image/png;base64,${shot}`; await image.decode();
+        const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height; const ink = canvas.getContext('2d', { willReadFrequently: true }); ink.drawImage(image, 0, 0);
+        const seam = document.querySelector('[data-hero-seam]'), at = (y) => Number(seam.getAttribute('x1')) - y, wide = [...document.querySelectorAll('.hero-base .code-line > span')].map((line) => { const range = document.createRange(); range.selectNodeContents(line); return range.getBoundingClientRect(); });
+        const read = (layer) => {
+          const seen = new Map();
+          for (const box of wide) { const y = Math.round(box.top + box.height / 2), cut = at(y) - 24; if (y > innerHeight) continue; const [from, to] = layer === '.hero-base' ? [box.left, Math.min(box.right, cut)] : [Math.max(box.left, cut + 48), box.right]; for (let x = Math.ceil(from) + 1; x < to - 1; x += 1) { const key = [...ink.getImageData(x, y - 8, 1, 1).data.slice(0, 3)].join(); seen.set(key, (seen.get(key) ?? 0) + 1); } }
+          const window = document.querySelector(`${layer} .code-view`), probe = document.createElement('i'); window.append(probe);
+          const solid = (value) => { probe.style.color = value; const fill = document.createElement('canvas').getContext('2d'); fill.fillStyle = getComputedStyle(document.querySelector(`${layer} .code-window`)).backgroundColor; fill.fillRect(0, 0, 1, 1); fill.fillStyle = getComputedStyle(probe).color; fill.fillRect(0, 0, 1, 1); return [...fill.getImageData(0, 0, 1, 1).data.slice(0, 3)]; };
+          const want = solid('var(--o-selection)'); probe.remove(); const [painted] = [...seen].sort((a, b) => b[1] - a[1])[0] ?? []; return { painted: painted?.split(',').map(Number), want };
+        };
+        return { drawn: document.querySelector('.code-input').hasAttribute('data-drawn'), base: read('.hero-base'), far: read('.hero-far') };
+      }, shot);
+      row.measurements = grounds; assert.ok(grounds.drawn, 'this browser cannot draw the selection in both layers');
+      for (const layer of ['base', 'far']) assert.ok(grounds[layer].painted.every((value, i) => Math.abs(value - grounds[layer].want[i]) <= 3), `${layer} paints its selection ${JSON.stringify(grounds[layer])}`);
+      // The marked text is the selected text, from any line to any other.
+      await p.locator('.code-input').evaluate((field) => { field.value = '\n  const tide = 1;\n\n\tconst "level" = <b>2</b>;\n'; field.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(200);
+      const parts = await p.evaluate(async () => { const field = document.querySelector('.code-input'), out = []; for (const [from, to] of [[0, field.value.length], [0, 1], [1, 5], [4, 26], [18, 19], [20, 43]]) { field.setSelectionRange(from, to); await new Promise((done) => setTimeout(done, 60)); out.push({ want: field.value.slice(from, to).replaceAll('\n', ''), marked: [...CSS.highlights.get('code-selection')].map((range) => range.toString()) }); } return out; });
+      for (const { want, marked } of parts) { assert.equal(marked.length, 2); for (const text of marked) assert.equal(text.replace(/\s/g, ''), want.replace(/\s/g, '')); }
+      assert.equal(await p.evaluate(() => { document.querySelector('.code-input').blur(); return new Promise((done) => setTimeout(() => done([...CSS.highlights.get('code-selection')].length), 100)); }), 0, 'the selection outlives the focus');
+    });
+    await run('editor-undo', {}, async (p, _c, row) => {
+      await seen(p); await p.goto(base); await settled(p); await p.locator('button[data-own]').click(); await p.evaluate(() => navigator.clipboard?.writeText?.('').catch(() => {}));
+      await p.locator('.code-input').evaluate((field, code) => { field.dispatchEvent(new ClipboardEvent('paste', { bubbles: true })); document.execCommand('insertText', false, code); }, PASTED.python); await coloured(p, 'python'); assert.match((await editorState(p)).tabs[0], /^yours\.py$/);
+      await p.keyboard.press('ControlOrMeta+z'); await p.waitForTimeout(300); const state = await editorState(p); row.measurements = { names: state.names, tabs: state.tabs }; assert.deepEqual(state.names, ['TypeScript']); assert.match(state.tabs[0], /^tide\.ts$/); agrees(state, 'typescript'); assert.equal(await p.locator('button[data-file="typescript"]').getAttribute('aria-pressed'), 'true');
+    });
+    await run('editor-first-key', {}, async (p, _c, row) => {
+      let release; const gate = new Promise((resolve) => { release = resolve; }); await p.route(/\/assets\/highlight-/, async (route) => { await gate; await route.continue(); });
+      await seen(p); await p.goto(base); await settled(p); const before = (await editorState(p)).coloured; await p.locator('.code-input').click({ position: { x: 60, y: 60 } }); await p.keyboard.type('x'); await p.waitForTimeout(100);
+      const during = await editorState(p); row.measurements = { before, during: during.coloured }; assert.equal(during.drawn, during.typed); assert.ok(during.coloured > before * .8, 'the first key took the colours away'); release(); await coloured(p, 'typescript');
+    });
+    // Chromium remembers a failed module for the life of the page, so there only a reload helps.
+    if (name !== 'chromium') await run('editor-dropped-connection', {}, async (p, _c, row) => {
+      let dropped = 0; await seen(p); await p.route(/\/assets\/python-/, (route) => dropped ? route.continue() : (dropped += 1, route.abort())); await p.goto(base); await settled(p);
+      await p.locator('button[data-file="python"]').click(); await coloured(p, 'python'); row.measurements = { dropped, status: await p.locator('.page-status').textContent() }; assert.equal(dropped, 1); assert.equal(row.measurements.status, '');
+    });
     await run('editor-without-highlighter', {}, async (p, _c, row, capture) => {
       await seen(p); await p.route(/\/assets\/highlight-/, (route) => route.abort()); await p.goto(base); await settled(p);
-      await p.locator('button[data-file="python"]').click(); await p.waitForFunction(() => document.querySelector('.page-status').textContent.includes('Python')); await capture();
+      await p.locator('button[data-file="python"]').click(); await p.waitForFunction(() => document.querySelector('.page-status').textContent.includes('Python')); assert.ok(await p.locator('.page-status[data-visible]').isVisible(), 'nothing on the page says why the code is grey'); await capture();
       const state = await editorState(p); assert.equal(state.drawn, state.typed); assert.ok(state.same); assert.equal(state.coloured, 0); row.measurements = { status: await p.locator('.page-status').textContent() };
     });
 
@@ -332,6 +372,20 @@ async function engineRun(name) {
       const handle = p.locator('[data-hero-handle]'); await handle.focus(); await p.keyboard.press('End'); await p.waitForFunction(() => document.documentElement.dataset.theme === 'light'); await settled(p); await consistent(p, 'light');
       const box = await handle.boundingBox(); await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await p.mouse.down(); await p.mouse.move(20, box.y + box.height / 2); await p.mouse.up(); await p.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await settled(p); await consistent(p, 'dark');
       row.measurements = { rest, state: await themeState(p) };
+    });
+    await run('switch-at-arrival', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
+      await seen(p); await p.addInitScript(() => {
+        // Presses again in the frame where the seam has arrived and the page has not.
+        addEventListener('DOMContentLoaded', () => new MutationObserver((_records, watch) => { const hero = document.querySelector('[data-hero]'); if (window.armed && hero.dataset.heroShare === '1') { window.armed = false; window.gap = document.documentElement.dataset.theme; watch.disconnect(); document.querySelector('header [data-scheme-toggle]').click(); } }).observe(document.querySelector('[data-hero]'), { attributes: true, attributeFilter: ['data-hero-share'] }));
+      });
+      await p.goto(base); await settled(p); await p.waitForTimeout(900); const rest = (await themeState(p)).share; await p.evaluate(() => { window.armed = true; }); await p.locator('header [data-scheme-toggle]').click(); await p.waitForFunction(() => window.gap); await p.waitForTimeout(1500); await settled(p);
+      const state = await themeState(p); row.measurements = { rest, state, gap: await p.evaluate(() => window.gap) }; await consistent(p, state.theme); assert.ok(Math.abs(state.share - rest) <= .005, `the hero stayed in the other scheme at ${state.share}`);
+      if (row.measurements.gap === 'dark') assert.equal(state.theme, 'dark', 'the second press did not turn back');
+    });
+    await run('pictures-both-schemes', {}, async (p, _c, row) => {
+      await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(500); const missing = (scheme) => p.locator(`img[data-only="${scheme}"]`).evaluateAll((all) => all.filter((image) => !image.naturalWidth).length), all = await p.locator('img[data-only="light"]').count();
+      assert.equal(await missing('light'), all, 'the hidden scheme loads before anyone reaches the apps');
+      for (const app of await p.locator('.app').all()) { await app.scrollIntoViewIfNeeded(); await p.waitForTimeout(80); } await p.waitForFunction(() => [...document.querySelectorAll('img[data-only]')].every((image) => image.naturalWidth)); row.measurements = { all, missing: await missing('light') };
     });
     await run('switch-under-seam', {}, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p); const handle = await p.locator('[data-hero-handle]').boundingBox(), x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
@@ -372,6 +426,13 @@ async function engineRun(name) {
       if (name === 'chromium') { const session = await c.newCDPSession(p); await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 30, y: 360 }] }); for (const y of [310, 260, 210, 160]) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 30, y }] }); await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); row.measurements.method = 'native CDP touch swipe'; }
       else { await p.mouse.move(30, 300); await p.mouse.wheel(0, 350); row.measurements.method = 'emulated touch admission plus native scroll (Playwright exposes touch tap only)'; }
       await p.waitForTimeout(300); assert.ok(await p.evaluate(() => scrollY) > 0); assert.equal((await themeState(p)).share, before);
+    });
+
+    if (name === 'chromium') await run('touch-scroll-from-code', { hasTouch: true, viewport: { width: 390, height: 780 } }, async (p, c, row) => {
+      await seen(p); await p.goto(base); await settled(p); const session = await c.newCDPSession(p), field = p.locator('.code-input');
+      const swipe = async () => { const box = await field.boundingBox(), from = Math.min(700, box.y + 300); await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: from }] }); for (let y = from - 30; y > from - 200; y -= 30) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y }] }); await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(300); return p.evaluate(() => ({ page: Math.round(scrollY), code: document.querySelector('.code-input').scrollTop })); };
+      const top = await p.evaluate(() => Math.round(scrollY)), sample = await swipe(); assert.ok(sample.page > top + 80, 'a swipe on the sample did not move the page'); assert.equal(sample.code, 0);
+      await paste(p, name, Array.from({ length: 80 }, (_, i) => `const tide${i} = ${i};`).join('\n')); await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(200); const own = await swipe(); row.measurements = { top, sample, own }; assert.ok(own.code > 80, 'the visitor cannot scroll their own code');
     });
 
     // The seam's physics, the intro and its handoff.

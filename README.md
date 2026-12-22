@@ -156,4 +156,4 @@ everywhere else, so a palette change starts in `packages/tokens`. See
 
 ## Licence
 
-MIT. Archivo and Monaspace Neon are SIL OFL 1.1; see `apps/lab/public/fonts/LICENSE.txt`.
+MIT, except SLT's name and wordmark, which are reserved. Archivo and Monaspace Neon are SIL OFL 1.1; see `apps/lab/public/fonts/LICENSE.txt`.
