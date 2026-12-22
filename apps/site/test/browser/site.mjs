@@ -680,6 +680,20 @@ async function engineRun(name) {
         await p.locator('#install').scrollIntoViewIfNeeded();await capture(`install-align-${width}`,true);
       }
     });
+    await run('install-files',{},async(p,_c,row,capture)=>{
+      row.measurements.samples=[];
+      for(const scheme of ['dark','light'])for(const width of [1440,900,768,390,320]){
+        await p.setViewportSize({width,height:1000});await p.emulateMedia({colorScheme:scheme});await p.goto(base+'/#install');await settled(p);await overflow(p);
+        const files=await p.locator('[data-theme-file]').evaluateAll(es=>es.map(e=>{const a=e.querySelector('a'),r=a.getBoundingClientRect(),t=e.querySelector('div').getBoundingClientRect(),b=e.getBoundingClientRect();return {id:e.dataset.themeFile,height:r.height,inside:r.left>=b.left&&r.right<=b.right,overlap:t.right>r.left&&t.left<r.right&&t.bottom>r.top&&t.top<r.bottom};}));
+        row.measurements.samples.push({scheme,width,files});assert.equal(files.length,2);
+        assert.ok(files.every(f=>f.height>=48&&f.inside&&!f.overlap),JSON.stringify({scheme,width,files}));
+        await p.locator('.install-files').scrollIntoViewIfNeeded();await capture(`install-files-${scheme}-${width}`);
+      }
+      for(const [id,name] of [['t3code','aion-t3code.json'],['ovis','aion-ovis.json']]){
+        const [saved]=await Promise.all([p.waitForEvent('download'),p.locator(`[data-theme-file="${id}"] a`).click()]);
+        assert.equal(saved.suggestedFilename(),name);
+      }
+    });
     for(const width of [1440,768,390])for(const scheme of ['dark','light'])await run(`install-cta-${width}-${scheme}`,{colorScheme:scheme,viewport:{width,height:1000}},async(p,_c,row,capture)=>{
       await p.goto(base+'/#install');await settled(p);await p.locator('#install').scrollIntoViewIfNeeded();
       const tiles=p.locator('.install-tile');assert.equal(await tiles.count(),5);

@@ -11,10 +11,17 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node dist/build.js",
+    "assets": "rm -rf dist/release && mkdir -p dist/release && cp t3code/aion.json dist/release/aion-t3code.json && cp ovis/aion.json dist/release/aion-ovis.json",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@sltsh/aion-tokens": "*"
+  },
+  "aion": {
+    "releaseAssets": [
+      "dist/release/aion-t3code.json",
+      "dist/release/aion-ovis.json"
+    ]
   }
 }

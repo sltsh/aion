@@ -9,6 +9,7 @@ import { variables } from '@sltsh/aion-lab/variables';
 import { obsidianColors } from '@sltsh/aion-obsidian/colors';
 import { probeSurfaces } from '../src/chapters/probe.js';
 import { schemeStyles } from '../src/scheme.js';
+import { DOWNLOADS } from '../src/downloads.js';
 import { FLAGS } from '../src/flags.js';
 import { escapeAttr, escapeHtml } from '../src/render/html.js';
 import { landing, palette } from '../src/render/index.js';
@@ -378,14 +379,16 @@ describe('contrast and claims', () => {
   });
 });
 
-it('builds complete HTML and ships the exact generated terminal download', () => {
+it('builds complete HTML and ships the exact generated theme downloads', () => {
   execFileSync('npx', ['vite', 'build'], { cwd: root, stdio: 'pipe' });
   for (const [filename, html] of [['index', landing(FLAGS)], ['palette', palette()]]) {
     const built = readFileSync(`${root}dist/${filename}.html`, 'utf8');
     expect(built).toContain(html);
     expect(built).not.toContain('@aion:');
   }
-  expect(readFileSync(`${root}dist/downloads/aion.json`, 'utf8')).toBe(readFileSync(`${root}../../packages/terminal/fragments/aion.json`, 'utf8'));
+  for (const [path, source] of Object.entries(DOWNLOADS)) {
+    expect(readFileSync(`${root}dist/${path}`, 'utf8'), path).toBe(readFileSync(`${root}../../${source}`, 'utf8'));
+  }
 }, 60_000);
 
 import { readdirSync, statSync } from 'node:fs';

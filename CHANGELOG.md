@@ -9,6 +9,12 @@ the versions follow Semantic Versioning.
 
 - A theme file for T3 Code with a dark and a light side, generated from the tokens. It was
   checked in T3 Code 0.1.17 in Chromium.
+- Site and GitHub releases: the T3 Code and Ovis themes can be downloaded, as
+  `aion-t3code.json` and `aion-ovis.json`.
+
+### Fixed
+
+- Site: the Windows Terminal download saves the file instead of opening it in the browser.
 
 ## 1.4.1
 

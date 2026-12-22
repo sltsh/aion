@@ -115,8 +115,8 @@ generated from the token package, so the copy cannot drift from what ships.
 | **Obsidian** | [Install from the community directory](https://community.obsidian.md/themes/aion), or follow the [manual steps](packages/obsidian/README.md). |
 | **Windows Terminal** | [Download aion.json](https://aion.slt.sh/downloads/aion.json) and follow the [terminal guide](packages/terminal/README.md). |
 | **Herdr** | Merge the theme from the [terminal guide](packages/terminal/README.md#herdr) into your config. |
-| **Ovis** | Import the theme file from the [terminal guide](packages/terminal/README.md#ovis). |
-| **T3 Code** | Import the theme file from the [terminal guide](packages/terminal/README.md#t3-code). |
+| **Ovis** | [Download aion-ovis.json](https://aion.slt.sh/downloads/aion-ovis.json) and import it; see the [terminal guide](packages/terminal/README.md#ovis). |
+| **T3 Code** | [Download aion-t3code.json](https://aion.slt.sh/downloads/aion-t3code.json) and import it, or search for **Aion** under Add theme; see the [terminal guide](packages/terminal/README.md#t3-code). |
 | **CSS / Tailwind** | `npm install @sltsh/aion-css`; see the [CSS package](packages/css/README.md). |
 | **Anything else** | The [portable colour-mapping guide](docs/APP-THEMING.md) maps every role for native editors, desktop tools and dashboards. |
 

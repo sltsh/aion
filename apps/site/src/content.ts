@@ -45,7 +45,7 @@ export const CONTENT = {
     ],
   },
   install: {
-    title: 'Install Aion', scope: 'Five places to read code, one set of tokens. Every target passes the same contrast gate.',
+    title: 'Install Aion', scope: 'Seven places to read code, one set of tokens, one contrast floor.',
     preview: { vault: 'Vault', daily: 'Daily', notes: 'Aion notes', reading: 'Reading', heading: 'Solved, never chosen', body: 'The same tokens as the editor.', link: 'A link', tag: '#depth', subheading: 'Why the editor is the extreme', quote: 'Your code is the deepest thing on the screen.' },
     cssCode: "@import '@sltsh/aion-css/aion.css';\n\n.panel {\n  background: var(--aion-bg-raised);\n  color: var(--aion-fg-primary);\n}",
   },
@@ -176,6 +176,12 @@ export const INSTALL: readonly InstallEntry[] = [
   { id: 'wt', accent: 'green', label: 'Windows Terminal', note: 'Save aion.json in this folder. Restart Terminal and select Aion.', command: '%LOCALAPPDATA%\\Microsoft\\Windows Terminal\\Fragments\\sltsh', localCommand: '%LOCALAPPDATA%\\Microsoft\\Windows Terminal\\Fragments\\sltsh', badges: [{ label: 'Download for Windows Terminal', href: '/downloads/aion.json', icon: 'download' }] },
   { id: 'css', accent: 'gold', label: 'CSS / Tailwind', note: 'Use the emitted CSS custom properties.', command: 'npm install @sltsh/aion-css', localCommand: 'npm run build', badges: [{ label: 'Add the CSS package', href: 'https://www.npmjs.com/package/@sltsh/aion-css', icon: 'npm' }] },
 ];
+
+// Apps that import a theme file and have no store listing of their own to link to.
+export const THEME_FILES = [
+  { id: 't3code', label: 'T3 Code', note: 'Settings / Appearance / Add theme / Choose files', action: 'Download for T3 Code', href: '/downloads/aion-t3code.json' },
+  { id: 'ovis', label: 'Ovis', note: 'Settings / Appearance / Theme file / Import', action: 'Download for Ovis', href: '/downloads/aion-ovis.json' },
+] as const;
 
 export const UNRELEASED_NOTE =
   'The terminal download is ready. VS Code and npm packages await the first release. For the local CSS build, clone the repository and run npm install first.';

@@ -43,8 +43,9 @@ Wordmarks live in `public`, with original artwork in `assets`. The inline SLT ma
 in both hero layers. The hero and Depth chapter reuse the exported lab editor and scope flat
 site overrides without changing the lab's rendering.
 
-The Vite plugin serves the generated terminal fragment during development and emits identical
-bytes at `/downloads/aion.json`. The Windows Terminal download remains the dark Aion scheme.
+The Vite plugin serves the generated files in `src/downloads.ts` during development and emits
+identical bytes under `/downloads/`: the Windows Terminal fragment, which stays the dark Aion
+scheme, and the T3 Code and Ovis themes, which carry both.
 `released` selects published installation copy or local-build instructions; tests cover both.
 The public theme follows the system until a visitor chooses a scheme, then shares that choice
 between pages and tabs. Clipboard controls enhance selectable installation commands.
@@ -78,7 +79,7 @@ starts no motion and an in-flight intro, glide or chip wipe keeps its own timeli
 `throw-flick-*` (native flick commit), `theme-keeps-seam-*` (a scheme-chip change keeps the hero seam's share), `chip-labels-*`, `chip-artefact-*`,
 `chip-wipe-visible-*` and `chip-motion-*` (the chip's seam, its wipe on the page scene's clock
 and its interruption rules), `states-placement-*` (per-toggle placement), `states-light-visible` (Light bracket match, merge conflict and added word differ from their surroundings by 0.03 in OKLab), `solved-strip-*`,
-`depth-scale-*`, `dimension-upright`, `palette-margin`, `install-align`, `install-cta-*`, `light-frames`,
+`depth-scale-*`, `dimension-upright`, `palette-margin`, `install-align`, `install-files`, `install-cta-*`, `light-frames`,
 `nav-current-*`, `rounded-spacing-colour-*`, `hover-nav-*`, `hover-hero-*` and
 `nav-centred-*` (round 3: hover states, and the nav on the header's centre line).
 Browser results and the calculation gates are recorded separately in `PLAN.md`; neither

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { DOWNLOADS } from './src/downloads.js';
 import { FLAGS } from './src/flags.js';
 import { landing, palette } from './src/render/index.js';
 import { themeBootstrap } from './src/theme.js';
@@ -14,6 +15,8 @@ const MARKERS: Record<string, () => string> = {
   '<!--@aion:scheme-->': schemeStyles,
   '<!--@aion:measures-->': measureIsland,
 };
+
+const download = (source: string): Buffer => readFileSync(resolve(import.meta.dirname, '../..', source));
 
 export default defineConfig({
   base: '/',
@@ -32,15 +35,17 @@ export default defineConfig({
     {
       name: 'aion-prerender',
       generateBundle() {
-        this.emitFile({ type: 'asset', fileName: 'downloads/aion.json',
-          source: readFileSync(resolve(import.meta.dirname, '../../packages/terminal/fragments/aion.json')) });
+        for (const [fileName, source] of Object.entries(DOWNLOADS)) {
+          this.emitFile({ type: 'asset', fileName, source: download(source) });
+        }
       },
       configureServer(server) {
-        server.middlewares.use('/downloads/aion.json', (_req, res) => {
-          res.setHeader('Content-Type', 'application/json');
-          res.setHeader('Content-Disposition', 'attachment; filename="aion.json"');
-          res.end(readFileSync(resolve(import.meta.dirname, '../../packages/terminal/fragments/aion.json')));
-        });
+        for (const [fileName, source] of Object.entries(DOWNLOADS)) {
+          server.middlewares.use(`/${fileName}`, (_req, res) => {
+            res.setHeader('Content-Type', 'application/json');
+            res.end(download(source));
+          });
+        }
       },
       transformIndexHtml(html: string): string {
         let out = html;

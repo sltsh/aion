@@ -49,7 +49,8 @@ the tokens, and a test fails when the committed copy differs.
 ## Ovis
 
 `ovis/aion.json` is a theme file for [Ovis](https://github.com/ovis-sh/ovis) with a dark and
-a light side. Import it under **Settings > Appearance > Theme file > Import**. The build
+a light side. [Download it](https://aion.slt.sh/downloads/aion-ovis.json) and import it under
+**Settings > Appearance > Theme file > Import**. The build
 writes it from the tokens the VS Code themes use, and a test fails when the committed copy
 differs.
 
@@ -65,12 +66,17 @@ it readable on a selected row.
 ## T3 Code
 
 `t3code/aion.json` is a theme file for [T3 Code](https://github.com/pingdotgg/t3code) 0.1.17
-with a dark and a light side, on the web and desktop apps. Import it under **Settings >
+with a dark and a light side, on the web and desktop apps.
+[Download it](https://aion.slt.sh/downloads/aion-t3code.json) and import it under **Settings >
 Appearance > Add theme > Choose files**. To take a newer copy, import it again and pick
 **Update existing**. The build writes the file from the tokens, and a test fails when the
 committed copy differs.
 
-You can also publish it from the server, by copying it to `~/.t3/userdata/themes/aion.json`
+Searching for **Aion** in the same dialog installs the VS Code extension's themes from Open VSX
+instead. T3 Code converts those itself: they arrive as two themes, one dark and one light, and
+keep T3 Code's own green and blue for success, information and added lines.
+
+You can also publish the file from the server, by copying it to `~/.t3/userdata/themes/aion.json`
 and running `t3 theme set aion`. T3 Code drops the syntax colours from a published theme, so
 import it if you want code in Aion's colours too.
 

@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect,test } from 'vitest';
 import { obsidianColors } from '@sltsh/aion-obsidian/colors';
 import { renderInstall } from '../src/render/install.js';
-import { CONTENT, INSTALL, UNRELEASED_NOTE } from '../src/content.js';
+import { CONTENT, INSTALL, THEME_FILES, UNRELEASED_NOTE } from '../src/content.js';
+import { DOWNLOADS } from '../src/downloads.js';
 import { escapeAttr } from '../src/render/html.js';
 for(const released of [false,true]) test(`five ordered targets copy exactly their shown instructions (${released})`,()=>{
  const html=renderInstall({released});
@@ -40,6 +41,16 @@ test('each tile ends with badges then Copy in one shared action track',()=>{
  }
  const css=readFileSync(new URL('../src/styles/install.css',import.meta.url),'utf8');
  expect(css).toMatch(/\.install-actions\{[^}]*grid-row:4/);
+});
+test('T3 Code and Ovis are saved as files the site serves',()=>{
+ const html=renderInstall({released:true});
+ expect([...html.matchAll(/data-theme-file="([^"]+)"/g)].map(m=>m[1])).toEqual(['t3code','ovis']);
+ for(const file of THEME_FILES){
+  expect(html).toContain(`href="${file.href}" download>`);
+  expect(Object.keys(DOWNLOADS)).toContain(file.href.slice(1));
+ }
+ expect(html).toContain('href="/downloads/aion.json" download>');
+ expect(INSTALL.length+THEME_FILES.length).toBe(7);
 });
 test('badges link to their channels with monochrome glyphs',()=>{
  expect(INSTALL.map(target=>target.badges.map(badge=>badge.href))).toEqual([
@@ -133,7 +144,7 @@ test('each target has exactly one primary CTA',()=>{
 });
 test('the install copy comes from content.ts',()=>{
  expect(CONTENT.install.title).toBe('Install Aion');
- expect(CONTENT.install.scope).toBe('Five places to read code, one set of tokens. Every target passes the same contrast gate.');
+ expect(CONTENT.install.scope).toBe('Seven places to read code, one set of tokens, one contrast floor.');
  expect(INSTALL.map(target=>target.badges[0]!.label)).toEqual(['Install in VS Code','Get it in Obsidian','Install from Open VSX','Download for Windows Terminal','Add the CSS package']);
  const html=renderInstall({released:true});
  expect(html).toContain(`>${CONTENT.install.title}</h2>`);
