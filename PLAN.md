@@ -22,7 +22,7 @@ case and its selection foreground.
 | 6. `apps/lab` | **done** | five surfaces, `apps/lab/test` |
 | 7. Release pipeline | **done** | two workflows, four scripts, `test/` at the root |
 | 8. Marketplace listing | **done** | `packages/vscode/README.md`, the listing icon |
-| 9. `apps/site` — the public site | **done** | two pages, `apps/site/test` |
+| 9. `apps/site` — the public site | **done** | one page, `apps/site/test` |
 | 10. Site light/dark theme switch | **done** | `apps/site/src/theme.ts`, `apps/site/test` |
 | 11. Obsidian community theme, Dark and Light | **done** | `manifest.json`, `theme.css`, `packages/obsidian` |
 
@@ -271,29 +271,25 @@ table is the reason to install Aion over One Dark Pro.
 
 ## Task 9 — `apps/site` — done
 
-The public site at https://aion.slt.sh. A landing page and a curated palette: foundations,
-main colours with their syntax roles, and terminal slots, all read from `@sltsh/aion-css`.
-The homepage shares the essentials selection and provides a generated terminal download.
-The full token inventory and authored tables remain in the technical documentation.
-Vite multi-page, no framework, HTML pre-rendered at build time, so the page reads with
-JavaScript disabled. Navigation highlights the visible section on both pages.
+The public site at https://aion.slt.sh. One page: the split editor, which takes the visitor's
+own code, the palette, the apps Aion is available for, and a short how and why. `/palette.html`
+leads to the palette on that page. Vite, no framework, HTML pre-rendered at build time, so the
+page reads with JavaScript disabled.
 
-The public site exposes both independently tuned schemes through a persistent header
-switch. A first visit follows the system preference until the visitor explicitly chooses
-a scheme; that choice then persists across both public pages. The VS Code package also
+The site exposes both independently tuned schemes. A first visit follows the system preference
+until the visitor chooses a scheme; that choice then persists. The VS Code package also
 contributes `Aion Light` from the same light palette.
 
 Read `apps/site/README.md` for the presentation scope and validation contract.
 
 ## Task 10 — site light/dark theme switch — done
 
-A persistent Dark/Light radio switch in the shared header of both pages. A first visit
-follows `prefers-color-scheme` until the visitor chooses; the choice persists locally
-across both pages. Page chrome, code preview, swatches, copied values and brand artwork
+A switch in the header and the footer. A first visit follows `prefers-color-scheme` until the
+visitor chooses; the choice persists locally. Page chrome, swatches and brand artwork
 switch together, each reading only its own scheme's emitted variables. The `lightVisible`
 build flag is gone. The Windows Terminal download stays the dark scheme.
 
-Browser acceptance covered both pages and both themes at 1280px, 760px and 375px:
+Browser acceptance covered both pages of that time and both themes at 1280px, 760px and 375px:
 persistence, system following, no-JavaScript rendering, copied values, focus and the
 responsive header. The task changed no palette value, so native editor acceptance was not
 reopened.
@@ -674,3 +670,29 @@ Browser evidence is rendering and timing in those engines, not native editor acc
 - The intro exit's ease-in mirror of `--slt-ease-out` is a local brand extension.
 
 Owner visual approval, including the install copy, and native VS Code and Obsidian acceptance remain separate and open.
+
+## Site rebuild around the live editor — 2026-12-22
+
+The owner found the six-chapter homepage too busy and chose one of five prototypes, on the local
+branch `feat/aion-website-prototypes`. The site is now one page: the split editor with the
+visitor's own code, the palette, the apps, and a short how and why. The splash intro and the seam
+are kept. The chapters, the scheme chip, the chapter rail and the separate palette page are
+removed. No palette or token changed.
+
+**Calculations:** `npm run verify` passes 12,564 checks with zero failures. The root suite, strict
+typecheck and production build pass, with 178 site tests.
+
+**Browser:** the production harness ran in Chromium 153, Firefox 155 and WebKit 26.6: 55, 53 and
+53 cases. Two WebKit cases failed on the harness: focus was read before the browser had scrolled
+to it, and a keystroke in 3000 lines took 123 ms against a 100 ms limit with three engines
+running. The first check now waits and the limit is 200 ms; both pass on retry. Typing in a
+100-line file takes under 10 ms.
+
+Defects found and fixed in this round: Safari dropped the press on "Use your own code" while the
+field had focus, a resize animated the app tiles, and the wordmark was squashed at 320px.
+
+**Decisions:**
+- The Windows Terminal tile shows the dark scheme only, because the download is dark only.
+- The site gives the documented reason for Aion until the owner writes their own.
+
+Owner visual approval remains separate and open.

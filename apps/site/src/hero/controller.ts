@@ -1,8 +1,14 @@
-import type { Hero } from '../chip.js';
 import type { Theme, ThemeController } from '../theme.js';
 import { CONTENT } from '../content.js';
 import { TAU, commitsOnRelease, glide, inGrabBand, keyStep, releaseVelocity, restingShare, seamGeometry, shareAt, settle } from './seam.js';
-export type { Hero } from '../chip.js';
+
+export interface Hero {
+  throwAcross(start?: number): Promise<'committed' | 'superseded'>;
+  cancelThrow(): void;
+  arrive(): void;
+  onScreen(): boolean;
+  dispose(): void;
+}
 
 interface EventSource { addEventListener(type: string, listener: EventListener): void; removeEventListener(type: string, listener: EventListener): void }
 export interface HeroEnv {
@@ -14,6 +20,7 @@ export interface HeroEnv {
 }
 type Motion = { kind: 'throw' | 'arrival' | 'flick' | 'glide' | 'settle' | 'cancel' | 'key'; generation: number; start: number; from: number; target: number; duration: number; endpoint?: number; curve?: (time: number) => number; resolve?: (result: 'committed' | 'superseded') => void };
 const commits = (kind: Motion['kind']): boolean => kind === 'throw' || kind === 'flick' || kind === 'key';
+const TEXT_BAND = 8;
 const clamp = (p: number): number => Math.max(0, Math.min(1, p));
 const other = (theme: Theme): Theme => theme === 'dark' ? 'light' : 'dark';
 // Evaluate the shared cubic-bezier(.22,1,.36,1) for the injected RAF clock.
@@ -57,8 +64,6 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     root.dataset['heroShare'] = String(p);
   };
   const measure = (): void => {
-    width = root.getBoundingClientRect().width;
-    for (const editor of root.querySelectorAll<HTMLElement>('.hero-editor')) editor.style.setProperty('--site-hero-scale', String(Math.max(0, width - 32) / 1244));
     const box = root.getBoundingClientRect(); width = box.width; height = box.height;
     const editor = base.querySelector<HTMLElement>('.hero-editor');
     const actions = base.querySelector<HTMLElement>('.hero-actions');
@@ -122,10 +127,12 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   const onDown = (event: PointerEvent): void => {
     if (disposed || event.button !== 0) return;
     const target = event.target as Element | null;
-    if (target?.closest?.('a, button, [data-menu-toggle]')) return;
+    if (target?.closest?.('a, button, select')) return;
+    // Over text, a press means the text; only the seam itself drags.
+    const band = target?.closest?.('textarea') ? TEXT_BAND : undefined;
     const box = root.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
     const onTab = Boolean(target?.closest?.('[data-hero-handle]'));
-    if ((width <= 600 && !onTab) || !inGrabBand({ x, y, onTab, pointerType: event.pointerType }, p, width, height)) return;
+    if ((width <= 600 && !onTab) || !inGrabBand({ x, y, onTab, pointerType: event.pointerType }, p, width, height, band)) return;
     event.preventDefault(); interacted = true; stop();
     drag = { id: event.pointerId, offset: x - (seamGeometry(p, width, height).top - y), start: p, samples: [[env.now(), p]] };
     root.setPointerCapture(event.pointerId); root.classList.add('hero-dragging');

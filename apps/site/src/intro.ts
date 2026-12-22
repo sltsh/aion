@@ -1,5 +1,6 @@
 import { CONTENT } from './content.js';
-import type { SchemeMeasures, ShownRole } from './measures.js';
+import type { SchemeMeasures } from './measures.js';
+import { SHOWN_ROLES } from './roles.js';
 import type { Theme } from './theme.js';
 
 export const INTRO_KEY = 'aion-site-intro';
@@ -30,10 +31,8 @@ export interface IntroEnv {
   readonly animate: (target: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) => Pick<Animation, 'cancel'> | undefined;
 }
 
-const ROLES: readonly ShownRole[] = ['keyword', 'function', 'type', 'string', 'number', 'variable', 'operator', 'comment'];
-
 export function introMarkup(measures: SchemeMeasures, scheme: Theme): string {
-  const slats = ROLES.map((role, index) => {
+  const slats = SHOWN_ROLES.map((role, index) => {
     const value = measures.syntax.find((entry) => entry.role === role)!;
     return `<div class="splash-intro__slat" data-intro-slat data-index="${index}" style="background:var(--s-${role})" aria-label="${role} ${value.ratio.toFixed(2)}"><span class="splash-intro__label" data-intro-role="${role}">${role}<b>${value.ratio.toFixed(2)}</b></span></div>`;
   }).join('');

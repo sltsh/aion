@@ -19,7 +19,7 @@ emitted values are right and the document is stale; run `npm run sync:design`.
 | `packages/css`      | both schemes as custom properties and a Tailwind v4 `@theme` block                 |
 | `packages/obsidian` | generates the Dark and Light Obsidian community theme stylesheet                   |
 | `apps/lab`          | the surface gallery: five surfaces, one palette, six live sliders                  |
-| `apps/site`         | the public site at https://aion.slt.sh: the landing page and the palette reference |
+| `apps/site`         | the public site at https://aion.slt.sh: the live editor, the palette and the install links |
 
 ## Commands
 

@@ -5,6 +5,17 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- Site: the editor in the hero is live. Paste your own code or open one of six files to see it
+  in both schemes. The code stays in the browser.
+
+### Changed
+
+- Site: the homepage is rebuilt around that editor, the palette and the apps Aion is available
+  for. The six measured chapters are gone.
+- Site: the full palette is on the homepage, at `/#palette`. `/palette.html` leads there.
+
 ## 1.5.0
 
 ### Added

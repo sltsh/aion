@@ -3,14 +3,13 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { DOWNLOADS } from './src/downloads.js';
 import { FLAGS } from './src/flags.js';
-import { landing, palette } from './src/render/index.js';
+import { landing } from './src/render/home.js';
 import { themeBootstrap } from './src/theme.js';
 import { measureIsland } from './src/measures.js';
 import { schemeStyles } from './src/scheme.js';
 
 const MARKERS: Record<string, () => string> = {
   '<!--@aion:landing-->': () => landing(FLAGS),
-  '<!--@aion:palette-->': palette,
   '<!--@aion:theme-bootstrap-->': themeBootstrap,
   '<!--@aion:scheme-->': schemeStyles,
   '<!--@aion:measures-->': measureIsland,
@@ -24,12 +23,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     outDir: 'dist',
-    rollupOptions: {
-      input: {
-        main: resolve(import.meta.dirname, 'index.html'),
-        palette: resolve(import.meta.dirname, 'palette.html'),
-      },
-    },
+    // The C++ grammar is the largest, and only a visitor who picks it downloads it.
+    chunkSizeWarningLimit: 900,
   },
   plugins: [
     {
@@ -49,7 +44,7 @@ export default defineConfig({
       },
       transformIndexHtml(html: string): string {
         let out = html;
-        for (const [marker, render] of Object.entries(MARKERS)) out = out.replace(marker, render());
+        for (const [marker, render] of Object.entries(MARKERS)) out = out.replace(marker, () => render());
         return out;
       },
     },

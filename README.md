@@ -17,9 +17,8 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="https://aion.slt.sh/#sample">Live preview</a> ·
-  <a href="https://aion.slt.sh/palette.html">Full palette</a> ·
-  <a href="https://aion.slt.sh/#essentials">Copy colours</a> ·
+  <a href="https://aion.slt.sh">Try it on your code</a> ·
+  <a href="https://aion.slt.sh/#palette">Palette</a> ·
   <a href="docs/LIGHT.md">Aion Light</a>
 </p>
 
@@ -143,8 +142,8 @@ The same palette carries into Obsidian, in both modes:
 </table>
 
 The [public site](https://aion.slt.sh) is built on `@sltsh/aion-css` and switches between
-both palettes, and the [palette reference](https://aion.slt.sh/palette.html) lists every
-colour with its role.
+both palettes. Its editor shows your own code in Aion, and its
+[palette](https://aion.slt.sh/#palette) lists every colour with its name.
 
 The name comes from the Ancient Greek αἰών: an age, an epoch, a span of existence.
 
