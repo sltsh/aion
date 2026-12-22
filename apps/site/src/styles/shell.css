@@ -2,47 +2,82 @@
 .skip-link:focus { top: 8px; }
 
 .site-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: 76px; padding: 0 48px; }
-.site-path { display: flex; align-items: center; gap: 12px; }
-.mark { display: block; margin: -14px -4px; padding: 14px 4px; }
-.header-wordmark img { width: auto; height: 19px; max-width: none; }
+.site-path { display: flex; align-items: center; gap: 16px; }
+.mark { display: block; justify-self: start; margin: -14px -4px; padding: 14px 4px; }
+.header-wordmark img { width: auto; height: 14px; max-width: none; }
 .site-nav { display: flex; gap: 28px; }
-.site-nav a, .site-nav span { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; text-decoration: none; }
+.site-nav a, .site-nav > span { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; text-decoration: none; white-space: pre; }
 .site-nav a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--a-gold); transform: scaleX(0); transform-origin: left; }
-.site-nav a:focus-visible::after { transform: scaleX(1); }
+.site-nav a:focus-visible::after, .site-nav a[aria-current]::after { transform: scaleX(1); }
 .site-controls { justify-self: end; display: flex; align-items: center; gap: 12px; }
 .source-link { display: grid; place-items: center; width: 44px; height: 44px; }
 .source-link .icon { width: 1.3rem; height: 1.3rem; }
-.scheme-toggle { display: inline-flex; align-items: center; justify-content: end; min-width: 56px; min-height: 44px; padding: 0 8px; font-size: 16px; font-weight: 500; color: var(--n-text-secondary); }
 
-.cut-button { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; background: var(--n-editor); color: var(--n-text-primary); font-size: 17px; font-weight: 700; text-decoration: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+/* The header, thin, once the hero has scrolled away. */
+.site-bar { position: fixed; z-index: 10; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: 48px; padding: 0 var(--site-gutter); background: var(--n-sidebar); border-bottom: 1px solid var(--n-divider); visibility: hidden; transform: translateY(-100%); }
+.site-bar[data-on] { visibility: visible; transform: none; }
+.site-bar .site-nav a::after { bottom: -1px; }
+.site-bar .site-nav a { min-height: 48px; }
+
+/* The hero in small: a dark side and a light side, and the seam rests by the one in use. */
+@property --site-seam { syntax: '<length>'; inherits: true; initial-value: 50px; }
+.scheme-toggle { --site-seam: 50px; display: grid; place-items: center; min-width: 78px; min-height: 44px; }
+.scheme-toggle[data-state="light"] { --site-seam: 28px; }
+.switch { position: relative; width: 78px; height: 30px; background: var(--aion-border-ui); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); forced-color-adjust: none; }
+.switch::before { content: ''; position: absolute; z-index: 2; inset: 1px; background: var(--a-gold); clip-path: polygon(calc(var(--site-seam) + 13px) 0, calc(var(--site-seam) + 15px) 0, calc(var(--site-seam) - 13px) 100%, calc(var(--site-seam) - 15px) 100%); }
+.switch-half { position: absolute; inset: 1px; display: flex; align-items: center; padding: 0 7px; background: var(--n-editor); color: var(--n-text-secondary); clip-path: polygon(0 0, calc(100% - 7.6px) 0, 100% 7.6px, 100% 100%, 7.6px 100%, 0 calc(100% - 7.6px)); }
+.switch-half[data-theme="light"] { z-index: 1; justify-content: end; clip-path: polygon(calc(var(--site-seam) + 14px) 0, calc(100% - 7.6px) 0, 100% 7.6px, 100% 100%, calc(var(--site-seam) - 14px) 100%); }
+.switch .icon { width: 15px; height: 15px; }
+[data-state="dark"] .switch-half[data-theme="dark"], [data-state="light"] .switch-half[data-theme="light"] { color: var(--a-gold); }
+
+.cut-button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; background: var(--site-fill, var(--n-editor)); color: var(--site-on, var(--n-text-primary)); font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 .cut-button::after { content: ''; position: absolute; inset: auto 24px 12px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; }
 .cut-button:focus-visible { outline-color: currentColor; outline-offset: -6px; }
 .cut-button:active { transform: translateY(2px); }
 
-.site-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 40px; padding: 28px var(--site-gutter) 40px; font-size: 15px; color: var(--n-text-secondary); }
-.site-foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
-.site-foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: var(--n-border); text-underline-offset: 4px; }
-.site-foot .scheme-toggle { min-width: 0; padding: 0; font-size: 15px; font-weight: 400; text-decoration: underline; text-decoration-color: var(--n-border); text-underline-offset: 4px; }
+.site-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; border-top: 1px solid var(--n-divider); }
+.site-foot nav { display: flex; }
+.site-foot a { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 0 32px; border-right: 1px solid var(--n-divider); font-size: 17px; font-weight: 600; text-decoration: none; }
+.site-foot a:first-child { padding-left: var(--site-gutter); }
+.site-foot a:focus-visible { outline-offset: -4px; }
+.site-foot a .icon { width: 1.25rem; height: 1.25rem; color: var(--a-gold); }
+.site-foot .scheme-toggle { margin-right: var(--site-gutter); }
+.site-foot p { grid-column: 1 / -1; padding: 20px var(--site-gutter) 32px; border-top: 1px solid var(--n-divider); font-size: 15px; color: var(--n-text-secondary); }
 
 @media (hover: hover) {
   .site-nav a:hover::after, .cut-button:hover::after { transform: scaleX(1); }
   .source-link:hover { color: var(--a-gold); }
-  .scheme-toggle:hover { color: var(--n-text-primary); }
-  .site-foot a:hover, .site-foot .scheme-toggle:hover { color: var(--n-text-primary); text-decoration-color: var(--a-gold); }
+  .scheme-toggle:hover .switch, .hero-base:has(.scheme-toggle:hover) + .hero-far .switch { background: var(--a-gold); }
+  .site-foot a:hover { background: var(--a-gold); color: var(--aion-fg-on-accent); }
+  .site-foot a:hover .icon { color: inherit; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .site-nav a::after, .cut-button::after { transition: transform var(--site-feedback) var(--site-ease); }
+  .site-bar { transition: transform var(--site-feedback) var(--site-ease), visibility var(--site-feedback); }
+  /* As long as the hero's own seam takes, so the two cross together. */
+  .scheme-toggle { transition: --site-seam var(--site-scene) var(--site-ease); }
 }
 @media (max-width: 760px) {
   .site-head { grid-template-columns: 1fr auto; padding: 0 16px; }
-  .site-nav { display: none; }
+  .site-head .site-nav { display: none; }
+  .site-bar { grid-template-columns: auto 1fr auto; gap: 20px; padding: 0 16px; }
+  .site-bar .site-nav { gap: 18px; }
+  .site-bar .site-nav a { font-size: 15px; }
+  .site-foot { grid-template-columns: 1fr; }
+  .site-foot nav { flex-direction: column; }
+  .site-foot a { min-height: 60px; padding: 0 var(--site-gutter); border-right: 0; border-bottom: 1px solid var(--n-divider); }
+  .site-foot .scheme-toggle { justify-self: start; margin: 20px var(--site-gutter); }
 }
 @media (max-width: 600px) {
   .site-head { height: 60px; }
-  .header-wordmark img { height: 15px; }
+  .header-wordmark img { height: 12px; }
+  .site-bar .source-link { display: none; }
 }
 @media (max-width: 360px) {
   .site-head { gap: 4px; }
   .site-path { gap: 8px; }
-  .site-head .scheme-toggle { min-width: 44px; padding: 0 2px; }
+  .site-head .site-controls { gap: 0; }
+  /* No room for the logo twice; the first link carries it. */
+  .site-bar { grid-template-columns: 1fr auto; }
+  .site-bar .mark { display: none; }
 }

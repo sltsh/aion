@@ -24,9 +24,7 @@ await Promise.all([highlighter.load('typescript'), highlighter.load('python')]);
 
 export const OPENING: Coloured = highlighter.colour(SAMPLES.typescript!, 'typescript');
 
-/** A sample without its first line, which is addressed to the live editor. */
-export const pictureLines = (language: 'typescript' | 'python'): string =>
-  highlighter.colour(SAMPLES[language]!.split('\n').slice(1).join('\n'), language).lines.map(lineMarkup).join('');
+export const colourLines = (code: string, language: 'typescript' | 'python'): readonly string[] => highlighter.colour(code, language).lines;
 
 export const rulesIsland = (): string => `<script type="application/json" id="aion-rules">${JSON.stringify(RULES).replace(/</g, '\\u003c')}</script>`;
 

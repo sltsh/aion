@@ -8,12 +8,14 @@ import './styles/palette.css';
 import './styles/install.css';
 import './styles/close.css';
 import './styles/intro.css';
+import { mountBar } from './bar.js';
 import { mountCopy } from './copy.js';
 import { mountEditor } from './editor/controller.js';
 import type { Rules } from './editor/highlight.js';
 import { mountHero } from './hero/controller.js';
 import { isHomepagePath, runIntro, shouldPlayIntro } from './intro.js';
 import type { SchemeMeasures } from './measures.js';
+import { mountScroll } from './scroll.js';
 import { initializeTheme, syncFavicons } from './theme.js';
 import { mountToggles } from './toggle.js';
 
@@ -45,6 +47,8 @@ const disposeEditor = mountEditor(heroRoot, {
 });
 const disposeToggles = mountToggles(document, theme, hero);
 const disposeCopy = mountCopy(document);
+const disposeBar = mountBar(document);
+const disposeScroll = mountScroll(document, reducedMotion);
 
 // A theme chosen during the intro is an interaction, so the seam stays where it is.
 const introGeneration = theme.generation;
@@ -82,5 +86,5 @@ reducedMotion.addEventListener('change', (event) => {
 }, { signal });
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) return;
-  disposeCopy(); disposeToggles(); disposeEditor(); hero.dispose(); theme.dispose(); lifetime.abort();
+  disposeScroll(); disposeBar(); disposeCopy(); disposeToggles(); disposeEditor(); hero.dispose(); theme.dispose(); lifetime.abort();
 }, { signal });

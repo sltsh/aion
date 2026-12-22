@@ -1,82 +1,166 @@
-.install { padding-top: 144px; }
-.install h2 { padding: 0 var(--site-gutter) 48px; }
-.tiles { display: grid; grid-template-columns: repeat(12, 1fr); border-top: 1px solid var(--n-divider); }
-.tiles > li { grid-column: span 5; min-width: 0; border-bottom: 1px solid var(--n-divider); }
-.tiles > li:nth-child(4n + 1), .tiles > li:nth-child(4n) { grid-column: span 7; }
-.tiles > li:nth-child(odd) { border-right: 1px solid var(--n-divider); }
-.tiles > li:nth-child(even) { --site-edge: 40px; }
-.tiles > li:nth-child(odd) { --site-edge: var(--site-gutter); }
+.install { padding: 144px var(--site-gutter) 0; scroll-margin-top: -72px; }
+.install h2 { padding-bottom: 56px; }
+.apps { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 72px 32px; }
+.app { grid-column: span 4; display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 24px; --site-fill: var(--site-hue); --site-on: var(--aion-fg-on-accent); }
+.app-vscode, .app-openvsx { grid-column: span 7; }
+.app-obsidian, .app-terminal { grid-column: span 5; }
+[data-hue="blue"] { --site-hue: var(--a-blue); }
+[data-hue="violet"] { --site-hue: var(--a-violet); }
+[data-hue="green"] { --site-hue: var(--a-green); }
+[data-hue="coral"] { --site-hue: var(--a-coral); }
+[data-hue="gold"] { --site-hue: var(--a-gold); }
+[data-hue="teal"] { --site-hue: var(--a-teal); }
+[data-hue="copper"] { --site-hue: var(--a-copper); }
 
-/* One picture per scheme, cut at 45 degrees. Pointing at the tile slides the cut to show more of the second. */
-/* Registered so the cut itself can move: a transition on the clip path would also run on every resize. */
-@property --site-cut { syntax: '<percentage>'; inherits: true; initial-value: 62%; }
-.tile { --site-tile: clamp(300px, 30vw, 460px); --site-cut: 62%; display: block; text-decoration: none; }
-.tile-picture { position: relative; display: block; height: var(--site-tile); overflow: hidden; }
-.tile-half { position: absolute; inset: 0; background: var(--n-sidebar); color: var(--n-text-primary); }
-.tile-half[data-theme="light"] { clip-path: polygon(calc(var(--site-cut) + var(--site-tile) / 2) 0, calc(100% + var(--site-tile)) 0, calc(100% + var(--site-tile)) 100%, calc(var(--site-cut) - var(--site-tile) / 2) 100%); }
-.tile-object { position: absolute; top: 40px; left: var(--site-edge); display: block; width: 860px; min-width: 100%; font-size: 15px; }
-.tiles > li:nth-child(4n + 2) .tile-object, .tiles > li:nth-child(4n + 3) .tile-object { width: 640px; }
-.tile:focus-visible { --site-cut: 24%; }
-.tile:focus-visible, .row:focus-visible { outline-offset: -4px; }
+.app h3 { font-size: clamp(22px, 2vw, 28px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.app-text p { max-width: 38ch; margin-top: 8px; font-size: 16px; color: var(--n-text-secondary); }
+.app-text p a { white-space: nowrap; text-decoration-color: var(--n-border); text-underline-offset: 5px; }
+.app .cut-button { align-self: start; justify-self: start; min-height: 46px; padding: 0 20px; font-size: 16px; }
+.app:nth-child(n + 5) { grid-template-columns: 1fr; }
+.app .cut-button::after { inset: auto 20px 10px; }
 
-.app-name { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding: 22px var(--site-gutter) 26px var(--site-edge); }
-.tiles > li:nth-child(odd) .app-name { padding-right: 40px; }
-.app-name b { font-size: clamp(22px, 2.1vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
-.app-name > span { flex: none; font-size: 16px; color: var(--n-text-secondary); text-decoration: underline; text-decoration-color: var(--n-border); text-underline-offset: 5px; }
-.app-next { margin-top: -14px; padding: 0 40px 26px var(--site-edge); font-size: 16px; color: var(--n-text-secondary); }
-.app-next a { white-space: nowrap; text-decoration-color: var(--n-border); text-underline-offset: 5px; }
+/* Each app stands on its own colour, and each picture meets the edge of it in its own way. */
+.app-picture { position: relative; grid-column: 1 / -1; height: clamp(320px, 31vw, 480px); overflow: hidden; background: var(--site-hue); color: var(--n-text-primary); font-size: 16px; line-height: 1.5; }
+.app-terminal .app-picture, .app-openvsx .app-picture { height: clamp(320px, 29vw, 430px); }
+.app:nth-child(n + 5) .app-picture { height: clamp(320px, 29vw, 410px); }
+.app-picture p, .app-picture b, .app-picture span { margin: 0; }
 
-.rows { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--n-divider); }
-.rows > li { --site-edge: 40px; }
-.rows > li:first-child { --site-edge: var(--site-gutter); }
-.rows > li + li { border-left: 1px solid var(--n-divider); }
-.row { display: block; text-decoration: none; }
-.row .app-name { padding-right: 40px; }
-.row .app-name b { font-size: 21px; letter-spacing: -.01em; }
-
-/* The application scenes. They hang off the tile, so nothing in them is sized to fit. */
-.pane, .shot { border: 1px solid var(--n-divider); }
+/* VS Code: the whole window. Pointing at it moves the cut between its two schemes. */
+/* Only the slide is registered and moves. Where the cut rests depends on the width, and must not animate in a resize. */
+@property --site-slide { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+.app-vscode .app-picture { --site-cut: 60%; --site-slide: 0%; }
+.shot-half { position: absolute; top: 48px; left: 48px; width: max(100%, 760px); }
+.shot-half[data-theme="light"] { clip-path: polygon(calc(var(--site-cut) + var(--site-slide) + 20%) 0, 100% 0, 100% 100%, calc(var(--site-cut) + var(--site-slide) - 42.55%) 100%); }
 .shot { width: 100%; }
-.pane { display: block; min-height: 520px; overflow: hidden; background: var(--n-editor); }
-.pane span { display: block; }
-.pane span span span { display: inline; }
-.pane-title { padding: .7em 1.2em; background: var(--n-sidebar); color: var(--n-text-secondary); font-size: .85em; line-height: 1.3; }
-.pane-code { padding: 1em 0; font: 1em/1.75 var(--site-mono); --site-gut: 3.6em; --site-row: 1.75em; color: var(--n-text-secondary); counter-reset: line; }
-.pane .pane-code .code-line { display: flex; }
-.pane .pane-code .code-line > span { display: block; }
-.pane-terminal { padding: 1.2em 1.4em; font: 1em/1.75 var(--site-mono); white-space: pre; }
-.pane-caret { display: inline-block; width: .6em; height: 1.2em; background: var(--a-gold); vertical-align: -.2em; }
 
-.note { display: grid; grid-template-columns: 11em 1fr; background: var(--background-primary); color: var(--text-normal); line-height: 1.55; }
-.note .note-files { display: flex; flex-direction: column; gap: .35em; padding: 1.4em 1em; background: var(--background-secondary); color: var(--text-muted); font-size: .9em; }
-.note-files span { margin: 0 -.6em; padding: .2em .6em; }
-.note-files .is-open { background: var(--background-modifier-hover); color: var(--text-normal); }
-.note-page { padding: 1.8em 2.2em 2em; }
+/* Obsidian: a vault and its page. */
+.note { position: absolute; inset: 0 -40px 0 48px; grid-template-columns: 188px 1fr; background: var(--background-primary); color: var(--text-normal); }
+.note-files { padding: 28px 16px; background: var(--background-secondary); font-size: 15px; }
+.note-files b { display: block; padding: 0 8px 14px; font-weight: 700; }
+.note-files span { display: block; }
+.note-folder { padding: 5px 8px; color: var(--site-folder); font-weight: 600; }
+.note-folder::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 10px; border: solid; border-width: 1.5px 1.5px 0 0; transform: translateY(-2px) rotate(45deg); }
+.note-folder.is-open::before { transform: translateY(-3px) rotate(135deg); }
+.note-file { margin-left: 11px; padding: 5px 8px 5px 14px; border-left: 1px solid var(--site-guide); color: var(--text-muted); }
+.note-file.is-active { background: var(--nav-item-background-active); color: var(--h1-color); }
+.note-page { padding: 32px 64px 0 32px; }
 .note-page b { display: block; font-weight: 700; line-height: 1.2; }
-.note-title { margin-bottom: .5em; font-size: 1.8em; color: var(--h1-color); }
-.note-heading { margin: 1em 0 .4em; font-size: 1.3em; color: var(--h2-color); }
+.note-page .note-h1 { margin-bottom: 12px; font-size: 30px; color: var(--h1-color); }
+.note-page .note-h2 { margin: 22px 0 8px; font-size: 21px; color: var(--h2-color); }
+.note-page .note-h3 { margin: 20px 0 8px; font-size: 18px; color: var(--h3-color); }
+.note-page i { color: var(--italic-color); }
+.note-page strong { color: var(--bold-color); }
 .note-page u { color: var(--link-color); }
-.note-page .note-tag { padding: .05em .5em; background: var(--tag-background); color: var(--tag-color); }
-.note-page .note-task { position: relative; padding-left: 1.7em; }
-.note-task::before { content: ''; position: absolute; top: .3em; left: 0; width: .95em; height: .95em; border: 1px solid var(--text-muted); }
+.note-page em { padding: 1px 8px; background: var(--tag-background); color: var(--tag-color); font-style: normal; }
+.note-task { position: relative; display: block; padding: 2px 0 2px 28px; }
+.note-task::before { content: ''; position: absolute; top: 6px; left: 0; width: 16px; height: 16px; border: 1px solid var(--checkbox-border-color); }
 .note-task.is-done { color: var(--text-muted); text-decoration: line-through; }
-.note-task.is-done::before { background: var(--a-gold); border-color: var(--a-gold); }
-.note-page .note-quote { margin: 1.1em 0; padding-left: 1em; border-left: 1px solid var(--blockquote-border-color); color: var(--text-muted); }
+.note-task.is-done::before { background: var(--h1-color); border-color: var(--h1-color); }
+.note-page .note-quote { padding-left: 16px; border-left: 2px solid var(--blockquote-border-color); color: var(--text-muted); }
+
+/* Windows Terminal: no window on a ground, the shell fills the picture. */
+.shell { position: absolute; inset: 0; background: var(--n-editor); color: var(--ansi-white); font: 400 15px/1.7 var(--site-mono); }
+.shell-tabs { display: flex; height: 40px; background: var(--site-hue); }
+.shell-tabs span { width: 168px; margin: 6px 0 0 10px; padding: 0 16px; background: var(--n-editor); font: 500 14px/34px var(--site-sans); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.shell-screen { padding: 20px 24px; }
+.shell-screen p { white-space: pre; }
+.tide { --site-band: 23px; display: flex; align-items: end; gap: 1px; height: 150px; margin: 16px 0 6px; }
+.tide i { flex: 1; background: linear-gradient(to top, var(--ansi-blue) var(--site-band), var(--ansi-bright-blue) 0 calc(var(--site-band) * 2), var(--ansi-cyan) 0 calc(var(--site-band) * 3), var(--ansi-green) 0 calc(var(--site-band) * 4), var(--ansi-yellow) 0 calc(var(--site-band) * 5), var(--ansi-red) 0); }
+.tide-days { display: flex; padding-bottom: 14px; color: var(--ansi-bright-black); }
+.tide-days span { flex: 1; }
+.shell-caret { display: inline-block; width: 9px; height: 18px; background: var(--a-gold); vertical-align: -4px; }
+
+/* Cursor, Windsurf and VSCodium: one change, close enough to read. */
+.review { position: absolute; inset: 56px 0 auto 48px; background: var(--n-editor); font: 400 17px/1 var(--site-mono); }
+.review-ask { padding: 16px 24px; background: var(--n-widget); border-bottom: 1px solid var(--n-divider); font: 500 17px/1.4 var(--site-sans); }
+.review-lines { padding: 14px 0; color: var(--n-text-secondary); white-space: pre; }
+.review-line { padding: 0 24px 0 16px; border-left: 4px solid transparent; line-height: 36px; }
+.review-line.is-removed { background: var(--o-removed-line); border-color: var(--d-removed-gutter); }
+.review-line.is-added { background: var(--o-added-line); border-color: var(--d-added-gutter); }
+.review-answer { display: flex; justify-content: end; gap: 12px; padding: 0 24px 20px; font: 600 15px/40px var(--site-sans); }
+.review-answer span { padding: 0 18px; background: var(--n-input); }
+.review-answer span:last-child { background: var(--a-gold); color: var(--aion-fg-on-accent); }
+
+/* T3 Code: a conversation. */
+.chat { position: absolute; inset: 40px 40px 0; display: flex; flex-direction: column; gap: 14px; padding: 24px 24px 0; background: var(--n-editor); }
+.chat-ask { align-self: end; max-width: 88%; padding: 12px 16px; background: var(--n-input); }
+.chat-worked { color: var(--n-dim); font-size: 14px; }
+.chat code { padding: 1px 6px; background: var(--n-input); font: 500 .9em var(--site-mono); }
+.chat-files { display: flex; gap: 12px; padding: 12px 16px; border: 1px solid var(--n-hairline); font-size: 15px; }
+.chat-files b { font: 500 15px/1.6 var(--site-mono); }
+.chat-files .is-added { margin-left: auto; color: var(--a-green); }
+.chat-files .is-removed { color: var(--a-coral); }
+.chat-field { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 16px; border: 1px solid var(--n-border); color: var(--n-text-secondary); }
+.chat-field i { display: grid; place-items: center; width: 36px; height: 36px; background: var(--a-gold); color: var(--aion-fg-on-accent); }
+
+/* Ovis: two phones, sized by the picture so both always fit. */
+.app-ovis .app-picture { container-type: inline-size; }
+.phone { position: absolute; top: 9cqi; left: 6cqi; width: 43cqi; padding: 1.4cqi; background: var(--n-border); clip-path: polygon(5cqi 0, 100% 0, 100% 100%, 0 100%, 0 5cqi); font-size: 3.1cqi; }
+.phone + .phone { top: 22cqi; left: 51cqi; clip-path: polygon(0 0, calc(100% - 5cqi) 0, 100% 5cqi, 100% 100%, 0 100%); }
+.phone-screen { height: 120cqi; padding: 4cqi 3cqi; background: var(--n-editor); color: var(--n-text-primary); clip-path: polygon(4.2cqi 0, 100% 0, 100% 100%, 0 100%, 0 4.2cqi); }
+.phone + .phone .phone-screen { clip-path: polygon(0 0, calc(100% - 4.2cqi) 0, 100% 4.2cqi, 100% 100%, 0 100%); }
+.phone-title { display: block; padding: 0 0 3cqi 2.4cqi; font-weight: 600; }
+.phone + .phone .phone-title { padding-left: 0; }
+.phone-card { display: grid; gap: 1.8cqi; margin: 3cqi 0; padding: 2.6cqi; background: var(--n-widget); border: 1px solid var(--n-hairline); }
+.phone-card b { color: var(--a-coral); font-weight: 600; }
+.phone-card code { padding: 1.4cqi 1.8cqi; background: var(--n-editor); font: 500 .92em/1.4 var(--site-mono); }
+.phone-card i { display: inline-block; width: 1.6em; margin-right: .6em; background: var(--a-blue); color: var(--aion-fg-on-accent); font: 600 .85em/1.6 var(--site-mono); text-align: center; }
+.phone-field { padding: 2cqi 2.6cqi; border: 1px solid var(--n-hairline); color: var(--n-text-secondary); }
+
+/* CSS and Tailwind: parts for a site of your own. */
+.kit { position: absolute; inset: 40px 40px auto; display: grid; gap: 20px; padding: 28px; background: var(--n-widget); border: 1px solid var(--n-divider); }
+.kit-head, .kit-row { display: flex; align-items: center; justify-content: space-between; }
+.kit-head b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.kit-state { padding: 3px 12px; background: var(--a-green-subtle); border: 1px solid var(--a-green-border); color: var(--a-green); font-size: 14px; font-weight: 600; }
+.kit-tags { display: flex; gap: 8px; font-size: 14px; font-weight: 600; }
+.kit-tags span { padding: 3px 12px; background: var(--a-coral-subtle); color: var(--a-coral); }
+.kit-tags span:nth-child(2) { background: var(--a-violet-subtle); color: var(--a-violet); }
+.kit-tags span:nth-child(3) { background: var(--a-blue-subtle); color: var(--a-blue); }
+.kit-field { display: grid; gap: 6px; font-size: 14px; color: var(--n-text-secondary); }
+.kit-field b { padding: 9px 14px; background: var(--n-editor); box-shadow: inset 0 0 0 2px var(--a-gold); color: var(--n-text-primary); font-size: 16px; font-weight: 400; }
+.kit-toggle { position: relative; width: 44px; height: 24px; background: var(--a-blue); }
+.kit-toggle::after { content: ''; position: absolute; inset: 4px 4px 4px auto; width: 16px; background: var(--n-editor); }
+.kit-actions { display: flex; gap: 12px; font-size: 16px; font-weight: 600; line-height: 42px; }
+.kit-actions b { padding: 0 22px; background: var(--a-gold); color: var(--aion-fg-on-accent); }
+.kit-actions span { padding: 0 20px; border: 1px solid var(--n-border); line-height: 40px; }
 
 @media (hover: hover) {
-  .tile:hover { --site-cut: 24%; }
-  .tile:hover .app-name > span, .row:hover .app-name > span, .app-next a:hover { color: var(--n-text-primary); text-decoration-color: var(--a-gold); }
+  .app-vscode .app-picture:hover { --site-slide: -34%; }
+  .app-text a:hover { text-decoration-color: var(--a-gold); }
 }
-@media (prefers-reduced-motion: no-preference) { .tile { transition: --site-cut var(--site-scene) var(--site-ease); } }
+@media (prefers-reduced-motion: no-preference) { .app-vscode .app-picture { transition: --site-slide var(--site-scene) var(--site-ease); } }
 @media (max-width: 1100px) {
-  .app-name { flex-direction: column; }
-  .app-next { margin-top: -18px; }
+  .apps { gap: 64px 24px; }
+  .app, .app-vscode, .app-obsidian, .app-terminal, .app-openvsx { grid-column: span 6; grid-template-columns: 1fr; }
+  .app-css { grid-column: 1 / -1; }
+  .apps .app .app-picture { height: 400px; }
+  /* The window runs further past the picture here, so its cut moves in with the edge. */
+  .app-vscode .app-picture { --site-cut: 38%; }
+  .note { grid-template-columns: 150px 1fr; left: 32px; }
+  .note-files { padding: 28px 8px; }
+  .note-page { padding: 28px 60px 0 20px; }
+  .note-page .note-h1 { font-size: 26px; }
+  .app-css .kit { left: 25%; right: 25%; }
 }
+@media (max-width: 900px) { .app-vscode .app-picture { --site-cut: 27%; } }
 @media (max-width: 760px) {
-  .install { padding-top: 96px; }
-  .install .tiles > li, .install .rows > li { --site-edge: var(--site-gutter); grid-column: 1 / -1; border-right: 0; border-left: 0; }
-  .rows > li + li { border-top: 1px solid var(--n-divider); }
-  .tile { --site-tile: 280px; }
-  .install .tile-object { top: 24px; width: 620px; font-size: 13px; }
-  .install .app-name { padding: 18px var(--site-gutter) 22px; }
+  .install { padding-top: 96px; scroll-margin-top: -48px; }
+  .install h2 { padding-bottom: 40px; }
+  .apps { gap: 56px; grid-template-columns: minmax(0, 1fr); }
+  .install .app { grid-column: auto; gap: 18px; }
+  .apps .app .app-picture { height: 340px; font-size: 15px; }
+  .app-vscode .app-picture { --site-cut: 33%; }
+  .shot-half { top: 32px; left: 24px; width: 640px; }
+  .note { left: 24px; grid-template-columns: 132px 1fr; }
+  .note-files { padding: 22px 6px; font-size: 14px; }
+  .note-page { padding: 24px 54px 0 18px; }
+  .note-page .note-h1 { font-size: 24px; }
+  .review { inset: 32px 0 auto 24px; font-size: 14px; }
+  .review-ask { padding: 14px 16px; font-size: 16px; }
+  .review-line { padding-left: 4px; line-height: 32px; }
+  .shell { font-size: 14px; }
+  .shell-screen { padding: 16px; }
+  .chat { inset: 24px 24px 0; padding: 18px 18px 0; gap: 12px; }
+  .apps .app-ovis .app-picture { height: 88vw; }
+  .app-css .kit { inset: 24px 24px auto; padding: 20px; gap: 16px; }
 }

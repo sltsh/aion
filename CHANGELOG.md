@@ -15,6 +15,8 @@ the versions follow Semantic Versioning.
 - Site: the homepage is rebuilt around that editor, the palette and the apps Aion is available
   for. The six measured chapters are gone.
 - Site: the full palette is on the homepage, at `/#palette`. `/palette.html` leads there.
+- Site: a thin bar with the links and the scheme switch stays on screen while you scroll.
+- Site: each app has its own colour, its own picture and a proper install or download button.
 
 ## 1.5.0
 

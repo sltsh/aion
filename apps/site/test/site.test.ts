@@ -14,7 +14,7 @@ import { ANSI_SLOTS, GROUP_IDS, groups } from '../src/groups.js';
 import { landing } from '../src/render/home.js';
 import { escapeAttr, escapeHtml } from '../src/render/html.js';
 import { renderPalette } from '../src/render/palette.js';
-import { renderFooter, renderHeader } from '../src/render/shell.js';
+import { renderBar, renderFooter, renderHeader } from '../src/render/shell.js';
 import { SHOWN_ROLES } from '../src/roles.js';
 import { schemeStyles } from '../src/scheme.js';
 import { initializeTheme, readTheme, resolveTheme, syncFavicons, THEME_STORAGE_KEY, themeBootstrap } from '../src/theme.js';
@@ -152,13 +152,16 @@ describe('the palette on the page', () => {
   });
 });
 
+/** What a reader hears: tags gone, one name for the two versions of the logo. */
+const spoken = (html: string): string => html.replace(/<img data-theme-asset="dark"[^>]* alt="([^"]*)"[^>]*>/g, '$1').replace(/<[^>]+>/g, '');
+
 describe('the page', () => {
   for (const released of [true, false]) it(`leads through its sections in order, released=${released}`, () => {
     const html = landing({ released });
-    expect([...html.matchAll(/<h[12]\b[^>]*>(.*?)<\/h[12]>/gs)].map((match) => match[1]!.replace(/<[^>]+>/g, ''))).toEqual([
+    expect([...html.matchAll(/<h[12]\b[^>]*>(.*?)<\/h[12]>/gs)].map((match) => spoken(match[1]!))).toEqual([
       CONTENT.hero.headline.join(' '), CONTENT.palette.title, CONTENT.install.title, CONTENT.why.title, CONTENT.how.title, CONTENT.close.title,
     ]);
-    for (const { id } of SHELL.nav) expect(html.match(new RegExp(` id="${id}"`, 'g')), id).toHaveLength(1);
+    for (const id of [...SHELL.nav.map((link) => link.id), 'why']) expect(html.match(new RegExp(` id="${id}"`, 'g')), id).toHaveLength(1);
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]); expect(new Set(ids).size).toBe(ids.length);
     for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) expect(ids, target).toContain(target);
     for (const [, target] of html.matchAll(/aria-labelledby="([^"]+)"/g)) expect(ids, target).toContain(target);
@@ -177,14 +180,26 @@ describe('the page', () => {
   });
   it('keeps the picture header free of ids, links, buttons and landmarks', () => {
     expect(renderHeader('picture')).not.toMatch(/\bid=|<(?:header|nav|a|button)\b|\brole=/);
-    expect([...renderHeader('live').matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map((match) => match.slice(1, 3))).toEqual(SHELL.nav.map(({ id, label }) => [id, label]));
   });
-  it('offers the scheme switch at both ends of the page, once the client can work it', () => {
-    for (const part of [renderHeader('live'), renderFooter()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle aria-label="[^"]+" hidden>/g)).toHaveLength(1);
+  it('gives the header and the thin bar the same links, with the logo for the name', () => {
+    for (const part of [renderHeader('live'), renderBar()]) {
+      const links = [...part.slice(part.indexOf('<nav'), part.indexOf('</nav>')).matchAll(/<a href="#([^"]+)">(.*?)<\/a>/g)];
+      expect(links.map((match) => [match[1], spoken(match[2]!)])).toEqual(SHELL.nav.map(({ id, label }) => [id, label]));
+      expect(links[0]![2]).toContain('word-logo');
+    }
+    expect(landing(FLAGS)).toMatch(/<h2 id="install-title">One <span class="theme-image word-logo">/);
+  });
+  it('offers the scheme switch in the header, the bar and the footer, once the client can work it', () => {
+    for (const part of [renderHeader('live'), renderBar(), renderFooter()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="[^"]+" hidden>/g)).toHaveLength(1);
+    const face = (html: string) => /<span class="switch".*?<\/svg><\/span><\/span>/s.exec(html)![0]; expect(face(renderHeader('picture'))).toBe(face(renderHeader('live')));
+  });
+  it('gives every footer link an icon beside its name', () => {
+    const links = [...renderFooter().matchAll(/<a href="([^"]+)"><svg class="icon"[^>]+><path d="[^"]+" \/><\/svg><span>([^<]+)<\/span><\/a>/g)];
+    expect(links.map((match) => match.slice(1, 3))).toEqual(SHELL.footer.map(({ href, label }) => [href, label]));
   });
   it('gives every header and footer target 44px', () => {
     const css = readFileSync(join(root, 'src/styles/shell.css'), 'utf8');
-    for (const selector of ['.site-nav a, .site-nav span', '.scheme-toggle', '.site-foot a']) expect(css).toMatch(new RegExp(`${selector.replaceAll('.', '\\.')} \\{[^}]*min-height: 44px`));
+    for (const selector of ['.site-nav a, .site-nav > span', '.site-bar .site-nav a', '.scheme-toggle', '.site-foot a']) expect(Number(new RegExp(`(?:^|\\n)${selector.replaceAll('.', '\\.')} \\{[^}]*min-height: (\\d+)px`).exec(css)?.[1]), selector).toBeGreaterThanOrEqual(44);
     expect(css).toMatch(/\.source-link \{[^}]*width: 44px; height: 44px/);
   });
 });

@@ -9,14 +9,14 @@ import { landing } from '../src/render/home.js';
 import { renderInstall } from '../src/render/install.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const items = (html: string): Record<string, string> => Object.fromEntries(html.split('<li>').slice(1).map((item) => [/data-app="([^"]+)"/.exec(item)?.[1] ?? '', item]).filter(([id]) => id));
+const items = (html: string): Record<string, string> => Object.fromEntries(html.split('<li ').slice(1).map((item) => [/data-app="([^"]+)"/.exec(item)?.[1] ?? '', item]).filter(([id]) => id));
 
 describe('where Aion is available', () => {
   it('gives every app one named link to its store or its file', () => {
     const html = renderInstall({ released: true }), shown = items(html);
     expect(Object.keys(shown)).toHaveLength(APPS.length);
     for (const app of APPS) {
-      expect(shown[app.id], app.id).toContain(`href="${app.href}"`); expect(shown[app.id]).toContain(`<b>${app.name}</b>`); expect(shown[app.id]).toContain(app.action);
+      expect(shown[app.id], app.id).toContain(`href="${app.href}"`); expect(shown[app.id]).toContain(`<h3>${app.name}</h3>`); expect(shown[app.id]).toMatch(new RegExp(`<a class="cut-button"[^>]*>.*<span>${app.action}`));
       expect(shown[app.id]!.includes(' download')).toBe(app.href.startsWith('/downloads/'));
     }
   });
@@ -36,9 +36,19 @@ describe('where Aion is available', () => {
     expect(APPS.find((app) => app.id === 'terminal')!.schemes).toHaveLength(terminal.schemes.length);
     const shown = items(renderInstall({ released: true }));
     for (const app of APPS) {
-      const pictured = [...shown[app.id]!.matchAll(/class="tile-half" data-theme="([^"]+)"/g)].map((match) => match[1]);
+      const pictured = [...shown[app.id]!.matchAll(/ data-(?:theme|only)="([^"]+)"/g)].map((match) => match[1]);
       if (pictured.length) expect(pictured, app.id).toEqual([...app.schemes]);
     }
+  });
+  it('gives each app its own colour of the palette and its own picture', () => {
+    expect(new Set(APPS.map((app) => app.hue)).size).toBe(APPS.length);
+    const css = readFileSync(`${root}src/styles/install.css`, 'utf8'), shown = items(renderInstall({ released: true }));
+    for (const app of APPS) { expect(css).toContain(`[data-hue="${app.hue}"] { --site-hue: var(--a-${app.hue}); }`); expect(shown[app.id]).toContain(`data-hue="${app.hue}"`); }
+    const drawn = APPS.map((app) => /class="app-picture" aria-hidden="true"><div class="([^"]+)"/.exec(shown[app.id]!)![1]); expect(new Set(drawn).size).toBe(APPS.length);
+  });
+  it('tells three equal download buttons apart for a screen reader', () => {
+    const names = Object.values(items(renderInstall({ released: true }))).map((item) => /<span>(.*)<\/span><\/a>/.exec(item)![1]!.replace(/<[^>]+>/g, ''));
+    expect(new Set(names).size).toBe(APPS.length);
   });
   it('draws the Obsidian picture from the emitted theme and ships both screenshots', () => {
     const html = renderInstall({ released: true });
@@ -46,11 +56,10 @@ describe('where Aion is available', () => {
     const shots = [...html.matchAll(/<img class="shot" src="([^"]+)"/g)].map((match) => match[1]!);
     expect(shots).toHaveLength(2); for (const shot of shots) expect(existsSync(`${root}public${shot}`), shot).toBe(true);
   });
-  it('keeps the pictures out of the accessible name and out of nested links', () => {
+  it('keeps the pictures silent and out of the way of the button', () => {
     for (const [id, item] of Object.entries(items(renderInstall({ released: true })))) {
-      const link = item.slice(item.indexOf('<a '), item.indexOf('</a>'));
-      expect(link.slice(3), id).not.toMatch(/<a\b|<button\b|<(?:div|p|ul|h\d)\b/);
-      if (link.includes('tile-picture')) expect(link).toContain('class="tile-picture" aria-hidden="true"');
+      const picture = item.slice(item.indexOf('<div class="app-picture"'), item.indexOf('<div class="app-text"'));
+      expect(picture, id).toContain('aria-hidden="true"'); expect(picture, id).not.toMatch(/<(?:a|button|input|h\d)\b/);
     }
   });
 });

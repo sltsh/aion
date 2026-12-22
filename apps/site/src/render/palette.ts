@@ -13,7 +13,7 @@ const syntax = { dark: variables(buildPalette()), light: variables(lightPalette)
 const css = { dark: dark(), light: light() };
 
 const swatch = (name: string, scheme: string, hex: string): string =>
-  `<button type="button" class="hex" data-copy data-text="${hex}" aria-label="${escapeAttr(CONTENT.palette.copy(name, scheme, hex))}" disabled><i style="background:${hex}"></i><span class="hex-value">${hex}</span><span class="hex-copied" aria-hidden="true">${CONTENT.copy.copied}</span></button>`;
+  `<button type="button" class="hex" data-copy data-text="${hex}" aria-label="${escapeAttr(CONTENT.palette.copy(name, scheme, hex))}" disabled><i style="background:${hex}"></i><span class="hex-value">${hex}</span><span class="hex-copied is-copied" aria-hidden="true">${CONTENT.copy.copied}</span></button>`;
 
 /** Darkest ground to brightest text in Aion, so the row reads as one ramp. */
 const RAMP = ['bg-page', 'bg-surface', 'bg-raised', 'bg-input', 'bg-hover', 'border-hairline', 'border-divider', 'border-ui', 'fg-dim', 'fg-secondary', 'fg-primary'] as const;

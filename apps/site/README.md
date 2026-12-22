@@ -32,7 +32,15 @@ The palette strip and its percentages follow the code in the editor.
 
 `src/theme.ts` orders theme requests and synchronizes saved choices, the system preference and
 other tabs. `src/toggle.ts` picks the motion of the switch: the seam crosses the hero when it is
-on screen, otherwise the page wipes.
+on screen, otherwise the page wipes. The switch is a small copy of that hero, and its two halves
+keep their own scheme, so it looks the same on both sides of the seam.
+
+`src/bar.ts` shows a thin fixed copy of the header once the header has scrolled away. Only one of
+the two takes focus at a time. `src/scroll.ts` turns on smooth scrolling for one jump, when a link
+on the page is pressed, so the Tab key and the back button still move at once.
+
+`src/render/scenes.ts` draws one picture per app. Each shows what Aion does only there, on one of
+the seven accents, and its button takes the same accent. Add an app with its own accent and scene.
 
 The site reads emitted CSS tokens, lab palette variables and Obsidian exports, and no source file
 holds a hex value. `src/pairs.ts` lists the readable foreground and surface pairs, and the tests
@@ -48,6 +56,7 @@ weight 100–900 and width 62–125%; verify actual glyph rendering when replaci
 Wordmarks live in `public`, with original artwork in `assets`. The inline SLT mark stays dark
 in both hero layers. `public/aion-vscode*.webp` are the root `screenshots/vscode-*.png`, made
 smaller for the VS Code tile; the other tiles are drawn in HTML from the tokens.
+`public/aion-word*.webp` are the wordmarks cut to their letters, to stand in a line of text.
 
 The Vite plugin serves the generated files in `src/downloads.ts` during development and emits
 identical bytes under `/downloads/`: the Windows Terminal fragment, which stays the dark Aion

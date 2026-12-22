@@ -5,7 +5,7 @@ import type { Theme, ThemeController } from '../src/theme.js';
 import { mountToggles } from '../src/toggle.js';
 
 class Button extends EventTarget {
-  textContent = ''; hidden = true; name = ''; box = { left: 100, right: 160, top: 10, bottom: 54 };
+  dataset: Record<string, string> = {}; hidden = true; name = ''; box = { left: 100, right: 160, top: 10, bottom: 54 };
   setAttribute(key: string, value: string) { if (key === 'aria-label') this.name = value; }
   contains(node: unknown) { return node === this; }
   getBoundingClientRect() { return this.box; }
@@ -27,21 +27,22 @@ function harness(onScreen: boolean) {
 }
 
 describe('the scheme switch', () => {
-  it('appears with the client and always names the scheme it leads to', () => {
+  it('appears with the client, shows the scheme in use and names the one it leads to', () => {
     const h = harness(false);
-    for (const button of [h.header, h.footer]) { expect(button.hidden).toBe(false); expect(button.textContent).toBe('Light'); expect(button.name).toBe(SHELL.toggle.light.name); }
-    expect(h.picture.textContent).toBe('Dark'); expect(h.picture.hidden).toBe(false);
+    for (const button of [h.header, h.footer]) { expect(button.hidden).toBe(false); expect(button.dataset['state']).toBe('dark'); expect(button.name).toBe(SHELL.toggle.light); }
+    expect(h.picture.dataset['state']).toBe('dark'); expect(h.picture.hidden).toBe(false);
     h.footer.press(); expect(h.theme.request).toHaveBeenCalledWith('light', { scene: 'wipe' });
-    expect(h.header.textContent).toBe('Dark'); expect(h.picture.textContent).toBe('Light'); expect(h.hero.throwAcross).not.toHaveBeenCalled(); h.dispose();
+    for (const face of [h.header, h.picture]) expect(face.dataset['state']).toBe('light'); expect(h.header.name).toBe(SHELL.toggle.dark); expect(h.hero.throwAcross).not.toHaveBeenCalled(); h.dispose();
   });
   it('throws the seam while the hero shows, and a second press turns it back', async () => {
     const h = harness(true);
     h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledOnce(); expect(h.theme.request).not.toHaveBeenCalled();
-    h.header.press(); expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); await Promise.resolve(); await Promise.resolve();
+    for (const face of [h.header, h.footer, h.picture]) expect(face.dataset['state'], 'the switch leaves with the seam').toBe('light');
+    h.header.press(); expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); expect(h.header.dataset['state']).toBe('dark'); await Promise.resolve(); await Promise.resolve();
     h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledTimes(2); h.dispose();
   });
   it('throws again after something else ended the first throw', async () => {
-    const h = harness(true); h.header.press(); h.hero.cancelThrow(); await new Promise((resolve) => setTimeout(resolve));
+    const h = harness(true); h.header.press(); h.hero.cancelThrow(); await new Promise((resolve) => setTimeout(resolve)); expect(h.header.dataset['state']).toBe('dark');
     h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledTimes(2); h.dispose();
   });
   it('still answers during the wipe, when the page is only a snapshot', () => {

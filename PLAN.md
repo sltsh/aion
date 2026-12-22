@@ -695,4 +695,11 @@ field had focus, a resize animated the app tiles, and the wordmark was squashed 
 - The Windows Terminal tile shows the dark scheme only, because the download is dark only.
 - The site gives the documented reason for Aion until the owner writes their own.
 
+**Owner review, same day:** a thin bar stays while scrolling and "Why" left the links; the logo
+stands for the name in "Get Aion" and in the apps heading; links on the page glide; the scheme
+switch is a small copy of the hero; "Copied" has a green tick; the footer links have icons. The app
+pictures read as one product seven times, so each app now takes one of the seven accents and shows
+what Aion does only there. One defect found and fixed: the VS Code picture animated when a resize
+crossed a breakpoint.
+
 Owner visual approval remains separate and open.

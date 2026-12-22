@@ -11,20 +11,22 @@ const other = (theme: Theme): Theme => theme === 'dark' ? 'light' : 'dark';
 export function mountToggles(doc: Document, theme: ThemeController, hero: Hero | null): () => void {
   const lifetime = new AbortController(), { signal } = lifetime;
   const buttons = [...doc.querySelectorAll<HTMLButtonElement>('[data-scheme-toggle]')];
-  const pictures = [...doc.querySelectorAll<HTMLElement>('[data-scheme-picture]')];
+  const faces = [...buttons, ...doc.querySelectorAll<HTMLElement>('[data-scheme-picture]')];
   let throwing: Promise<unknown> | undefined;
 
-  const label = (): void => {
-    const next = other(theme.theme);
-    for (const button of buttons) { button.textContent = SHELL.toggle[next].label; button.setAttribute('aria-label', SHELL.toggle[next].name); button.hidden = false; }
-    // The picture is the page in the other scheme, where the switch offers this one.
-    for (const picture of pictures) { picture.textContent = SHELL.toggle[theme.theme].label; picture.hidden = false; }
+  const show = (scheme: Theme): void => {
+    for (const face of faces) { face.dataset['state'] = scheme; face.hidden = false; }
+    for (const button of buttons) button.setAttribute('aria-label', SHELL.toggle[other(scheme)]);
   };
+  const settle = (): void => show(theme.theme);
   const press = (): void => {
-    if (throwing) { throwing = undefined; hero!.cancelThrow(); return; }
+    if (throwing) { throwing = undefined; hero!.cancelThrow(); settle(); return; }
     if (!hero?.onScreen()) { theme.request(other(theme.theme), { scene: 'wipe' }); return; }
+    // The switch leaves with the seam rather than waiting for the page to arrive.
+    show(other(theme.theme));
     const mine = throwing = hero.throwAcross();
-    void mine.finally(() => { if (throwing === mine) throwing = undefined; });
+    // A finished throw has asked for the scheme already; only a broken one turns the switch back.
+    void mine.then((result) => { if (throwing !== mine) return; throwing = undefined; if (result === 'superseded') settle(); });
   };
   for (const button of buttons) button.addEventListener('click', press, { signal });
   // During the wipe the page is a snapshot that takes no clicks, so find the button under the pointer.
@@ -36,7 +38,7 @@ export function mountToggles(doc: Document, theme: ThemeController, hero: Hero |
     });
     if (hit) { event.preventDefault(); event.stopImmediatePropagation(); press(); }
   }, { signal, capture: true });
-  const unsubscribe = theme.subscribe(label);
-  label();
+  const unsubscribe = theme.subscribe(settle);
+  settle();
   return () => { lifetime.abort(); unsubscribe(); };
 }

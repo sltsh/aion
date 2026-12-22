@@ -16,7 +16,8 @@
 :root[data-theme="light"] { color-scheme: light; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--n-editor); scrollbar-color: var(--n-border) var(--n-editor); -webkit-text-size-adjust: 100%; }
+/* Room for the thin bar above whatever a link or the keyboard scrolls to. */
+html { scroll-padding-top: 48px; background: var(--n-editor); scrollbar-color: var(--n-border) var(--n-editor); -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--n-editor); color: var(--n-text-primary); font: 400 18px/1.55 var(--site-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
@@ -46,6 +47,17 @@ h2 { font-weight: 800; font-stretch: var(--site-wide); letter-spacing: -.03em; l
 
 .theme-image { display: block; }
 .theme-image img { display: none; }
+/* As tall as the capitals around it and standing on their line. */
+.word-logo { display: inline-block; vertical-align: baseline; }
+.word-logo img { width: auto; height: .69em; max-width: none; }
+@supports (height: 1cap) { .word-logo img { height: 1cap; } }
+[data-only] { display: none; }
+:root[data-theme="dark"] [data-only="dark"], :root[data-theme="light"] [data-only="light"] { display: grid; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) [data-only="dark"] { display: grid; } }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) [data-only="light"] { display: grid; } }
+
+/* The answer to a copy: a green tick before the word. */
+.is-copied::before { content: ''; display: inline-block; width: 1em; height: 1em; margin-right: .4em; vertical-align: -.12em; background: var(--a-green); forced-color-adjust: none; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.4'%3E%3Cpath d='M2 8.6l4 4 8-9'/%3E%3C/svg%3E") center / contain no-repeat; }
 :root[data-theme="dark"] .theme-image [data-theme-asset="dark"], :root[data-theme="light"] .theme-image [data-theme-asset="light"] { display: block; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .theme-image [data-theme-asset="dark"] { display: block; } }
 @media (prefers-color-scheme: light) { :root:not([data-theme]) .theme-image [data-theme-asset="light"] { display: block; } }
