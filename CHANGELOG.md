@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.5.0
+
 ### Added
 
 - A theme file for T3 Code with a dark and a light side, generated from the tokens. It was
