@@ -10,7 +10,7 @@
   --site-scene: var(--slt-motion-scene, 720ms);
   --site-ease: var(--slt-ease-out, cubic-bezier(.22, 1, .36, 1));
   color-scheme: dark light;
-  accent-color: var(--a-gold);
+  accent-color: var(--a-gold-line);
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="light"] { color-scheme: light; }
@@ -29,7 +29,7 @@ button:disabled { cursor: default; }
 [hidden] { display: none !important; }
 img { display: block; max-width: 100%; height: auto; }
 ::selection { background: var(--o-selection); }
-:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--a-gold-line); outline-offset: 4px; }
 main:focus { outline: 0; }
 h2 { font-weight: 800; font-stretch: var(--site-wide); letter-spacing: -.03em; line-height: 1; text-wrap: balance; }
 .icon { width: 1.1rem; height: 1.1rem; flex: none; }

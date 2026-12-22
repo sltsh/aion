@@ -223,6 +223,19 @@ test('the light reading budget clears the floor on every generated state', () =>
   );
 });
 
+test('light draws lines, fills and text in the three values of a split accent', () => {
+  const { gold, copper, teal } = lightPalette.scales;
+  for (const [key, colour] of [
+    ['focusBorder', gold.line], ['tab.activeBorderTop', gold.line], ['editorCursor.foreground', gold.line],
+    ['button.background', gold.fill], ['button.foreground', gold.onFill], ['badge.background', gold.fill],
+    ['editorBracketHighlight.foreground1', gold.solid], ['menu.selectionForeground', gold.solid],
+    ['editorWarning.foreground', copper.line], ['statusBarItem.warningBackground', copper.fill],
+    ['statusBarItem.warningForeground', copper.onFill],
+    ['gitDecoration.modifiedResourceForeground', copper.solid],
+    ['symbolIcon.operatorForeground', teal.line], ['gitDecoration.untrackedResourceForeground', teal.solid],
+  ] as const) expect(lightBuilt.colors[key], key).toBe(hex(colour));
+});
+
 test('light substitution preserves roles when dark literals collide', () => {
   expect(lightBuilt.colors['terminal.selectionBackground']).toBe(hex(lightTerminalSelection));
   expect(lightBuilt.colors['inputValidation.infoBackground']).toBe(hex(lightPalette.scales.blue.subtle));
@@ -262,6 +275,12 @@ test('light diff gutter strips keep inactive line numbers above the non-text flo
   }
 });
 
+// VS Code draws these as icons or bars, so they owe the non-text floor.
+const ICON_FOREGROUNDS = new Set([
+  'activityBar.foreground', 'activityBarTop.foreground', 'checkbox.foreground', 'settings.checkboxForeground',
+  'welcomePage.progress.foreground',
+]);
+
 test('light automatically paired foregrounds clear the floor on their own backgrounds', () => {
   const pairs = Object.keys(lightBuilt.colors)
     .filter((key) => key.endsWith('oreground'))
@@ -273,7 +292,8 @@ test('light automatically paired foregrounds clear the floor on their own backgr
     const back = lightBuilt.colors[background]!;
     if (front.length !== 7 || back.length !== 7) continue;
     const ratio = contrastEmitted(hexToOklch(front), hexToOklch(back));
-    expect(ratio, `${foreground} on ${background} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+    expect(ratio, `${foreground} on ${background} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(
+      ICON_FOREGROUNDS.has(foreground) ? NON_TEXT_FLOOR : CONTRAST_FLOOR);
   }
 });
 

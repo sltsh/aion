@@ -9,6 +9,9 @@ export function variables(palette: Palette): Record<string, string> {
   out['--n-dim'] = hex(palette.dim);
   for (const [name, scale] of Object.entries(palette.scales)) {
     out[`--a-${name}`] = hex(scale.solid);
+    out[`--a-${name}-line`] = hex(scale.line);
+    out[`--a-${name}-fill`] = hex(scale.fill);
+    out[`--a-${name}-on-fill`] = hex(scale.onFill);
     out[`--a-${name}-border`] = hex(scale.border);
     out[`--a-${name}-subtle`] = hex(scale.subtle);
   }

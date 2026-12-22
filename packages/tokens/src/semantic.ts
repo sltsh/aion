@@ -95,7 +95,7 @@ export const borderLight = {
   divider: lightNeutral.divider,
   ui: lightNeutral.border,
   input: lightNeutral.border,
-  focus: lightAccentScale('gold').solid,
+  focus: lightAccentScale('gold').line,
 } as const satisfies Record<string, Oklch>;
 
 // The light scheme has the same contract as the dark one: a functional edge clears the

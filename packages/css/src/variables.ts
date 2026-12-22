@@ -1,9 +1,10 @@
 import {
   ACCENTS, ACCENT_NAMES, ANSI_ORDER, SYNTAX, accentScale, ansi, comment, cursor, dimText, diff, diffWash,
-  findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightDimText, lightNeutral,
+  findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightCursor, lightDimText,
+  lightNeutral,
   neutral, overlay, status, statusLight,
 } from '@sltsh/aion-tokens';
-import type { AccentName, Oklch, SyntaxRole } from '@sltsh/aion-tokens';
+import type { AccentName, AccentScale, Oklch, SyntaxRole } from '@sltsh/aion-tokens';
 
 export type Variables = Record<string, string>;
 
@@ -24,7 +25,7 @@ const scheme = (
   surfaces: Record<string, Oklch>,
   text: { primary: Oklch; secondary: Oklch; dim: Oklch; muted: Oklch; onAccent: Oklch },
   borders: { hairline: Oklch; divider: Oklch; ui: Oklch; focus: Oklch },
-  accent: (name: AccentName) => { subtle: Oklch; border: Oklch; solid: Oklch },
+  accent: (name: AccentName) => AccentScale,
   statuses: typeof status,
 ): Variables => {
   const out: Variables = {};
@@ -36,6 +37,9 @@ const scheme = (
     out[`--aion-${name}-subtle`] = hex(scale.subtle);
     out[`--aion-${name}-border`] = hex(scale.border);
     out[`--aion-${name}-solid`] = hex(scale.solid);
+    out[`--aion-${name}-line`] = hex(scale.line);
+    out[`--aion-${name}-fill`] = hex(scale.fill);
+    out[`--aion-${name}-on-fill`] = hex(scale.onFill);
   }
   for (const [name, scale] of Object.entries(statuses)) {
     out[`--aion-status-${name}-text`] = hex(scale.text);
@@ -80,13 +84,13 @@ export const light = (): Variables => ({
   ...scheme(
     LIGHT_SURFACE,
     { primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary, dim: lightDimText, muted: lightNeutral.muted, onAccent: lightNeutral.page },
-    { hairline: lightNeutral.hairline, divider: lightNeutral.divider, ui: lightNeutral.border, focus: lightAccentScale('gold').solid },
+    { hairline: lightNeutral.hairline, divider: lightNeutral.divider, ui: lightNeutral.border, focus: lightAccentScale('gold').line },
     lightAccentScale,
     statusLight,
   ),
   ...syntax((role) => lightAccentScale(SYNTAX[role]).solid, lightComment, lightNeutral.textSecondary),
   '--aion-fg-link': hex(lightAccentScale('blue').solid),
-  '--aion-caret': hex(lightAccentScale('gold').solid),
+  '--aion-caret': hex(lightCursor),
   '--aion-overlay-selection': hexAlpha(lightNeutral.hover, 0.9),
   '--aion-overlay-find-match': hex(lightAccentScale('gold').subtle),
   '--aion-overlay-line-highlight': hex(lightNeutral.surface),

@@ -7,11 +7,21 @@ the versions follow Semantic Versioning.
 
 ### Added
 
+- Tokens and CSS: every accent has a `line`, a `fill` and an `on-fill` colour, as in
+  `--aion-gold-line`. In Aion they equal the solid. In Aion Light, gold, copper and teal have
+  brighter ones.
 - Site: the editor in the hero is live. Paste your own code or open one of six files to see it
   in both schemes. The code stays in the browser.
 
 ### Changed
 
+- Aion Light: gold text is less olive (`#735200`), orange text less brown (`#993900`) and teal
+  text bluer (`#006267`). Buttons, badges and the warning item in the status bar are a real gold
+  and orange with dark text, and focus rings, icons and the cursor are brighter. This covers VS
+  Code, Obsidian, T3 Code and CSS.
+- CSS: in Aion Light `--aion-status-warning-solid` is now the light orange fill. Use
+  `--aion-status-warning-text` for text.
+- Site: the intro plays in the dark colours in both schemes.
 - Site: the homepage is rebuilt around that editor, the palette and the apps Aion is available
   for. The six measured chapters are gone.
 - Site: the full palette is on the homepage, at `/#palette`. `/palette.html` leads there.
@@ -19,6 +29,12 @@ the versions follow Semantic Versioning.
 - Site: each app has its own picture and a proper install or download button in its own colour.
   Obsidian, T3 Code and Ovis are shown as they really look with Aion, in dark and in light. Its
   name stands large above its window.
+
+### Fixed
+
+- Obsidian: text on gold buttons, selected filters and badges is dark again when you have picked
+  a light accent colour in the settings, even the same gold. It was light on gold in Aion Dark.
+  Error and success messages also keep readable text with a picked accent.
 
 ## 1.5.0
 

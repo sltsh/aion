@@ -95,7 +95,7 @@ const gamutSafe = (lightness: number, chroma: number, hue: number, label: string
 // lower end of the authored band. Its low-lightness branch would make a nearly-black
 // cyan, so the light scheme records the narrow, evidenced exception instead.
 export const LIGHT_CHROMA_FLOOR_EXCEPTION: Partial<Record<AccentName, number>> = {
-  teal: 0.08,
+  teal: 0.077,
 };
 
 const solveOnLightSurface = (
@@ -135,13 +135,16 @@ export const LIGHT_SYNTAX_FLOOR = 4.8;
 export const LIGHT_ACCENT_MARGIN = 1.06;
 
 // Degrees of hue an accent may move from its Dark hue where the gamut blocks the margin.
-// Teal drifts toward blue because the gamut at this lightness cannot carry its chroma
-// floor at hue 192; -5 is the smallest step that can.
-export const LIGHT_HUE_DRIFT: Partial<Record<AccentName, number>> = { teal: -5 };
+// At text contrast gold at 90 reads olive and copper at 52 reads brown, so gold turns toward
+// orange and copper toward red. Teal turns toward blue, which puts it midway between green
+// and blue; at 192 it sat closer to green.
+export const LIGHT_HUE_DRIFT: Partial<Record<AccentName, number>> = { copper: -8, gold: -8, teal: 8 };
+
+const lightHue = (name: AccentName): number => ACCENTS[name][2] + (LIGHT_HUE_DRIFT[name] ?? 0);
 
 export const lightAccent = (name: AccentName): Oklch => {
-  const [, chroma, darkHue] = ACCENTS[name];
-  const hue = darkHue + (LIGHT_HUE_DRIFT[name] ?? 0);
+  const chroma = ACCENTS[name][1];
+  const hue = lightHue(name);
   const ceiling = CHROMA_CEILING[name] ?? CHROMA_DEFAULT[1];
   const minimum = LIGHT_CHROMA_FLOOR_EXCEPTION[name] ?? CHROMA_DEFAULT[0];
   return solveOnLightSurface(
@@ -180,8 +183,32 @@ const lightSubtle = (name: AccentName): Oklch => {
   throw new Error(`no in-gamut light subtle fill for ${name}`);
 };
 
+// Text contrast makes these accents too dark to read as their own hue. Strokes, icons and
+// focus rings only owe 3:1, and a fill only owes its text 4.5:1, so each gets its own value.
+// A fill can be light, so it keeps the hue the accent has on Dark. It is close to the page in
+// lightness: a shape without a label takes `line` instead.
+export const LIGHT_SPLIT: Partial<Record<AccentName, { readonly lineHue: number; readonly fill: Oklch }>> = {
+  copper: { lineHue: 48, fill: [0.730, 0.155, 52] },
+  gold: { lineHue: 82, fill: [0.780, 0.150, 88] },
+  teal: { lineHue: 200, fill: [0.760, 0.120, 192] },
+};
+
+const LIGHT_LINE_CHROMA = 0.17;
+
+// The lightest in-gamut colour that clears the non-text floor on `input`.
+const lightLine = (name: AccentName, hue: number): Oklch => {
+  for (let step = 900; step > 300; step -= 1) {
+    const colour = gamutSafe(step / 1000, LIGHT_LINE_CHROMA, hue, `${name} line`);
+    if (contrastEmitted(colour, lightNeutral.input) >= NON_TEXT_FLOOR) return colour;
+  }
+  throw new Error(`no light line colour for ${name}`);
+};
+
 export const lightAccentScale = (name: AccentName): AccentScale => {
-  const [, chroma, hue] = ACCENTS[name];
+  const chroma = ACCENTS[name][1];
+  const hue = lightHue(name);
+  const split = LIGHT_SPLIT[name];
+  const solid = lightAccent(name);
   return {
     subtle: lightSubtle(name),
     border: solveOnLightSurface(
@@ -190,7 +217,10 @@ export const lightAccentScale = (name: AccentName): AccentScale => {
       Math.min(chroma * 0.5 * LIGHT_ACCENT_CHROMA_SCALE, 0.09),
       NON_TEXT_FLOOR,
     ),
-    solid: lightAccent(name),
+    solid,
+    line: split ? lightLine(name, split.lineHue) : solid,
+    fill: split ? split.fill : solid,
+    onFill: split ? lightNeutral.textPrimary : lightNeutral.page,
   };
 };
 
@@ -292,7 +322,7 @@ export const lightCoverageGutter = {
 } as const satisfies Record<string, Oklch>;
 
 export const lightBrackets: readonly Oklch[] = bracketPairs.map((name) => lightAccents[name]);
-export const lightCursor: Oklch = lightAccents.gold;
+export const lightCursor: Oklch = lightAccentScale('gold').line;
 
 // Integrated-terminal colours are measured on the light panel (`surface`). The standalone
 // Windows Terminal fragment intentionally keeps the dark slots from `palette.ts`.

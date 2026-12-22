@@ -21,7 +21,7 @@ const BASE = `
   html {
     background-color: var(--aion-bg-page);
     color: var(--aion-fg-primary);
-    accent-color: var(--aion-gold-solid);
+    accent-color: var(--aion-gold-line);
     caret-color: var(--aion-caret);
   }
 
@@ -87,12 +87,12 @@ const BASE = `
   }
 
   button {
-    background-color: var(--aion-gold-solid);
-    color: var(--aion-fg-on-accent);
+    background-color: var(--aion-gold-fill);
+    color: var(--aion-gold-on-fill);
     border: 1px solid transparent;
   }
 
-  button:hover { background-color: var(--aion-gold-solid); filter: brightness(1.08); }
+  button:hover { background-color: var(--aion-gold-fill); filter: brightness(1.08); }
 
   button[data-variant="secondary"] {
     background-color: var(--aion-bg-input);

@@ -59,7 +59,7 @@ describe('search and sharing metadata', () => {
 describe('curated colours', () => {
   it('organizes colours into foundations, accents, interface roles, syntax, and terminal', () => {
     expect(groups().map((group) => group.id)).toEqual([...GROUP_IDS]);
-    expect(groups().map((group) => group.swatches.length)).toEqual([13, 21, 5, 11, 16]);
+    expect(groups().map((group) => group.swatches.length)).toEqual([13, 27, 5, 11, 16]);
     const variables = groups().flatMap((group) => group.swatches.map((row) => row.variable));
     expect(new Set(variables).size).toBe(variables.length);
     expect(variables.filter((name) => name === '--aion-fg-link')).toHaveLength(1);
@@ -100,13 +100,15 @@ describe('curated colours', () => {
   it('exposes accents with canonical hue names and solid, subtle, and border variants', () => {
     const accents = groups().find((group) => group.id === 'accents');
     expect(accents).toBeDefined();
-    expect(accents!.swatches).toHaveLength(21);
+    expect(accents!.swatches).toHaveLength(27);
     const hues = ['coral', 'copper', 'gold', 'green', 'teal', 'blue', 'violet'];
     for (const hue of hues) {
       for (const variant of ['solid', 'subtle', 'border']) {
         expect(accents!.swatches.some((row) => row.variable === `--aion-${hue}-${variant}`)).toBe(true);
       }
     }
+    expect(accents!.swatches.filter((row) => /-(line|fill)$/.test(row.variable)).map((row) => row.variable)).toEqual(
+      ['copper', 'gold', 'teal'].flatMap((hue) => [`--aion-${hue}-line`, `--aion-${hue}-fill`]));
   });
 
   it('includes core syntax roles plus comment and punctuation', () => {

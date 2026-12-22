@@ -42,16 +42,16 @@
 .tide i { flex: 1; background: linear-gradient(to top, var(--ansi-blue) var(--site-band), var(--ansi-bright-blue) 0 calc(var(--site-band) * 2), var(--ansi-cyan) 0 calc(var(--site-band) * 3), var(--ansi-green) 0 calc(var(--site-band) * 4), var(--ansi-yellow) 0 calc(var(--site-band) * 5), var(--ansi-red) 0); }
 .tide-days { display: flex; padding-bottom: 8px; color: var(--ansi-bright-black); }
 .tide-days span { flex: 1; }
-.shell-caret { display: inline-block; width: 9px; height: 18px; background: var(--a-gold); vertical-align: -4px; }
+.shell-caret { display: inline-block; width: 9px; height: 18px; background: var(--a-gold-line); vertical-align: -4px; }
 
 /* Cursor, Windsurf and VSCodium: one change, close enough to read. */
 .review { font: 400 15px/1 var(--site-mono); }
 .review-tabs { display: flex; height: 40px; background: var(--n-sidebar); border-bottom: 1px solid var(--n-hairline); color: var(--n-text-secondary); font: 500 14px/1 var(--site-sans); }
 .review-tabs span { display: flex; align-items: center; gap: 12px; padding: 0 14px 0 18px; border-right: 1px solid var(--n-hairline); }
-.review-tabs span:first-child { height: 40px; background: var(--n-editor); box-shadow: inset 0 2px 0 var(--a-gold); color: var(--n-text-primary); }
+.review-tabs span:first-child { height: 40px; background: var(--n-editor); box-shadow: inset 0 2px 0 var(--a-gold-line); color: var(--n-text-primary); }
 .review-tabs .icon { width: 13px; height: 13px; color: var(--n-text-secondary); }
 .review-ask { display: flex; align-items: center; justify-content: space-between; margin: 14px 20px 4px 58px; padding: 8px 8px 8px 16px; background: var(--n-widget); border: 1px solid var(--n-divider); border-radius: 10px; font: 400 16px/1.4 var(--site-sans); }
-.review-ask i { display: grid; flex: none; place-items: center; width: 28px; height: 28px; background: var(--a-gold); border-radius: 50%; color: var(--aion-fg-on-accent); }
+.review-ask i { display: grid; flex: none; place-items: center; width: 28px; height: 28px; background: var(--a-gold-fill); border-radius: 50%; color: var(--a-gold-on-fill); }
 .review-ask .icon { width: 15px; height: 15px; }
 .review-lines { padding: 6px 0; color: var(--n-text-secondary); white-space: pre; }
 .review-line { line-height: 29px; box-shadow: inset 3px 0 0 transparent; }
@@ -61,7 +61,7 @@
 .review-line.is-added { background: var(--o-added-line); box-shadow: inset 3px 0 0 var(--d-added-gutter); }
 .review-answer { position: absolute; right: 20px; bottom: 16px; display: flex; gap: 4px; padding: 4px; background: var(--n-widget); border: 1px solid var(--n-divider); border-radius: 10px; font: 600 14px/30px var(--site-sans); }
 .review-answer span { padding: 0 14px; border-radius: 6px; }
-.review-answer span:last-child { background: var(--a-gold); color: var(--aion-fg-on-accent); }
+.review-answer span:last-child { background: var(--a-gold-fill); color: var(--a-gold-on-fill); }
 
 /* CSS and Tailwind: a page of your own, built from the tokens. */
 .app-css .app-picture { min-height: 0; }
@@ -96,9 +96,9 @@
 .kit-field { display: grid; gap: 6px; }
 .kit-field b { font-size: 14px; }
 .kit-field span { display: flex; align-items: center; justify-content: space-between; height: 42px; padding: 0 14px; background: var(--n-widget); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--n-divider); }
-.kit-field.is-focused span { box-shadow: inset 0 0 0 1px var(--a-gold), 0 0 0 3px var(--a-gold-subtle); }
+.kit-field.is-focused span { box-shadow: inset 0 0 0 1px var(--a-gold-line), 0 0 0 3px var(--a-gold-subtle); }
 .kit-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: auto; font-weight: 600; line-height: 42px; text-align: center; }
-.kit-actions b { background: var(--a-gold); border-radius: 10px; color: var(--aion-fg-on-accent); }
+.kit-actions b { background: var(--a-gold-fill); border-radius: 10px; color: var(--a-gold-on-fill); }
 .kit-actions span { padding: 0 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--n-divider); }
 
 @media (hover: hover) { .app-vscode .app-picture:hover { --site-slide: -34%; } }

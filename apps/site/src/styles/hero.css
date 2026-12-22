@@ -11,18 +11,18 @@
 /* Keep stretch out of the minifier's font shorthand: browsers reject its percentage form there. */
 .hero-headline { margin: 0; font: 800 clamp(48px, 5.4vw, 80px)/0.94 var(--site-sans); font-stretch: var(--site-wide); letter-spacing: -0.03em; }
 .hero-headline > span { display: block; white-space: nowrap; }
-.hero-caret { display: inline-block; width: 0.08em; height: 0.72em; margin-left: 0.07em; background: var(--a-gold); vertical-align: -0.03em; }
+.hero-caret { display: inline-block; width: 0.08em; height: 0.72em; margin-left: 0.07em; background: var(--a-gold-line); vertical-align: -0.03em; }
 .hero-sub { margin: 22px auto 0; font-size: 20px; line-height: 1.5; color: var(--n-text-secondary); text-wrap: balance; }
 .hero-actions { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 24px; }
-.hero-primary { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: var(--a-gold); color: var(--n-editor); font-size: 16px; font-weight: 700; text-decoration: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.hero-primary { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: var(--a-gold-fill); color: var(--a-gold-on-fill); font-size: 16px; font-weight: 700; text-decoration: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 .hero-secondary { display: inline-flex; align-items: center; min-height: 44px; color: var(--n-text-primary); font-weight: 600; text-decoration: underline 1px var(--n-border); text-underline-offset: 6px; }
-.hero-primary::after { content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none; background: var(--n-editor); clip-path: polygon(evenodd, 3px 3px, calc(100% - 13.24px) 3px, calc(100% - 3px) 13.24px, calc(100% - 3px) calc(100% - 3px), 13.24px calc(100% - 3px), 3px calc(100% - 13.24px), 3px 3px, 5px 5px, 5px calc(100% - 14.07px), 14.07px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 14.07px, calc(100% - 14.07px) 5px, 5px 5px); }
-.hero-primary:focus-visible { outline-color: var(--n-editor); outline-offset: -5px; }
+.hero-primary::after { content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none; background: var(--a-gold-on-fill); clip-path: polygon(evenodd, 3px 3px, calc(100% - 13.24px) 3px, calc(100% - 3px) 13.24px, calc(100% - 3px) calc(100% - 3px), 13.24px calc(100% - 3px), 3px calc(100% - 13.24px), 3px 3px, 5px 5px, 5px calc(100% - 14.07px), 14.07px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 14.07px, calc(100% - 14.07px) 5px, 5px 5px); }
+.hero-primary:focus-visible { outline-color: var(--a-gold-on-fill); outline-offset: -5px; }
 .hero-primary:active { transform: translateY(2px); }
 .hero-actions .on-phone { display: none; }
 
 .hero-seam-svg { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero-seam-svg line { stroke: var(--a-gold); stroke-width: 1.5; }
+.hero-seam-svg line { stroke: var(--a-gold-line); stroke-width: 1.5; }
 .hero-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .hero-dragging .hero-seam-svg line { stroke-width: 3.5; }
 .hero-handle { position: absolute; z-index: 6; transform: translate(-50%, -50%); cursor: grab; touch-action: none; font: 600 12px/1 var(--site-mono); white-space: nowrap; user-select: none; -webkit-user-select: none; }
@@ -33,7 +33,7 @@
 
 @media (hover: hover) {
   .hero-primary:hover::after { opacity: 1; }
-  .hero-secondary:hover { text-decoration: underline 2px var(--a-gold); }
+  .hero-secondary:hover { text-decoration: underline 2px var(--a-gold-line); }
 }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {

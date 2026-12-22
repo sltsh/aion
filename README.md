@@ -86,7 +86,7 @@ Aion they stay quiet without going faint.
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12633 |
+| Rows measured | 12647 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |

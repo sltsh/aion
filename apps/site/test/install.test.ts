@@ -42,7 +42,7 @@ describe('where Aion is available', () => {
   it('gives each app its own colour of the palette and its own picture', () => {
     expect(new Set(APPS.map((app) => app.hue)).size).toBe(APPS.length);
     const css = readFileSync(`${root}src/styles/install.css`, 'utf8'), shown = items(renderInstall({ released: true }));
-    for (const app of APPS) { expect(css).toContain(`[data-hue="${app.hue}"] { --site-hue: var(--a-${app.hue}); }`); expect(shown[app.id]).toContain(`data-hue="${app.hue}"`); }
+    for (const app of APPS) { expect(css).toContain(`[data-hue="${app.hue}"] { --site-fill: var(--a-${app.hue}-fill); --site-on: var(--a-${app.hue}-on-fill); }`); expect(shown[app.id]).toContain(`data-hue="${app.hue}"`); }
     const drawn = APPS.map((app) => /class="app-picture" aria-hidden="true"><div class="([^"]+)"/.exec(shown[app.id]!)![1]); expect(new Set(drawn).size).toBe(APPS.length);
   });
   it('tells three equal download buttons apart for a screen reader', () => {

@@ -72,7 +72,7 @@ ANSI slots are measured separately on the light panel and its terminal selection
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12633 |
+| Rows measured | 12647 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |
@@ -709,7 +709,8 @@ dark surfaces.
 
 ## 5. Accents
 
-Three values per accent: a subtle fill, a border, and a solid.
+Three values per accent: a subtle fill, a border, and a solid. The solid also draws lines,
+icons and fills here; Aion Light gives gold, copper and teal separate values for those (§11).
 
 | Accent | Hue | Chroma | Solid | Border | Subtle | Ratio |
 |---|---|---|---|---|---|---|
@@ -994,10 +995,10 @@ at least 4.5:1 on the darkest editor surface and more on the page. Accent text o
 | Role | Hex | | Accent | Hex | Ratio |
 |---|---|---|---|---|---|
 | page | `#f6f8fd` | | coral | `#a02e34` | 6.73 |
-| surface | `#eff2f7` | | copper | `#8e4200` | 6.75 |
-| raised | `#e7eaef` | | gold | `#6c5400` | 6.80 |
+| surface | `#eff2f7` | | copper | `#993900` | 6.72 |
+| raised | `#e7eaef` | | gold | `#735200` | 6.73 |
 | input | `#dee1e7` | | green | `#006624` | 6.75 |
-| hover | `#d5d7dd` | | teal | `#00635d` | 6.72 |
+| hover | `#d5d7dd` | | teal | `#006267` | 6.72 |
 | hairline | `#cbced3` | | blue | `#1b589f` | 6.72 |
 | divider | `#bbbec3` | | violet | `#6d4596` | 6.72 |
 | border | `#7c7f84` | | | | |
@@ -1010,9 +1011,10 @@ layer needs no muted exemption. Light border sits at 0.595, which clears the 3:1
 floor against the page.
 
 Light accents read at least `LIGHT_ACCENT_MARGIN` (1.06) times the comment's contrast on
-the editor, so the comment stays the quietest text. Teal keeps its Dark hue less
-`LIGHT_HUE_DRIFT` (-5 degrees, toward blue): at 192 the gamut at that lightness cannot
-carry its chroma floor, and 5 is the smallest step that can. Light decorations sit in three
+the editor, so the comment stays the quietest text. `LIGHT_HUE_DRIFT` turns three accents
+by 8 degrees from their Dark hue: gold toward orange, because 90 reads olive this dark;
+copper toward red, because 52 reads brown; and teal toward blue, which puts it midway
+between green and blue. Light decorations sit in three
 tiers by painted shift from the editor: the selection, then the word and find fills, then
 the quiet states, each leading the next by `LIGHT_TIER_RATIO` (1.35), and tier 3 stays
 within 0.030 to 0.035. Light alone sets `testing.coveredGutterBackground` and
@@ -1020,9 +1022,21 @@ within 0.030 to 0.035. Light alone sets `testing.coveredGutterBackground` and
 diff-derived default puts a pale wash under a number it cannot carry. All of this is
 calculation, not native rendering.
 
-**Known consequence.** Light gold reads olive rather than gold. A
-yellow hue cannot be both light and 4.5:1 against near-white. The light layer therefore
-does not carry Aion's signature the way the dark layer does. The same independently tuned
+**Gold, copper and teal have three jobs and three values.** A yellow hue cannot be both light
+and 4.5:1 against near-white, so gold text reads bronze whatever its hue. Lines and fills do
+not owe that ratio, so `LIGHT_SPLIT` gives them their own colour and the signature lives there.
+
+| Accent | Text (`solid`) | `line` | `fill` | Text on the fill |
+|---|---|---|---|---|
+| gold | `#735200` | `#a67800` | `#dfb127` | 8.85 |
+| copper | `#993900` | `#d35d00` | `#f2883f` | 7.08 |
+| teal | `#006267` | `#008e94` | `#33c9c5` | 8.72 |
+
+`line` draws strokes, icons, focus rings and the cursor, and clears 3:1 on `input`, so not on
+`hover`. `fill` sits under `onFill` text and is close to the page in lightness, so a shape
+with no label takes `line`. The other four accents use one colour for all three jobs.
+
+The same independently tuned
 palette now drives the CSS layer and the generated `Aion Light` VS Code theme. Its native
 editor rendering is still open acceptance after this palette change; the ratios above are
 calculation evidence, not a claim that an editor has been visually reviewed.
@@ -1055,7 +1069,7 @@ Two layers.
 
 - **Literal** — `aion.gold.solid`, `aion.neutral.7`. What the colour is.
 - **Semantic** — `bg.editor`, `fg.dim`, `border.focus`, `status.error.solid`. What the
-  colour is for. 71 dark aliases and 37 light ones.
+  colour is for. 92 dark aliases and 58 light ones.
 
 Consumers use the semantic layer. Changing what "keyword" means is one line.
 

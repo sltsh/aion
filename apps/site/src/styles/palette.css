@@ -34,7 +34,7 @@
 
 .every-colour { margin: 40px var(--site-gutter) 0; border-top: 1px solid var(--n-divider); border-bottom: 1px solid var(--n-divider); }
 .every-colour summary { padding: 18px 0; font-size: 17px; font-weight: 600; cursor: pointer; }
-.every-colour summary::marker { color: var(--a-gold); }
+.every-colour summary::marker { color: var(--a-gold-line); }
 .colour-groups { columns: 3 320px; column-gap: 48px; padding: 8px 0 32px; }
 .colour-groups section { break-inside: avoid; padding-bottom: 32px; }
 .colour-groups h3 { padding-bottom: 8px; }
@@ -42,7 +42,7 @@
 
 @media (hover: hover) {
   .hex:enabled:hover { color: var(--n-text-primary); }
-  .hex:enabled:hover .hex-value, .every-colour summary:hover { text-decoration: underline; text-decoration-color: var(--a-gold); text-underline-offset: 4px; }
+  .hex:enabled:hover .hex-value, .every-colour summary:hover { text-decoration: underline; text-decoration-color: var(--a-gold-line); text-underline-offset: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) { .strip i { transition: flex-grow var(--site-scene) var(--site-ease); } }
 @media (max-width: 1100px) {

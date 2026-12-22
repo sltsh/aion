@@ -17,7 +17,8 @@ npm test -w ./apps/site
 
 `src/render` owns the HTML and `src/content.ts` owns the copy. The hero draws an editor twice,
 once per scheme, with an inert opposite-scheme picture behind a draggable diagonal seam. A
-first-visit splash can be skipped and releases the page when the client fails to load. Reduced
+first-visit splash plays in the dark scheme on either page, can be skipped, and releases the page
+when the client fails to load. Reduced
 motion settles every animation at once.
 
 `src/editor` makes that editor live. One transparent text field lies over both pictures, so the
@@ -63,7 +64,7 @@ Wordmarks live in `public`, with original artwork in `assets`. The inline SLT ma
 in both hero layers. `public/aion-vscode*.webp` are the root `screenshots/vscode-*.png`, made
 smaller for the VS Code tile. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` and
 `aion-ovis-phone*` are captures of the running apps at twice their size, dark and light: Obsidian
-1.15.1 and T3 Code 0.1.17 with made-up projects and no accounts, and the public Ovis demo, each with
+1.16.2 and T3 Code 0.1.17 with made-up projects and no accounts, and the public Ovis demo, each with
 the theme file from this repository. Take them again when a theme changes. The terminal, the Open VSX
 editors and the CSS page are drawn in HTML from the tokens.
 `public/aion-word*.webp` are the wordmarks cut to their letters, to stand in a line of text.

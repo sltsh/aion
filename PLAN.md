@@ -162,7 +162,7 @@ has npm 11 and no pnpm.
 | `oklch.ts` | conversion, gamut, `contrast`, `contrastEmitted`, `solveLightness` |
 | `palette.ts` | dark ramp, accents, syntax map, ANSI 16, `dimText`, the rules |
 | `light.ts` | independent light ramp, native editor roles, overlays, diff, ANSI and `lightAccentScale` |
-| `semantic.ts` | 71 dark aliases, 37 light aliases |
+| `semantic.ts` | 92 dark aliases, 58 light aliases |
 | `status.ts` | 4 statuses × 5 values, both schemes |
 | `preview.ts` | `buildPalette(overrides)` and `buildLightPalette(overrides)` — parameterised scheme palettes |
 | `report.ts` | the build gate and the `DESIGN.md` tables |
@@ -551,8 +551,15 @@ rechecked. Aion Light 1.2.0 was checked and approved in VS Code on 2026-09-25: t
 selection, the decorations including the find range, the word highlight, other find
 matches and the darker syntax. The Obsidian theme and the site were approved under 1.2.0
 the same day.
+The 2026-12-22 split of Light gold, copper and teal into text, line and fill makes the Light keys
+that use them a calculation again, in VS Code, Obsidian, T3 Code and Ovis. The new captures of the
+same day show each app painting them; the owner has not reviewed them there.
+In Obsidian 1.16.2 the settings window was measured that day in both schemes, with the default
+accent, a chosen gold and a chosen dark blue: text on accent, error and success fills was at least
+6.8:1. Before, a chosen gold left Dark buttons at 1.4:1. In T3 Code 0.1.17 the Light send button and a
+dialog's main button painted dark text on the bright gold.
 The listing screenshots, `screenshots/vscode-{dark,light}.png`, are VS Code
-1.139.1 renders of both themes from the 2026-09-27 tokens (Linux, Xvfb, 2x, via
+1.151.1 renders of both themes from the 2026-12-22 tokens (Linux, Xvfb, 2x, via
 `scripts/vscode-screenshots.sh`): evidence that the theme renders, not a legibility review.
 The T3 Code theme was imported into T3 Code 0.1.17 in Chromium on 2026-12-22, in both
 schemes. The lowest contrast painted in a one-file diff was 4.68:1 on Dark and 4.85:1 on

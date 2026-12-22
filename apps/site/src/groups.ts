@@ -1,4 +1,5 @@
 import { dark, light } from '@sltsh/aion-css';
+import { LIGHT_SPLIT } from '@sltsh/aion-tokens';
 
 export interface SwatchData {
   readonly label: string;
@@ -60,7 +61,12 @@ const ACCENTS: readonly ColourDefinition[] = ACCENT_HUES.flatMap((name) => {
     [`${cap} solid`, 'Solid & text', `${name}-solid`],
     [`${cap} subtle`, 'Subtle fill', `${name}-subtle`],
     [`${cap} border`, 'Accent border', `${name}-border`],
-  ] as const;
+    // Every accent has these two, but only a split accent gives them a colour of their own.
+    ...(name in LIGHT_SPLIT ? [
+      [`${cap} line`, 'Lines, icons & focus rings', `${name}-line`],
+      [`${cap} fill`, 'Fill under dark text', `${name}-fill`],
+    ] as const : []),
+  ];
 });
 
 const INTERFACE_ROLES: readonly ColourDefinition[] = [

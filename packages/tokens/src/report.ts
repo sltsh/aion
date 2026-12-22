@@ -235,6 +235,8 @@ export function checks(): Check[] {
     rows.push(build('light', `light.${name}.solid`, scale.solid, 'input', lightNeutral.input, CONTRAST_FLOOR));
     rows.push(build('light', `light.${name}.solid`, scale.solid, `light.${name}.subtle`, scale.subtle, CONTRAST_FLOOR));
     rows.push(build('light', `light.${name}.border`, scale.border, 'raised', lightNeutral.raised, NON_TEXT_FLOOR));
+    rows.push(build('light', `light.${name}.line`, scale.line, 'input', lightNeutral.input, NON_TEXT_FLOOR));
+    rows.push(build('light', `text on light.${name}.fill`, scale.onFill, `light.${name}.fill`, scale.fill, CONTRAST_FLOOR));
     rows.push(build('light', `text on light.${name}.subtle`, lightNeutral.textPrimary, `light.${name}.subtle`, scale.subtle, CONTRAST_FLOOR));
   }
   for (const [name, scale] of Object.entries(statusLight)) {

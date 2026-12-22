@@ -7,7 +7,9 @@ import {
   obsidianLightHighlight, obsidianLightLink, obsidianLightSelection,
 } from '@sltsh/aion-tokens';
 import { dark, light } from '@sltsh/aion-css';
-import { FOLDER_CYCLE, obsidianColors, themeCss, themeRules } from '../src/theme.js';
+import {
+  FOLDER_CYCLE, lightAccentControls, lightAccentFill, obsidianColors, themeCss, themeRules,
+} from '../src/theme.js';
 
 const css = readFileSync(new URL('../../../theme.css', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../../../manifest.json', import.meta.url), 'utf8')) as Record<string, unknown>;
@@ -77,6 +79,52 @@ test.each(['dark', 'light'] as const)('%s lets Obsidian derive the chosen accent
   expect(c['--interactive-accent-hover']).toBe('var(--color-accent-1)');
   expect(c['--text-accent']).toBe('var(--color-accent)');
   expect(c['--checkbox-color']).toBe('var(--interactive-accent)');
+});
+
+// Obsidian 1.16.2 writes a chosen accent on the body. For a light one it also points
+// --text-on-accent at the inverted value; for a dark one it leaves the theme's own.
+test('text stays readable on an accent the user chose', () => {
+  const [lightAccent, darkAccent] = ['#e4c058', '#1c3f8f'];
+  for (const scheme of ['dark', 'light'] as const) {
+    expect(ratio(obsidianColors(scheme)['--text-on-accent-inverted']!, lightAccent), scheme)
+      .toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  }
+  const chosen = /\.theme-dark\[style\*="--accent-h"\] \{\n  --text-on-accent: (#[0-9a-f]{6});\n\}/.exec(css)!;
+  expect(ratio(chosen[1]!, darkAccent)).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  expect(ratio(obsidianColors('light')['--text-on-accent']!, darkAccent)).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+});
+
+test.each(['dark', 'light'] as const)('%s error and success fills keep their own text', (scheme) => {
+  const c = obsidianColors(scheme);
+  expect(css).toMatch(/button\.mod-warning, [^{]+\{\n  --text-on-accent: var\(--aion-obsidian-on-status\);\n\}/);
+  for (const fill of ['--background-modifier-error', '--background-modifier-error-hover', '--background-modifier-success']) {
+    expect(ratio(c['--aion-obsidian-on-status']!, c[fill]!), fill).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  }
+});
+
+test('Light puts the bright gold under button text and the line gold in controls', () => {
+  const fill = lightAccentFill();
+  const controls = lightAccentControls();
+  const palette = light();
+  expect(fill['--interactive-accent']).toBe(palette['--aion-gold-fill']);
+  expect(fill['--interactive-accent-hover']).not.toBe(fill['--interactive-accent']);
+  for (const name of ['--interactive-accent', '--interactive-accent-hover']) {
+    expect(ratio(fill['--text-on-accent']!, fill[name]!), name).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  }
+  expect(ratio(controls['--date-picker-day-selected-color']!, controls['--date-picker-day-selected-background']!))
+    .toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  for (const name of ['--checkbox-color', '--checkbox-color-hover', '--toggle-background-enabled']) {
+    for (const surface of ['--background-primary', '--background-primary-alt', '--modal-background']) {
+      expect(ratio(controls[name]!, obsidianColors('light')[surface]!), `${name} on ${surface}`)
+        .toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+    }
+  }
+  // A chosen accent has to win, so neither block applies once Obsidian has written one.
+  const blocks = css.match(/^\.theme-light:not\(\[style\*="--accent-h"\]\).*\{$/gm)!;
+  expect(blocks).toHaveLength(2);
+  expect(blocks[1]).toContain('button.mod-cta:not(.mod-destructive)');
+  expect(blocks[1]).toContain('.setting-group-filter.is-active:not(.mod-error)');
+  for (const [name, color] of Object.entries({ ...fill, ...controls })) expect(css).toContain(`  ${name}: ${color};`);
 });
 
 test('the manifest describes a community theme release', () => {
@@ -374,13 +422,20 @@ test('chrome marks are fixed gold and teal, never violet or the picked accent', 
   const chrome = themeRules.filter((rule) =>
     /workspace-tab|side-dock-ribbon|metadata-property-icon|status-bar/.test(rule));
   expect(chrome).toEqual([
-    '.workspace-split.mod-root .workspace-tab-header-container .workspace-tab-header.is-active {\n  box-shadow: inset 0 2px 0 var(--color-yellow), 0 0 0 var(--tab-outline-width) var(--tab-outline-color);\n}',
+    '.workspace-split.mod-root .workspace-tab-header-container .workspace-tab-header.is-active {\n  box-shadow: inset 0 2px 0 var(--aion-obsidian-gold-line), 0 0 0 var(--tab-outline-width) var(--tab-outline-color);\n}',
     '.workspace-split:is(.mod-left-split, .mod-right-split) .workspace-tab-header.is-active {\n  --icon-color-focused: var(--color-yellow);\n  --tab-text-color-focused-active-current: var(--color-yellow);\n}',
     '.side-dock-ribbon-action:hover {\n  color: var(--color-yellow);\n}',
     '.metadata-property-icon {\n  color: var(--color-cyan);\n}',
     '.status-bar {\n  color: var(--text-muted);\n  border-top: 1px solid var(--background-modifier-border);\n}',
   ]);
   expect(chrome.join('\n')).not.toMatch(/violet|purple|accent/);
+  for (const scheme of colors) {
+    for (const surface of ['--background-secondary', '--tab-background-active']) {
+      expect(ratio(scheme['--aion-obsidian-gold-line']!, scheme[surface]!), surface).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+    }
+    // The side icons sit on the hover row, where the line gold misses the floor on Light.
+    expect(ratio(scheme['--color-yellow']!, scheme['--background-modifier-hover']!)).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+  }
 });
 
 test('reading space is graded and callouts are balanced and aligned', () => {

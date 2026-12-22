@@ -9,17 +9,17 @@
  * The ground is a plain step away from both the page and the windows. An app's own colour stays on
  * its button, where it cannot be taken for a part of the app.
  */
-.app { --site-mat: 40px; --site-fill: var(--site-hue); --site-on: var(--aion-fg-on-accent); grid-column: span 6; grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 32px; padding: 36px var(--site-mat) var(--site-mat); overflow: hidden; background: var(--n-input); }
+.app { --site-mat: 40px; grid-column: span 6; grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 32px; padding: 36px var(--site-mat) var(--site-mat); overflow: hidden; background: var(--n-input); }
 .app-vscode, .app-openvsx { grid-column: span 7; }
 .app-obsidian, .app-terminal { grid-column: span 5; }
 .app-css { grid-column: 1 / -1; }
-[data-hue="blue"] { --site-hue: var(--a-blue); }
-[data-hue="violet"] { --site-hue: var(--a-violet); }
-[data-hue="green"] { --site-hue: var(--a-green); }
-[data-hue="coral"] { --site-hue: var(--a-coral); }
-[data-hue="gold"] { --site-hue: var(--a-gold); }
-[data-hue="teal"] { --site-hue: var(--a-teal); }
-[data-hue="copper"] { --site-hue: var(--a-copper); }
+[data-hue="blue"] { --site-fill: var(--a-blue-fill); --site-on: var(--a-blue-on-fill); }
+[data-hue="violet"] { --site-fill: var(--a-violet-fill); --site-on: var(--a-violet-on-fill); }
+[data-hue="green"] { --site-fill: var(--a-green-fill); --site-on: var(--a-green-on-fill); }
+[data-hue="coral"] { --site-fill: var(--a-coral-fill); --site-on: var(--a-coral-on-fill); }
+[data-hue="gold"] { --site-fill: var(--a-gold-fill); --site-on: var(--a-gold-on-fill); }
+[data-hue="teal"] { --site-fill: var(--a-teal-fill); --site-on: var(--a-teal-on-fill); }
+[data-hue="copper"] { --site-fill: var(--a-copper-fill); --site-on: var(--a-copper-on-fill); }
 
 
 .app-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 20px 24px; }
@@ -29,7 +29,7 @@
 .app .cut-button { align-self: start; justify-self: start; min-height: 46px; padding: 0 20px; font-size: 16px; }
 .app .cut-button::after { inset: auto 20px 10px; }
 
-@media (hover: hover) { .app-head p a:hover { text-decoration-color: var(--a-gold); } }
+@media (hover: hover) { .app-head p a:hover { text-decoration-color: var(--a-gold-line); } }
 @media (max-width: 1100px) {
   .apps { gap: 24px; }
   .app, .app-vscode, .app-obsidian, .app-terminal, .app-openvsx { --site-mat: 28px; grid-column: span 6; row-gap: 24px; padding-top: 28px; }

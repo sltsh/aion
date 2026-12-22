@@ -7,7 +7,7 @@
 .header-wordmark img { width: auto; height: 14px; max-width: none; }
 .site-nav { display: flex; gap: 28px; }
 .site-nav a, .site-nav > span { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; text-decoration: none; white-space: pre; }
-.site-nav a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--a-gold); transform: scaleX(0); transform-origin: left; }
+.site-nav a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--a-gold-line); transform: scaleX(0); transform-origin: left; }
 .site-nav a:focus-visible::after, .site-nav a[aria-current]::after { transform: scaleX(1); }
 .site-controls { justify-self: end; display: flex; align-items: center; gap: 12px; }
 .source-link { display: grid; place-items: center; width: 44px; height: 44px; }
@@ -24,7 +24,7 @@
 .switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; place-items: center; width: 68px; height: 32px; padding: 0 3px; background: var(--n-border); color: var(--n-text-secondary); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); forced-color-adjust: none; }
 .switch::before, .switch::after { content: ''; position: absolute; background: var(--n-input); }
 .switch::before { inset: 1px; clip-path: polygon(0 0, calc(100% - 8.6px) 0, 100% 8.6px, 100% 100%, 8.6px 100%, 0 calc(100% - 8.6px)); }
-.switch::after { inset: 3px auto 3px 3px; width: 31px; background: var(--a-gold); clip-path: polygon(0 0, calc(100% - 7.8px) 0, 100% 7.8px, 100% 100%, 7.8px 100%, 0 calc(100% - 7.8px)); }
+.switch::after { inset: 3px auto 3px 3px; width: 31px; background: var(--a-gold-line); clip-path: polygon(0 0, calc(100% - 7.8px) 0, 100% 7.8px, 100% 100%, 7.8px 100%, 0 calc(100% - 7.8px)); }
 [data-state="light"] > .switch::after { transform: translateX(100%); }
 .switch .icon { position: relative; z-index: 1; width: 16px; height: 16px; }
 [data-state="dark"] > .switch .icon:first-child, [data-state="light"] > .switch .icon:last-child { color: var(--aion-fg-on-accent); }
@@ -39,7 +39,7 @@
 .site-foot a { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 0 32px; border-right: 1px solid var(--n-divider); font-size: 17px; font-weight: 600; text-decoration: none; }
 .site-foot a:first-child { padding-left: var(--site-gutter); }
 .site-foot a:focus-visible { outline-offset: -4px; }
-.site-foot a .icon { width: 1.25rem; height: 1.25rem; color: var(--a-gold); }
+.site-foot a .icon { width: 1.25rem; height: 1.25rem; color: var(--a-gold-line); }
 /* The maker's mark, across from the links. It keeps its own colours, so it is not filled with gold like they are. */
 .site-foot .site-maker { margin-left: auto; padding: 0 var(--site-gutter) 0 32px; border-right: 0; border-left: 1px solid var(--n-divider); }
 .maker-wordmark img { width: auto; height: 22px; max-width: none; }
@@ -47,9 +47,9 @@
 
 @media (hover: hover) {
   .site-nav a:hover::after, .cut-button:hover::after { transform: scaleX(1); }
-  .source-link:hover { color: var(--a-gold); }
-  .scheme-toggle:hover .switch, .hero-base:has(.scheme-toggle:hover) + .hero-far .switch { background: var(--a-gold); }
-  .site-foot a:hover { background: var(--a-gold); color: var(--aion-fg-on-accent); }
+  .source-link:hover { color: var(--a-gold-line); }
+  .scheme-toggle:hover .switch, .hero-base:has(.scheme-toggle:hover) + .hero-far .switch { background: var(--a-gold-line); }
+  .site-foot a:hover { background: var(--a-gold-fill); color: var(--a-gold-on-fill); }
   .site-foot .site-maker:hover { background: var(--n-hover); }
   .site-foot a:hover .icon { color: inherit; }
 }

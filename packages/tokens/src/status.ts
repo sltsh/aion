@@ -2,7 +2,7 @@ import type { Oklch } from './oklch.js';
 import { inGamut } from './oklch.js';
 import type { AccentName, AccentScale, StatusName } from './palette.js';
 import { ACCENT_NAMES, MEANING_PAIR_GAP, STATUS, accentScale, neutral } from './palette.js';
-import { lightAccentScale, lightNeutral } from './light.js';
+import { lightAccentScale } from './light.js';
 import { mapValues } from './util.js';
 
 export interface StatusScale {
@@ -35,14 +35,16 @@ const lightStatusError = (success: Oklch, error: Oklch): Oklch => {
 // role value, not an accidental alias of the coral accent.
 export const statusLightFor = (
   scales: Record<AccentName, AccentScale>,
-  onSolid: Oklch = lightNeutral.page,
 ): Record<StatusName, StatusScale> => {
   const success = scales[STATUS.success].solid;
   const error = lightStatusError(success, scales[STATUS.error].solid);
   return mapValues(STATUS, (accent) => {
     const scale = scales[accent];
-    const solid = accent === STATUS.error ? error : scale.solid;
-    return { text: solid, solid, subtle: scale.subtle, border: scale.border, onSolid };
+    const isError = accent === STATUS.error;
+    return {
+      text: isError ? error : scale.solid, solid: isError ? error : scale.fill,
+      subtle: scale.subtle, border: scale.border, onSolid: scale.onFill,
+    };
   });
 };
 

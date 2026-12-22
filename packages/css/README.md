@@ -34,6 +34,7 @@ its release status are described in the [Light variant guide](../../docs/LIGHT.m
 | `--aion-fg-` | `--aion-fg-primary`, `--aion-fg-secondary`, `--aion-fg-dim` |
 | `--aion-border-` | `--aion-border-hairline`, `--aion-border-ui`, `--aion-border-focus` |
 | `--aion-<accent>-` | `--aion-gold-solid`, `--aion-gold-border`, `--aion-gold-subtle` |
+| | `--aion-gold-line`, `--aion-gold-fill`, `--aion-gold-on-fill` |
 | `--aion-status-` | `--aion-status-error-text`, `--aion-status-error-subtle` |
 | `--aion-syntax-` | `--aion-syntax-keyword`, `--aion-syntax-comment` |
 | `--aion-ansi-` | `--aion-ansi-red`, `--aion-ansi-bright-red` |
@@ -42,6 +43,10 @@ its release status are described in the [Light variant guide](../../docs/LIGHT.m
 
 Gold is the primary accent and blue the secondary one. Blue is also the link colour, so use
 it on fills, icons and borders and keep blue running text for links.
+
+Use `solid` for accent text, `line` for strokes, icons and focus rings, and `fill` with `on-fill`
+for a button or badge. In Dark the first three are one colour. In Light, gold, copper and teal have
+a brighter `line` and `fill`; do not set text in either.
 
 Surfaces stay monotonic in both schemes: `page`, `surface`, `raised`, `input`, `hover`.
 
