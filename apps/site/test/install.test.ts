@@ -1,7 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { obsidianColors } from '@sltsh/aion-obsidian/colors';
 import { APPS, COMMAND, CONTENT } from '../src/content.js';
 import { mountCopy } from '../src/copy.js';
 import { DOWNLOADS } from '../src/downloads.js';
@@ -37,7 +36,7 @@ describe('where Aion is available', () => {
     const shown = items(renderInstall({ released: true }));
     for (const app of APPS) {
       const pictured = [...shown[app.id]!.matchAll(/ data-(?:theme|only)="([^"]+)"/g)].map((match) => match[1]);
-      if (pictured.length) expect(pictured, app.id).toEqual([...app.schemes]);
+      if (pictured.length) expect([...new Set(pictured)], app.id).toEqual([...app.schemes]);
     }
   });
   it('gives each app its own colour of the palette and its own picture', () => {
@@ -50,11 +49,18 @@ describe('where Aion is available', () => {
     const names = Object.values(items(renderInstall({ released: true }))).map((item) => /<span>(.*)<\/span><\/a>/.exec(item)![1]!.replace(/<[^>]+>/g, ''));
     expect(new Set(names).size).toBe(APPS.length);
   });
-  it('draws the Obsidian picture from the emitted theme and ships both screenshots', () => {
-    const html = renderInstall({ released: true });
-    for (const scheme of ['dark', 'light'] as const) for (const [name, value] of Object.entries(obsidianColors(scheme))) expect(html).toContain(`${name}:${value}`);
-    const shots = [...html.matchAll(/<img class="shot" src="([^"]+)"/g)].map((match) => match[1]!);
-    expect(shots).toHaveLength(2); for (const shot of shots) expect(existsSync(`${root}public${shot}`), shot).toBe(true);
+  it('shows real captures of the apps, one per scheme, and ships every file', () => {
+    const shown = items(renderInstall({ released: true }));
+    const shots = Object.fromEntries(Object.entries(shown).map(([id, item]) => [id, [...item.matchAll(/<img class="shot"[^>]* src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map((match) => match.slice(1))]));
+    expect(Object.fromEntries(Object.entries(shots).filter(([, list]) => list.length).map(([id, list]) => [id, list.length]))).toEqual({ vscode: 2, obsidian: 2, t3code: 2, ovis: 4 });
+    for (const [src, width, height] of Object.values(shots).flat()) {
+      const file = readFileSync(`${root}public${src}`);
+      // A lossy WebP keeps its size in the first frame header. A wrong attribute would shift the page as it loads.
+      expect(file.toString('latin1', 12, 16), src).toBe('VP8 '); expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], src).toEqual([Number(width), Number(height)]);
+    }
+  });
+  it('keeps the colour of an app on its button, away from its picture', () => {
+    const css = readFileSync(`${root}src/styles/pictures.css`, 'utf8'); expect(css).not.toMatch(/--site-(?:hue|fill)/); expect(css).toMatch(/\.app-picture \{[^}]*background: var\(--n-input\)/);
   });
   it('keeps the pictures silent and out of the way of the button', () => {
     for (const [id, item] of Object.entries(items(renderInstall({ released: true })))) {

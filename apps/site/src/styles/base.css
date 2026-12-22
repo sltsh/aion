@@ -22,7 +22,8 @@ body { margin: 0; background: var(--n-editor); color: var(--n-text-primary); fon
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
 a { color: inherit; }
-button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+/* The CSS package brightens a button under the pointer; here each button says what it changes. */
+button { font: inherit; color: inherit; border: 0; padding: 0; background: none; filter: none; cursor: pointer; }
 button, a, summary { -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: default; }
 [hidden] { display: none !important; }

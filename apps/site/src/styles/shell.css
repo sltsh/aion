@@ -19,16 +19,15 @@
 .site-bar .site-nav a::after { bottom: -1px; }
 .site-bar .site-nav a { min-height: 48px; }
 
-/* The hero in small: a dark side and a light side, and the seam rests by the one in use. */
-@property --site-seam { syntax: '<length>'; inherits: true; initial-value: 50px; }
-.scheme-toggle { --site-seam: 50px; display: grid; place-items: center; min-width: 78px; min-height: 44px; }
-.scheme-toggle[data-state="light"] { --site-seam: 28px; }
-.switch { position: relative; width: 78px; height: 30px; background: var(--aion-border-ui); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); forced-color-adjust: none; }
-.switch::before { content: ''; position: absolute; z-index: 2; inset: 1px; background: var(--a-gold); clip-path: polygon(calc(var(--site-seam) + 13px) 0, calc(var(--site-seam) + 15px) 0, calc(var(--site-seam) - 13px) 100%, calc(var(--site-seam) - 15px) 100%); }
-.switch-half { position: absolute; inset: 1px; display: flex; align-items: center; padding: 0 7px; background: var(--n-editor); color: var(--n-text-secondary); clip-path: polygon(0 0, calc(100% - 7.6px) 0, 100% 7.6px, 100% 100%, 7.6px 100%, 0 calc(100% - 7.6px)); }
-.switch-half[data-theme="light"] { z-index: 1; justify-content: end; clip-path: polygon(calc(var(--site-seam) + 14px) 0, calc(100% - 7.6px) 0, 100% 7.6px, 100% 100%, calc(var(--site-seam) - 14px) 100%); }
-.switch .icon { width: 15px; height: 15px; }
-[data-state="dark"] .switch-half[data-theme="dark"], [data-state="light"] .switch-half[data-theme="light"] { color: var(--a-gold); }
+/* A cut track and a gold thumb on the scheme in use. Its colours are those of the layer it stands in. */
+.scheme-toggle { display: grid; place-items: center; min-width: 68px; min-height: 44px; }
+.switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; place-items: center; width: 68px; height: 32px; padding: 0 3px; background: var(--n-border); color: var(--n-text-secondary); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); forced-color-adjust: none; }
+.switch::before, .switch::after { content: ''; position: absolute; background: var(--n-input); }
+.switch::before { inset: 1px; clip-path: polygon(0 0, calc(100% - 8.6px) 0, 100% 8.6px, 100% 100%, 8.6px 100%, 0 calc(100% - 8.6px)); }
+.switch::after { inset: 3px auto 3px 3px; width: 31px; background: var(--a-gold); clip-path: polygon(0 0, calc(100% - 7.8px) 0, 100% 7.8px, 100% 100%, 7.8px 100%, 0 calc(100% - 7.8px)); }
+[data-state="light"] > .switch::after { transform: translateX(100%); }
+.switch .icon { position: relative; z-index: 1; width: 16px; height: 16px; }
+[data-state="dark"] > .switch .icon:first-child, [data-state="light"] > .switch .icon:last-child { color: var(--aion-fg-on-accent); }
 
 .cut-button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; background: var(--site-fill, var(--n-editor)); color: var(--site-on, var(--n-text-primary)); font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 .cut-button::after { content: ''; position: absolute; inset: auto 24px 12px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; }
@@ -54,13 +53,16 @@
 @media (prefers-reduced-motion: no-preference) {
   .site-nav a::after, .cut-button::after { transition: transform var(--site-feedback) var(--site-ease); }
   .site-bar { transition: transform var(--site-feedback) var(--site-ease), visibility var(--site-feedback); }
-  /* As long as the hero's own seam takes, so the two cross together. */
-  .scheme-toggle { transition: --site-seam var(--site-scene) var(--site-ease); }
+  /* Home before the seam is, so the swap of the two layers never catches it halfway. */
+  .switch::after { transition: transform calc(var(--site-scene) / 2) var(--site-ease); }
+  .switch .icon { transition: color var(--site-feedback); }
 }
 @media (max-width: 760px) {
   .site-head { grid-template-columns: 1fr auto; padding: 0 16px; }
   .site-head .site-nav { display: none; }
-  .site-bar { grid-template-columns: auto 1fr auto; gap: 20px; padding: 0 16px; }
+  /* The first link carries the logo, so it does not need to stand here twice. */
+  .site-bar { grid-template-columns: 1fr auto; gap: 16px; padding: 0 16px; }
+  .site-bar .mark { display: none; }
   .site-bar .site-nav { gap: 18px; }
   .site-bar .site-nav a { font-size: 15px; }
   .site-foot { grid-template-columns: 1fr; }
@@ -71,13 +73,10 @@
 @media (max-width: 600px) {
   .site-head { height: 60px; }
   .header-wordmark img { height: 12px; }
-  .site-bar .source-link { display: none; }
 }
 @media (max-width: 360px) {
   .site-head { gap: 4px; }
   .site-path { gap: 8px; }
   .site-head .site-controls { gap: 0; }
-  /* No room for the logo twice; the first link carries it. */
-  .site-bar { grid-template-columns: 1fr auto; }
-  .site-bar .mark { display: none; }
+  .site-bar .source-link { display: none; }
 }

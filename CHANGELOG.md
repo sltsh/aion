@@ -16,7 +16,8 @@ the versions follow Semantic Versioning.
   for. The six measured chapters are gone.
 - Site: the full palette is on the homepage, at `/#palette`. `/palette.html` leads there.
 - Site: a thin bar with the links and the scheme switch stays on screen while you scroll.
-- Site: each app has its own colour, its own picture and a proper install or download button.
+- Site: each app has its own picture and a proper install or download button in its own colour.
+  Obsidian, T3 Code and Ovis are shown as they really look with Aion, in dark and in light.
 
 ## 1.5.0
 

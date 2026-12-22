@@ -41,18 +41,12 @@ export const CONTENT = {
   },
   install: { title: 'One Aion for all your apps' },
   scenes: {
-    notes: {
-      vault: 'Tidal', file: 'Field notes', title: 'Field notes',
-      folders: [['coral', 'Harbour', ['Field notes', 'Stations', 'Gauges']], ['copper', 'Moon', []], ['gold', 'Reading list', []], ['green', 'Boats', []], ['teal', 'Weather', []], ['blue', 'Archive', []]],
-      text: 'High water was <i>early</i> again, by <strong>12 minutes</strong>. See <u>Stations</u> for the last reading. <em>#tides</em>',
-      tasks: 'To check', done: 'Compare with last week', open: 'Ask about the new gauge', later: 'Later', quote: 'The moon keeps better time than the clock tower.',
-    },
     terminal: {
       tab: 'tidal', prompt: '~/tidal', command: 'tide --days 3', days: ['Mon', 'Tue', 'Wed'],
       rows: [[['brightCyan', 'high'], ['white', '  06:12  4.8 m  '], ['brightGreen', '▲ rising']], [['brightBlue', 'low '], ['white', '  12:25  0.9 m  '], ['brightYellow', 'in 3 h 40 min']]],
     },
     review: {
-      file: 'tide.py', ask: 'Skip the tides already missed', reject: 'Reject', accept: 'Accept',
+      files: ['tide.py', 'stations.py'], first: 41, ask: 'Skip the tides already missed', reject: 'Reject', accept: 'Accept',
       code: `    def next_high(self, now):
         while self.last_high <= now:
             self.last_high += TIDE
@@ -61,13 +55,11 @@ export const CONTENT = {
         return self.last_high + (missed + 1) * TIDE`,
       removed: [1, 2, 3], added: [4, 5],
     },
-    chat: {
-      ask: 'The tide table is an hour off since Sunday. Can you fix it?', worked: 'Worked for 2m 14s',
-      answer: 'Fixed. The clocks went back on Sunday and <code>next_high</code> used local time. It now uses UTC.',
-      files: '3 changed files', added: '+71', removed: '-2', placeholder: 'Ask anything',
+    kit: {
+      level: { title: 'Water level', ranges: ['Day', 'Week', 'Month'], value: '4.8 m', state: 'High tide', now: '06:12', hours: ['00:00', '06:00', '12:00', '18:00', '24:00'] },
+      alerts: { title: 'Alerts', rows: [['High water', '30 minutes before', true], ['Storm warning', 'At any hour', true], ['Weekly summary', 'Every Monday', false]], limit: 'Warn me above', value: '4.5 m' },
+      booking: { title: 'Book a berth', text: 'North harbour, three nights', name: 'Boat', boat: 'Selkie', arrival: 'Arrival', day: 'Friday, 18:00', submit: 'Book berth', cancel: 'Cancel' },
     },
-    phone: { title: 'next-high', text: 'The tests pass. I need your OK to push.', ask: 'Allow command?', command: 'git push', options: ['Yes', 'Always', 'No'], placeholder: 'Type 1-3 to choose' },
-    kit: { title: 'North harbour', state: 'Rising', field: 'Station', value: 'North', alert: 'Send an alert', save: 'Save', cancel: 'Cancel', tags: ['4.8 m', '06:12', 'Low 0.9 m'] },
   },
   why: {
     title: 'Why it exists',

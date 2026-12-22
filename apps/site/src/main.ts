@@ -6,6 +6,7 @@ import './styles/hero.css';
 import './styles/editor.css';
 import './styles/palette.css';
 import './styles/install.css';
+import './styles/pictures.css';
 import './styles/close.css';
 import './styles/intro.css';
 import { mountBar } from './bar.js';

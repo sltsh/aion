@@ -702,4 +702,11 @@ pictures read as one product seven times, so each app now takes one of the seven
 what Aion does only there. One defect found and fixed: the VS Code picture animated when a resize
 crossed a breakpoint.
 
+**Second owner review, same day:** the coloured fields behind the apps read as part of the apps, so
+every app now stands in a window on one plain ground and keeps its accent for the button. The drawn
+Obsidian, T3 Code and Ovis are replaced by captures of the real apps; the CSS picture is a rounded,
+current interface. The scheme switch takes the colours of the hero layer it is in, because the seam
+used to cross it without changing it. On a phone the thin bar shows the logo once, in "Get Aion".
+The line about the name is a footnote.
+
 Owner visual approval remains separate and open.

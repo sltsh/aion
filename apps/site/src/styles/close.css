@@ -3,9 +3,12 @@
 .reasons p { max-width: 44ch; margin-top: 20px; font-size: 20px; color: var(--n-text-secondary); text-wrap: pretty; }
 
 /* Dark in both schemes, so the gold stays the gold of the mark. */
-.close { padding: 112px var(--site-gutter); background: var(--a-gold); color: var(--n-editor); }
+.close { padding: 112px var(--site-gutter) 48px; background: var(--a-gold); color: var(--n-editor); }
 .close h2 { font-size: clamp(38px, 6.6vw, 104px); }
-.close-actions { display: flex; flex-wrap: wrap; gap: 16px; margin: 44px 0 32px; }
+.close-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 44px; }
+/* A footnote to the name, under a short rule. */
+.close-note { margin-top: 88px; font-size: 14px; line-height: 1.5; }
+.close-note::before { content: ''; display: block; width: 48px; height: 1px; margin-bottom: 12px; background: currentColor; }
 .close :focus-visible { outline-color: var(--n-editor); }
 .close .cut-button:focus-visible { outline-color: var(--n-text-primary); }
 
@@ -22,6 +25,7 @@
 @media (hover: hover) { .command button:hover { color: var(--a-gold); } }
 @media (max-width: 760px) {
   .reasons { grid-template-columns: 1fr; padding-block: 88px; }
-  .close { padding-block: 88px; }
+  .close { padding-block: 88px 40px; }
+  .close-note { margin-top: 64px; }
   .command { font-size: 14px; }
 }

@@ -191,7 +191,9 @@ describe('the page', () => {
   });
   it('offers the scheme switch in the header, the bar and the footer, once the client can work it', () => {
     for (const part of [renderHeader('live'), renderBar(), renderFooter()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="[^"]+" hidden>/g)).toHaveLength(1);
-    const face = (html: string) => /<span class="switch".*?<\/svg><\/span><\/span>/s.exec(html)![0]; expect(face(renderHeader('picture'))).toBe(face(renderHeader('live')));
+    const face = (html: string) => /<span class="switch".*?<\/svg><\/span>/s.exec(html)![0]; expect(face(renderHeader('picture'))).toBe(face(renderHeader('live')));
+    // No scheme of its own: the seam recolours it because each layer paints it in the colours of that layer.
+    expect(face(renderHeader('live'))).not.toContain('data-theme');
   });
   it('gives every footer link an icon beside its name', () => {
     const links = [...renderFooter().matchAll(/<a href="([^"]+)"><svg class="icon"[^>]+><path d="[^"]+" \/><\/svg><span>([^<]+)<\/span><\/a>/g)];

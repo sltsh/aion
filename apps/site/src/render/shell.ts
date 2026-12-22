@@ -12,8 +12,8 @@ const wordmark = (className: string): string => themedImage(className, '/aion-wo
 /** A line of text with the name drawn as the logo. Read aloud, it is still the word. */
 export const withLogo = (text: string): string => text.replace(/\bAion\b/, wordmark('word-logo'));
 
-// Its two halves keep their own scheme, so it is the same picture on either side of the hero's seam.
-const switchFace = `<span class="switch" data-theme="dark" aria-hidden="true"><span class="switch-half" data-theme="dark">${icon('moon')}</span><span class="switch-half" data-theme="light">${icon('sun')}</span></span>`;
+// It takes the colours of the layer it is in, so the hero's seam recolours it on the way across.
+const switchFace = `<span class="switch" aria-hidden="true">${icon('moon')}${icon('sun')}</span>`;
 // Rendered for the dark scheme and hidden; the client sets it to the scheme in use.
 export const renderToggle = (): string => `<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="${SHELL.toggle.light}" hidden>${switchFace}</button>`;
 
