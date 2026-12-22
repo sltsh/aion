@@ -25,7 +25,7 @@ for (const scheme of ['dark', 'light'] as const) {
 test('ships only the intro figures, never a colour, in the measures island', () => {
   const island = measureIsland();
   expect(island).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-  expect(JSON.parse(island.replace(/^<script[^>]*>|<\/script>$/g, ''))).toEqual({ dark: measures('dark'), light: measures('light') });
+  expect(JSON.parse(island.replace(/^<script[^>]*>|<\/script>$/g, ''))).toEqual(measures('dark'));
 });
 
 test('scheme styles cover explicit schemes and the system fallback without element rules', () => {

@@ -15,5 +15,6 @@ export const measures = (scheme: Scheme): SchemeMeasures => {
   return { syntax: SHOWN_ROLES.map((role) => ({ role, ratio: contrastEmitted(role === 'comment' ? palette.comment : palette.syntax[role], palette.neutral.editor) })) };
 };
 
+/** The intro is dark in both schemes, so the page ships no light figures. */
 export const measureIsland = (): string =>
-  `<script type="application/json" id="aion-measures">${JSON.stringify({ dark: measures('dark'), light: measures('light') })}</script>`;
+  `<script type="application/json" id="aion-measures">${JSON.stringify(measures('dark'))}</script>`;

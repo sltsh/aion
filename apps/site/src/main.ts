@@ -79,7 +79,7 @@ const playIntro = (): boolean => {
     revealed.observe(root, { attributes: true, attributeFilter: ['data-intro'] });
   }
   try {
-    const figures = (island('aion-measures') as Record<string, SchemeMeasures>)[theme.theme]!;
+    const figures = island('aion-measures') as SchemeMeasures;
     void runIntro(document, figures, theme.theme, {
       reducedMotion, easing: ease, exitEasing: 'cubic-bezier(.64, 0, .78, 0)',
       themeGeneration: () => theme.generation, subscribeTheme: (listener) => theme.subscribe(listener),
