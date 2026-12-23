@@ -1,35 +1,30 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { buildPalette, contrastEmitted, hexToOklch, lightPalette } from '@sltsh/aion-tokens';
-import { variables } from '@sltsh/aion-lab/variables';
 
-const style = (name: string): string => readFileSync(fileURLToPath(new URL(`../src/styles/${name}`, import.meta.url)), 'utf8');
-const hover = /@media \(hover: hover\) \{([^@]*(?:\{[^}]*\}[^@]*)*)\}/g;
-const inside = (css: string): string => [...css.matchAll(hover)].map(m => m[1]).join('\n');
+const folder = new URL('../src/styles/', import.meta.url);
+const sheets = readdirSync(folder).map((name) => [name, readFileSync(new URL(name, folder), 'utf8')] as const);
+const hoverBlock = /@media \(hover: hover\) \{((?:[^{}]|\{[^{}]*\})*)\}/g;
+const motionBlock = /@media \(prefers-reduced-motion: no-preference\) \{((?:[^{}]|\{[^{}]*\})*)\}/g;
 
-it('nav and hero actions declare a hover state inside a hover-capable media query', () => {
-  const shell = style('shell.css'), hero = style('hero.css');
-  const resting = (css: string) => css.replace(hover, '').replace(/@media \(hover: none\) \{[^\n]*\} \}/g, '');
-  for (const [css, needle] of [[shell, '.site-nav a:hover'], [shell, '.site-nav a:hover::after'], [hero, '.hero-primary:hover::after'], [hero, '.hero-secondary:hover::after'], [hero, '.diptych .site-nav a:hover']] as const) {
-    expect(inside(css), needle).toContain(needle);
-    expect(resting(css), `${needle} outside a hover query`).not.toContain(needle);
-  }
-  expect(inside(shell)).toMatch(/\.site-nav a:hover::after \{ transform: scaleX\(1\); \}/);
-  expect(shell).toMatch(/\.site-nav a:focus-visible::after/);
-  expect(hero).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{ \.hero-primary::after, \.hero-secondary::after \{ transition: opacity var\(--slt-motion-feedback, 160ms\)/);
-  expect(hero.split('\n').filter(l => /::after/.test(l))).not.toContainEqual(expect.stringMatching(/box-shadow/));
+it('declares every hover state for pointers that can hover', () => {
+  for (const [name, css] of sheets) expect(css.replace(hoverBlock, ''), name).not.toContain(':hover');
+  expect(sheets.flatMap(([, css]) => [...css.matchAll(hoverBlock)])).not.toHaveLength(0);
 });
 
-it('hero hover foreground reads on its hover background in both schemes', () => {
-  const hero = style('hero.css');
-  expect(hero).toMatch(/\.hero-primary::after \{[^}]*background: var\(--n-editor\)/);
-  expect(hero).toMatch(/\.hero-secondary::after \{[^}]*background: var\(--a-gold\)/);
-  for (const palette of [buildPalette(), lightPalette]) {
-    const v = variables(palette), c = (fg: string, bg: string) => contrastEmitted(hexToOklch(v[fg]!), hexToOklch(v[bg]!));
-    expect(c('--n-editor', '--a-gold'), 'primary label on its fill, unchanged on hover').toBeGreaterThanOrEqual(4.5);
-    expect(c('--n-editor', '--a-gold'), 'primary hover edge on the fill').toBeGreaterThanOrEqual(3);
-    expect(c('--n-text-primary', '--n-editor'), 'secondary label').toBeGreaterThanOrEqual(4.5);
-    expect(c('--a-gold', '--n-editor'), 'secondary hover edge on the editor').toBeGreaterThanOrEqual(3);
+it('moves nothing for visitors who ask for less motion', () => {
+  // The theme scene is started by the controller, which checks the preference itself.
+  for (const [name, css] of sheets) {
+    const rest = css.replace(motionBlock, '').replace(/^html\[data-theme[^\n]*$/gm, '');
+    expect(rest.match(/(?:transition|animation):(?! none)[^;}]*/g) ?? [], name).toEqual([]);
+  }
+});
+
+it('stays flat: no shadow blur, rounding or filter outside the app pictures', () => {
+  for (const [name, css] of sheets) {
+    expect(css, name).not.toMatch(/filter\s*:(?! none)|text-shadow/);
+    // The pictures show other software as it looks. Nothing else on the page may borrow from them.
+    if (name === 'pictures.css') { for (const [, selectors] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*border-radius/g)) expect(selectors!.trim()).toMatch(/^\.(?:window|ovis|shell|review|kit)/); continue; }
+    expect(css, name).not.toMatch(/border-radius:\s*[1-9]/);
+    for (const [shadow] of css.matchAll(/box-shadow:[^;}]*/g)) expect(shadow, name).toMatch(/inset -?\d+(?:px)? -?\d+(?:px)? 0 /);
   }
 });

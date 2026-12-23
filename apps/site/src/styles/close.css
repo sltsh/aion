@@ -1,0 +1,31 @@
+.reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 136px var(--site-gutter); }
+.reasons h2 { font-size: clamp(26px, 2.6vw, 38px); }
+.reasons p { max-width: 44ch; margin-top: 20px; font-size: 20px; color: var(--n-text-secondary); text-wrap: pretty; }
+
+/* Dark in both schemes, so the gold stays the gold of the mark. */
+.close { padding: 112px var(--site-gutter) 48px; background: var(--a-gold-fill); color: var(--a-gold-on-fill); }
+.close h2 { font-size: clamp(38px, 6.6vw, 104px); }
+.close-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 44px; }
+/* A footnote to the name, under a short rule. */
+.close-note { margin-top: 88px; font-size: 14px; line-height: 1.5; }
+.close-note::before { content: ''; display: block; width: 48px; height: 1px; margin-bottom: 12px; background: currentColor; }
+.close :focus-visible { outline-color: var(--a-gold-on-fill); }
+.close .cut-button:focus-visible { outline-color: var(--n-text-primary); }
+
+.command { display: inline-flex; align-items: stretch; max-width: 100%; background: var(--n-sidebar); color: var(--n-text-primary); font: 500 15px/1.4 var(--site-mono); }
+.command code { min-width: 0; padding: 15px 18px; font: inherit; overflow-wrap: anywhere; }
+.command button { display: grid; flex: none; place-items: center; padding: 0 18px; background: var(--n-hover); font: 600 15px var(--site-sans); }
+.command button:disabled { display: none; }
+.command button:focus-visible { outline-color: var(--a-gold); outline-offset: -4px; }
+/* Both labels share a cell, so the button keeps its width while it confirms. */
+.command button span { grid-area: 1 / 1; justify-self: start; display: inline-flex; align-items: center; }
+.command button .icon, .command .is-copied::before { width: 1rem; height: 1rem; margin-right: 8px; }
+.command-copied, .command [data-copied] .command-copy { visibility: hidden; }
+.command [data-copied] .command-copied { visibility: visible; }
+@media (hover: hover) { .command button:hover { color: var(--a-gold); } }
+@media (max-width: 760px) {
+  .reasons { grid-template-columns: 1fr; padding-block: 88px; }
+  .close { padding-block: 88px 40px; }
+  .close-note { margin-top: 64px; }
+  .command { font-size: 14px; }
+}

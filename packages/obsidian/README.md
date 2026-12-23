@@ -50,7 +50,11 @@ Obsidian's accent picker changes control accents such as buttons, checkboxes and
 text. Aion's headings, tags, folder colours, the gold tab and ribbon marks, the active
 file background, caret, focus ring and highlights keep their palette roles when a custom
 accent is selected.
-Custom accent colours are supplied by Obsidian and are outside Aion's contrast gate.
+Custom accent colours are supplied by Obsidian and are outside Aion's contrast gate. Text on
+them is dark on a light accent and light on a dark one.
+
+In Light, buttons and selected filters use a brighter gold with dark text than headings and
+links do; checkboxes, switches and the marks on tabs use a gold between the two.
 
 ## Build and release
 
@@ -60,8 +64,9 @@ test suite checks that the committed CSS matches its generator, both variants co
 the same keys, and selected reading and focus pairs clear their contrast floors.
 
 The repository-root manifest and stylesheet are included in the 1.1.1 Obsidian release.
-The screenshots above were captured from the built sheet in an isolated Obsidian 1.13.7
-vault. Desktop reading, Live Preview and Source mode were checked in both variants;
+The screenshots above were captured from the built sheet in an isolated Obsidian 1.16.2
+vault. Desktop reading, Live Preview and Source mode were checked in both variants in 1.13.7,
+and the settings window, with and without a custom accent, in 1.16.2;
 the built-in phone emulator was checked at 390px. Android and iOS hardware remain unchecked.
 The [Obsidian submission guide](https://docs.obsidian.md/themes/app-themes/submit-theme)
 also requires a community listing submission after the GitHub release.

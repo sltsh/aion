@@ -1,25 +1,35 @@
-import type { SiteFlags } from '../flags.js';
-import { FLAGS } from '../flags.js';
-import { CONTENT } from '../content.js';
+import { dark, light } from '@sltsh/aion-css';
+import { buildPalette, lightPalette } from '@sltsh/aion-tokens';
+import { variables } from '@sltsh/aion-lab/variables';
+import { CONTENT, SHELL } from '../content.js';
+import { roleShares } from '../editor/lines.js';
 import { groups } from '../groups.js';
-import { escapeHtml } from './html.js';
-import { copyColours, swatchGrid } from './swatch.js';
-import { renderHeader, renderFooter, link, REPO } from './shell.js';
-import { renderChip } from './chip.js';
+import { SHOWN_ROLES } from '../roles.js';
+import { OPENING } from './editor.js';
+import { escapeAttr, escapeHtml } from './html.js';
 
-export function palette(flags: SiteFlags = FLAGS): string {
-  const all = groups();
-  const sections = all.map((group) => `<section class="palette-group" id="${group.id}" aria-labelledby="${group.id}-title">
-    <div class="section-heading"><div><h2 id="${group.id}-title">${group.title}</h2><p>${escapeHtml(group.description)}</p></div>${copyColours(group.swatches, `Copy ${group.title.toLowerCase()}`)}</div>
-    ${group.id === 'terminal' ? `<h3 class="set-label">Standard <span>Slots 0–7</span></h3>${swatchGrid(group.swatches.slice(0, 8))}<h3 class="set-label">Bright <span>Slots 8–15</span></h3>${swatchGrid(group.swatches.slice(8))}
-      <p class="terminal-note">Use Background and Text from Foundations for the terminal’s default colours. <span data-theme-value="dark">ANSI black (slot 0) is intended as a background; applications using it as foreground text may be hard to read.</span><span data-theme-value="light">In the light scheme, ANSI black (slot 0) is intended as foreground text; its dark-scheme background guarantee does not carry over.</span></p>
-      ${link('/#install', 'Get the Windows Terminal dark theme')}` : swatchGrid(group.swatches)}
-  </section>`).join('');
-  return `${renderHeader('palette', flags, 'live')}<main class="palette" id="content">
-    <header class="page-head"><h1>A palette to make<br>your own.</h1><p class="lede">The colours that make Aion, with names that tell you where they belong.<br>${CONTENT.copyHint}</p></header>
-    <div class="palette-layout"><nav class="jump" aria-label="Palette sections">${all.map((group, index) => `<a href="#${group.id}" data-section="${group.id}"${index === 0 ? ' aria-current="location"' : ''}><span>${group.title}</span><span class="nav-count">${group.swatches.length}</span></a>`).join('')}</nav>
-    <div class="palette-sections">${sections}
-      <aside class="developer-note"><h2>Building something deeper?</h2><p>Component states, selections, diff overlays, and the full neutral ramp live in the technical reference. They’re specific to how an interface renders.</p>${link(`${REPO}/tree/main/packages/css`, 'CSS & token reference')}${link(`${REPO}/blob/main/DESIGN.md`, 'Colour specification')}</aside>
-    </div></div>
-  </main>${renderFooter(flags)}${renderChip()}<p class="copy-status" role="status" aria-live="polite"></p>`;
+const SCHEMES = [{ scheme: 'dark', name: SHELL.darkName }, { scheme: 'light', name: SHELL.lightName }] as const;
+const syntax = { dark: variables(buildPalette()), light: variables(lightPalette) };
+const css = { dark: dark(), light: light() };
+
+const swatch = (name: string, scheme: string, hex: string): string =>
+  `<button type="button" class="hex" data-copy data-text="${hex}" aria-label="${escapeAttr(CONTENT.palette.copy(name, scheme, hex))}" disabled><i style="background:${hex}"></i><span class="hex-value">${hex}</span><span class="hex-copied is-copied" aria-hidden="true">${CONTENT.copy.copied}</span></button>`;
+
+/** Darkest ground to brightest text in Aion, so the row reads as one ramp. */
+const RAMP = ['bg-page', 'bg-surface', 'bg-raised', 'bg-input', 'bg-hover', 'border-hairline', 'border-divider', 'border-ui', 'fg-dim', 'fg-secondary', 'fg-primary'] as const;
+
+export function renderPalette(): string {
+  const { palette } = CONTENT, shares = roleShares(OPENING.counts, SHOWN_ROLES), sets = groups();
+  const named = new Map(sets.flatMap((group) => group.swatches.map((row) => [row.variable, row.label])));
+  return `<section class="palette" id="palette" aria-labelledby="palette-title">
+    <div class="strip" role="img" aria-label="${palette.strip}">${SHOWN_ROLES.map((role) =>
+      `<i data-slat="${role}" style="--site-share:${shares[role].width};--site-dark:${syntax.dark[`--s-${role}`]};--site-light:${syntax.light[`--s-${role}`]}"></i>`).join('')}</div>
+    <div class="palette-lead"><h2 id="palette-title">${palette.title}</h2><p>${palette.lede}</p></div>
+    <ul class="roles">${SHOWN_ROLES.map((role) => `<li><b>${palette.roles[role]}</b><span class="percent" data-percent="${role}" style="color:var(--s-${role})">${shares[role].percent}%</span>${SCHEMES.map(({ scheme, name }) =>
+      swatch(palette.roles[role].toLowerCase(), name, syntax[scheme][`--s-${role}`]!)).join('')}</li>`).join('')}</ul>
+    <div class="neutrals"><h3>${palette.neutrals}</h3>${SCHEMES.map(({ scheme, name }) => `<div class="ramp"><span>${name}</span>${RAMP.map((key) =>
+      swatch(named.get(`--aion-${key}`)!.toLowerCase(), name, css[scheme][`--aion-${key}`]!)).join('')}</div>`).join('')}</div>
+    <details class="every-colour"><summary>${palette.all(sets.reduce((sum, group) => sum + group.swatches.length, 0))}</summary><div class="colour-groups">${sets.map((group) =>
+      `<section><h3>${escapeHtml(group.title)}</h3><ul>${group.swatches.map((row) => `<li><span>${escapeHtml(row.label)}</span>${SCHEMES.map(({ scheme, name }) => swatch(row.label.toLowerCase(), name, row[scheme])).join('')}</li>`).join('')}</ul></section>`).join('')}</div></details>
+  </section>`;
 }

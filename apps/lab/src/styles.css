@@ -134,7 +134,7 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
 }
 
 .scheme-option input:focus-visible + span {
-  outline: 2px solid var(--a-gold);
+  outline: 2px solid var(--a-gold-line);
   outline-offset: 1px;
 }
 
@@ -162,7 +162,7 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: var(--a-gold);
+  background: var(--a-gold-line);
   cursor: pointer;
 }
 
@@ -171,11 +171,11 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
   height: 13px;
   border: none;
   border-radius: 50%;
-  background: var(--a-gold);
+  background: var(--a-gold-line);
   cursor: pointer;
 }
 
-.control input[type='range']:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 3px; }
+.control input[type='range']:focus-visible { outline: 2px solid var(--a-gold-line); outline-offset: 3px; }
 
 .rail button {
   width: 100%;
@@ -189,7 +189,7 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
 }
 
 .rail button:hover { background: var(--n-hover); }
-.rail button:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 2px; }
+.rail button:focus-visible { outline: 2px solid var(--a-gold-line); outline-offset: 2px; }
 
 .readout { margin-top: 22px; }
 .readout h3 { display: flex; justify-content: space-between; align-items: baseline; }
@@ -207,7 +207,7 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
 .rail-jump { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--n-hairline); }
 .rail-jump a { display: block; padding: 3px 0; font-size: 12px; color: var(--n-text-secondary); }
 .rail-jump a:hover { color: var(--a-gold); text-decoration: none; }
-.rail-jump a:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 2px; }
+.rail-jump a:focus-visible { outline: 2px solid var(--a-gold-line); outline-offset: 2px; }
 
 /* ---- surface frame ---- */
 
@@ -302,11 +302,11 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
   cursor: pointer;
 }
 
-.button-solid { background: var(--a-gold); color: var(--n-editor); }
-.button-solid:hover { background: var(--a-copper); }
+.button-solid { background: var(--a-gold-fill); color: var(--a-gold-on-fill); }
+.button-solid:hover { background: var(--a-copper-fill); color: var(--a-copper-on-fill); }
 .button-ghost { background: var(--n-widget); border-color: var(--n-border); color: var(--n-text-primary); }
 .button-ghost:hover { background: var(--n-hover); }
-.button:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 2px; }
+.button:focus-visible { outline: 2px solid var(--a-gold-line); outline-offset: 2px; }
 
 .field { display: flex; align-items: center; gap: 7px; }
 
@@ -321,7 +321,7 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
 }
 
 .input::placeholder { color: var(--n-text-secondary); }
-.input:focus { outline: 2px solid var(--a-gold); outline-offset: -1px; border-color: var(--a-gold); }
+.input:focus { outline: 2px solid var(--a-gold-line); outline-offset: -1px; border-color: var(--a-gold-line); }
 
 .eyebrow {
   display: inline-block;
@@ -444,7 +444,7 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
 }
 
 .app-mark { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; padding: 0 10px; font-size: 16px; font-weight: 700; color: var(--n-text-primary); }
-.app-mark .icon { color: var(--a-gold); }
+.app-mark .icon { color: var(--a-gold-line); }
 
 .app-nav-item {
   display: flex;
@@ -545,7 +545,7 @@ code, .is-mono { font-family: var(--mono); font-size: 0.92em; }
 
 .docs-toc a { padding: 6px 20px; font-size: 13px; color: var(--n-text-secondary); }
 .docs-toc a:hover { background: var(--n-hover); text-decoration: none; }
-.docs-toc a.is-active { color: var(--a-gold); box-shadow: inset 2px 0 0 var(--a-gold); }
+.docs-toc a.is-active { color: var(--a-gold); box-shadow: inset 2px 0 0 var(--a-gold-line); }
 
 .prose { flex: 1; min-width: 0; max-width: 78ch; padding: 34px 40px 48px; }
 .prose h1 { margin: 10px 0 0; font-size: 34px; }

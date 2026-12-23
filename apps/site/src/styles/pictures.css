@@ -1,0 +1,134 @@
+/*
+ * What stands inside the app panels. These are pictures of other people's software, so this is the
+ * one sheet where windows are rounded and cast a shadow; the page around them stays flat and cut.
+ */
+/* A layer each: Safari's engine repaints every shadow on each frame of a scroll otherwise, and drops a third of them. */
+.app-picture { will-change: transform; position: relative; min-height: 360px; color: var(--n-text-primary); font-size: 16px; line-height: 1.5; }
+/*
+ * VS Code and T3 Code show their whole window and set the height; the panel beside each fills it.
+ * Written out from the width of 7 and of 6 columns: Safari's engine leaves an aspect-ratio out of a
+ * shared row, and the window then ran into the bottom of its panel.
+ */
+.app-vscode .app-picture { min-height: calc(((100cqi - 352px) * 7 / 12 + 192px - var(--site-mat) * 2) * .6255); }
+.app-t3code .app-picture { min-height: calc((50cqi - 16px - var(--site-mat) * 2) * .75); }
+.app-picture p, .app-picture b, .app-picture span { margin: 0; }
+
+.window { position: absolute; inset: 0; overflow: hidden; background: var(--n-editor); border-radius: 10px; box-shadow: 0 0 0 1px var(--n-divider), 0 18px 40px -12px rgb(0 0 0 / .42); }
+.shot { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+
+/* Obsidian's window is nearly square, so it keeps its shape and stands in the middle. */
+.obsidian { inset: 0 auto 0 50%; max-width: 100%; aspect-ratio: 1440 / 1350; transform: translateX(-50%); }
+
+/* VS Code: pointing at it moves the cut between its two schemes. */
+/* Only the slide is registered and moves. Where the cut rests depends on the width, and must not animate in a resize. */
+@property --site-slide { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+.app-vscode .app-picture { --site-cut: 61.3%; --site-slide: 0%; }
+.shot-half { position: absolute; inset: 0; }
+.shot-half[data-theme="light"] { clip-path: polygon(calc(var(--site-cut) + var(--site-slide) + 20%) 0, 100% 0, 100% 100%, calc(var(--site-cut) + var(--site-slide) - 42.55%) 100%); }
+
+/* Ovis: the desk, and the phone that asks for an answer. */
+.ovis { inset: 0 auto auto 0; width: 79%; aspect-ratio: 1500 / 1033; }
+.ovis-phone { inset: auto 6px 6px auto; height: calc(100% - 24px); aspect-ratio: 390 / 844; border-radius: 22px; box-shadow: 0 0 0 1px var(--n-border), 0 0 0 6px var(--n-sidebar), 0 0 0 7px var(--n-divider), 0 22px 44px -8px rgb(0 0 0 / .5); }
+
+/* Windows Terminal. */
+.shell { color: var(--ansi-white); font: 400 15px/1.7 var(--site-mono); }
+.shell-tabs { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 14px 0 8px; background: var(--n-input); color: var(--n-text-secondary); }
+.shell-tabs span { display: flex; align-self: end; align-items: center; justify-content: space-between; width: 168px; height: 35px; padding: 0 10px 0 14px; background: var(--n-editor); border-radius: 8px 8px 0 0; color: var(--n-text-primary); font: 500 13px/1 var(--site-sans); }
+.shell-tabs .icon { width: 14px; height: 14px; }
+.shell-tabs i { display: flex; gap: 20px; margin-left: auto; }
+.shell-screen { padding: 18px 22px; }
+.shell-screen p { white-space: pre; }
+.tide { --site-band: 20px; display: flex; align-items: end; gap: 1px; height: 130px; margin: 12px 0 6px; }
+.tide i { flex: 1; background: linear-gradient(to top, var(--ansi-blue) var(--site-band), var(--ansi-bright-blue) 0 calc(var(--site-band) * 2), var(--ansi-cyan) 0 calc(var(--site-band) * 3), var(--ansi-green) 0 calc(var(--site-band) * 4), var(--ansi-yellow) 0 calc(var(--site-band) * 5), var(--ansi-red) 0); }
+.tide-days { display: flex; padding-bottom: 8px; color: var(--ansi-bright-black); }
+.tide-days span { flex: 1; }
+.shell-caret { display: inline-block; width: 9px; height: 18px; background: var(--a-gold-line); vertical-align: -4px; }
+
+/* Cursor, Windsurf and VSCodium: one change, close enough to read. */
+.review { font: 400 15px/1 var(--site-mono); }
+.review-tabs { display: flex; height: 40px; background: var(--n-sidebar); border-bottom: 1px solid var(--n-hairline); color: var(--n-text-secondary); font: 500 14px/1 var(--site-sans); }
+.review-tabs span { display: flex; align-items: center; gap: 12px; padding: 0 14px 0 18px; border-right: 1px solid var(--n-hairline); }
+.review-tabs span:first-child { height: 40px; background: var(--n-editor); box-shadow: inset 0 2px 0 var(--a-gold-line); color: var(--n-text-primary); }
+.review-tabs .icon { width: 13px; height: 13px; color: var(--n-text-secondary); }
+.review-ask { display: flex; align-items: center; justify-content: space-between; margin: 14px 20px 4px 58px; padding: 8px 8px 8px 16px; background: var(--n-widget); border: 1px solid var(--n-divider); border-radius: 10px; font: 400 16px/1.4 var(--site-sans); }
+.review-ask i { display: grid; flex: none; place-items: center; width: 28px; height: 28px; background: var(--a-gold-fill); border-radius: 50%; color: var(--a-gold-on-fill); }
+.review-ask .icon { width: 15px; height: 15px; }
+.review-lines { padding: 6px 0; color: var(--n-text-secondary); white-space: pre; }
+.review-line { line-height: 29px; box-shadow: inset 3px 0 0 transparent; }
+.review-line > i { display: inline-block; width: 44px; margin-right: 14px; color: var(--n-muted); font-style: normal; text-align: right; }
+.review-line.is-added > i { color: var(--n-text-secondary); }
+.review-line.is-removed { background: var(--o-removed-line); box-shadow: inset 3px 0 0 var(--d-removed-gutter); }
+.review-line.is-added { background: var(--o-added-line); box-shadow: inset 3px 0 0 var(--d-added-gutter); }
+.review-answer { position: absolute; right: 20px; bottom: 16px; display: flex; gap: 4px; padding: 4px; background: var(--n-widget); border: 1px solid var(--n-divider); border-radius: 10px; font: 600 14px/30px var(--site-sans); }
+.review-answer span { padding: 0 14px; border-radius: 6px; }
+.review-answer span:last-child { background: var(--a-gold-fill); color: var(--a-gold-on-fill); }
+
+/* CSS and Tailwind: a page of your own, built from the tokens. */
+.app-css .app-picture { min-height: 0; }
+.kit { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 20px; font-size: 15px; }
+.kit-card { display: flex; flex-direction: column; gap: 18px; padding: 24px; background: var(--n-editor); border-radius: 16px; box-shadow: 0 0 0 1px var(--n-hairline), 0 12px 28px -14px rgb(0 0 0 / .34); }
+.kit b { font-weight: 600; }
+.kit p span, .kit-booking > p { color: var(--n-text-secondary); font-size: 14px; }
+.kit p b, .kit p span { display: block; line-height: 1.45; }
+.kit-head { display: flex; align-items: center; justify-content: space-between; min-height: 34px; }
+.kit-head > b { font-size: 18px; white-space: nowrap; letter-spacing: -.01em; }
+.kit-head .icon { width: 20px; height: 20px; color: var(--n-text-secondary); }
+.kit-ranges { display: flex; padding: 3px; background: var(--n-widget); border-radius: 10px; color: var(--n-text-secondary); font-size: 14px; font-weight: 500; line-height: 28px; }
+.kit-ranges span { padding: 0 14px; border-radius: 7px; }
+.kit-ranges span:first-child { background: var(--n-hover); box-shadow: 0 1px 2px rgb(0 0 0 / .2); color: var(--n-text-primary); }
+.kit-value { display: flex; align-items: center; gap: 14px; margin-top: -6px; }
+.kit-value b { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+.kit-value span { padding: 0 12px; background: var(--a-green-subtle); border-radius: 99px; color: var(--a-green); font-size: 14px; font-weight: 600; line-height: 26px; }
+.kit-chart { position: relative; flex: 1; min-height: 150px; margin: 0 -24px; color: var(--a-blue); }
+.kit-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kit-chart > i { position: absolute; width: 14px; height: 14px; margin: -7px; background: var(--a-blue); border: 3px solid var(--n-editor); border-radius: 50%; }
+.kit-chart > i b { position: absolute; bottom: 16px; left: 50%; padding: 0 10px; background: var(--n-text-primary); border-radius: 7px; color: var(--n-editor); font-size: 13px; font-style: normal; line-height: 26px; transform: translateX(-50%); }
+.kit-hours { display: flex; justify-content: space-between; margin-top: -6px; color: var(--n-text-secondary); font-size: 13px; }
+.kit-row, .kit-limit p { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.kit-toggle { position: relative; flex: none; width: 44px; height: 26px; background: var(--n-border); border-radius: 99px; }
+.kit-toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: var(--n-editor); border-radius: 50%; box-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+.kit-toggle.is-on { background: var(--a-blue); }
+.kit-toggle.is-on::after { left: 21px; }
+.kit-limit { display: grid; gap: 14px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--n-hairline); }
+.kit-slider { position: relative; height: 6px; margin-bottom: 8px; background: linear-gradient(to right, var(--a-blue) 72%, var(--n-hover) 0); border-radius: 99px; }
+.kit-slider::after { content: ''; position: absolute; top: -7px; left: 72%; width: 20px; height: 20px; margin-left: -10px; background: var(--n-editor); border: 2px solid var(--a-blue); border-radius: 50%; }
+.kit-booking > p { margin-top: -20px; }
+.kit-field { display: grid; gap: 6px; }
+.kit-field b { font-size: 14px; }
+.kit-field span { display: flex; align-items: center; justify-content: space-between; height: 42px; padding: 0 14px; background: var(--n-widget); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--n-divider); }
+.kit-field.is-focused span { box-shadow: inset 0 0 0 1px var(--a-gold-line), 0 0 0 3px var(--a-gold-subtle); }
+.kit-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: auto; font-weight: 600; line-height: 42px; text-align: center; }
+.kit-actions b { background: var(--a-gold-fill); border-radius: 10px; color: var(--a-gold-on-fill); }
+.kit-actions span { padding: 0 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--n-divider); }
+
+@media (hover: hover) { .app-vscode .app-picture:hover { --site-slide: -34%; } }
+@media (prefers-reduced-motion: no-preference) { .app-vscode .app-picture { transition: --site-slide var(--site-scene) var(--site-ease); } }
+@media (max-width: 1100px) {
+  .app-picture { min-height: 344px; }
+  .app-vscode .app-picture, .app-obsidian .app-picture { min-height: calc((50cqi - 12px - var(--site-mat) * 2) * .6255); }
+  .app-t3code .app-picture { min-height: 360px; }
+  .obsidian { inset: 0; aspect-ratio: auto; transform: none; }
+  .tide { --site-band: 18px; height: 117px; }
+  .review-ask { margin: 10px 20px 4px; padding-block: 6px; font-size: 15px; }
+  .kit { grid-template-columns: 1.3fr 1fr; }
+  .kit-booking { display: none; }
+}
+@media (max-width: 900px) {
+  /* A whole window would be too small to read here, so it runs past the right edge of its panel. */
+  .app-picture, .app-vscode .app-picture, .app-obsidian .app-picture, .app-t3code .app-picture { min-height: 340px; }
+  .app-t3code .app-picture, .app-ovis .app-picture { min-height: 390px; }
+  .app-css .app-picture { min-height: 0; }
+  .app-vscode .app-picture { --site-cut: 36%; }
+  .window { right: auto; width: 544px; }
+  .obsidian { width: 420px; max-width: none; }
+  .t3code { width: 520px; }
+  .review-answer { right: auto; left: 20px; }
+  .ovis { width: 520px; }
+  .ovis-phone { inset: auto 6px 6px auto; width: auto; height: 360px; }
+}
+@media (max-width: 760px) { .kit { grid-template-columns: 1fr; } }
+@media (max-width: 480px) {
+  .kit-card { padding: 20px; }
+  .kit-chart { margin: 0 -20px; }
+  .kit-ranges span:last-child { display: none; }
+}

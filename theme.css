@@ -51,7 +51,9 @@
   --text-muted: #a7acb7;
   --text-faint: #a7acb7;
   --text-on-accent: #11151c;
-  --text-on-accent-inverted: #e2e8f3;
+  --text-on-accent-inverted: #11151c;
+  --aion-obsidian-on-status: #11151c;
+  --aion-obsidian-gold-line: #e4c058;
   --aion-obsidian-canvas-label-light: #e2e8f3;
   --aion-obsidian-canvas-label-dark: #11151c;
   --text-accent: var(--color-accent);
@@ -146,14 +148,14 @@
   --color-base-60: #64666b;
   --color-base-70: #505357;
   --color-base-100: #16181c;
-  --accent-h: 46.6667;
+  --accent-h: 42.7826;
   --accent-s: 100.0000%;
-  --accent-l: 21.1765%;
+  --accent-l: 22.5490%;
   --color-red: #a02e34;
-  --color-orange: #8e4200;
-  --color-yellow: #6c5400;
+  --color-orange: #993900;
+  --color-yellow: #735200;
   --color-green: #006624;
-  --color-cyan: #00635d;
+  --color-cyan: #006267;
   --color-blue: #1b589f;
   --color-purple: #6d4596;
   --color-pink: #af3b85;
@@ -165,12 +167,12 @@
   --background-modifier-active-hover: #f8f0db;
   --background-modifier-border: #cbced3;
   --background-modifier-border-hover: #7c7f84;
-  --background-modifier-border-focus: #6c5400;
+  --background-modifier-border-focus: #a67800;
   --background-modifier-form-field: #dee1e7;
   --background-modifier-error: #81071b;
   --background-modifier-error-hover: #81071b;
   --background-modifier-success: #006624;
-  --background-modifier-warning: #8e4200;
+  --background-modifier-warning: #993900;
   --background-modifier-message: #e7eaef;
   --interactive-normal: #dee1e7;
   --interactive-hover: #d5d7dd;
@@ -184,16 +186,18 @@
   --text-faint: #505357;
   --text-on-accent: #f6f8fd;
   --text-on-accent-inverted: #16181c;
+  --aion-obsidian-on-status: #f6f8fd;
+  --aion-obsidian-gold-line: #a67800;
   --aion-obsidian-canvas-label-light: #f6f8fd;
   --aion-obsidian-canvas-label-dark: #16181c;
   --text-accent: var(--color-accent);
   --text-accent-hover: var(--color-accent-1);
   --text-success: #006624;
-  --text-warning: #8e4200;
+  --text-warning: #993900;
   --text-error: #81071b;
   --text-selection: #bbf3fd;
   --text-highlight-bg: #fce6ac;
-  --caret-color: #6c5400;
+  --caret-color: #a67800;
   --link-color: #0f4f95;
   --link-color-hover: #02468b;
   --link-external-color: #0f4f95;
@@ -203,15 +207,15 @@
   --link-unresolved-decoration-style: dashed;
   --callout-quote: #505357;
   --callout-question: var(--color-yellow);
-  --h1-color: #6c5400;
-  --h2-color: #00635d;
-  --h3-color: #8e4200;
+  --h1-color: #735200;
+  --h2-color: #006267;
+  --h3-color: #993900;
   --h4-color: #6d4596;
   --h5-color: #505357;
   --h6-color: #505357;
   --bold-color: #a02e34;
   --italic-color: #006624;
-  --blockquote-border-color: #548987;
+  --blockquote-border-color: #54898c;
   --hr-color: #bbbec3;
   --code-background: #e5e8ed;
   --code-normal: #16181c;
@@ -220,11 +224,11 @@
   --code-keyword: #6d4596;
   --code-property: #a02e34;
   --code-string: #006624;
-  --code-value: #8e4200;
-  --code-important: #6c5400;
-  --code-operator: #00635d;
+  --code-value: #993900;
+  --code-important: #735200;
+  --code-operator: #006267;
   --code-punctuation: #505357;
-  --code-tag: #6c5400;
+  --code-tag: #735200;
   --tag-color: #1b589f;
   --tag-background: #e7f2ff;
   --tag-color-hover: var(--text-normal);
@@ -252,14 +256,14 @@
   --icon-color-hover: #16181c;
   --aion-obsidian-folder-coral: #a02e34;
   --aion-obsidian-folder-coral-guide: #ab716f;
-  --aion-obsidian-folder-copper: #8e4200;
-  --aion-obsidian-folder-copper-guide: #a3765c;
-  --aion-obsidian-folder-gold: #6c5400;
-  --aion-obsidian-folder-gold-guide: #907e4d;
+  --aion-obsidian-folder-copper: #993900;
+  --aion-obsidian-folder-copper-guide: #a57561;
+  --aion-obsidian-folder-gold: #735200;
+  --aion-obsidian-folder-gold-guide: #967d4e;
   --aion-obsidian-folder-green: #006624;
   --aion-obsidian-folder-green-guide: #618a66;
-  --aion-obsidian-folder-teal: #00635d;
-  --aion-obsidian-folder-teal-guide: #548987;
+  --aion-obsidian-folder-teal: #006267;
+  --aion-obsidian-folder-teal-guide: #54898c;
   --aion-obsidian-folder-blue: #1b589f;
   --aion-obsidian-folder-blue-guide: #6782a6;
 }
@@ -276,6 +280,31 @@
   --tag-background: #e7f2ff;
   --tag-color-hover: var(--text-normal);
   --tag-background-hover: #e7f2ff;
+}
+
+.theme-light:not([style*="--accent-h"]) {
+  --checkbox-color: #a67800;
+  --checkbox-color-hover: #735200;
+  --toggle-background-enabled: #a67800;
+  --date-picker-day-selected-background: #dfb127;
+  --date-picker-day-selected-color: #16181c;
+}
+
+.theme-light:not([style*="--accent-h"]) :is(button.mod-cta:not(.mod-destructive, .mod-warning), .flair.mod-pop, .community-item .flair, .setting-group-filter.is-active:not(.mod-error), .setting-hotkey.mod-active:not(.has-conflict), .setting-item-control.mod-hotkey input:focus, .modal-sidebar-list-item.is-active, .tag-pane-tag.is-active, .tree-item-self.is-being-dragged) {
+  --interactive-accent: #dfb127;
+  --interactive-accent-hover: #e4bf52;
+  --text-on-accent: #16181c;
+}
+
+/* A dark accent the user chose needs light text; Obsidian handles a light one itself. */
+.theme-dark[style*="--accent-h"] {
+  --text-on-accent: #e2e8f3;
+}
+
+/* Error and success fills keep their own text when the accent text changes. */
+
+:is(button.mod-warning, button.mod-destructive.mod-cta, .setting-group-filter.mod-error.is-active, .setting-hotkey.has-conflict, .setting-delete-hotkey, .changelog-item:is(.mod-success, .mod-failed), .message:is(.mod-success, .mod-error), .tooltip.mod-error, .bases-toolbar .mod-error, .cm-hmd-frontmatter .error-marker) {
+  --text-on-accent: var(--aion-obsidian-on-status);
 }
 
 /* Obsidian uses its decorative border for text fields; the functional edge needs the UI border. */
@@ -365,7 +394,7 @@
 }
 
 .workspace-split.mod-root .workspace-tab-header-container .workspace-tab-header.is-active {
-  box-shadow: inset 0 2px 0 var(--color-yellow), 0 0 0 var(--tab-outline-width) var(--tab-outline-color);
+  box-shadow: inset 0 2px 0 var(--aion-obsidian-gold-line), 0 0 0 var(--tab-outline-width) var(--tab-outline-color);
 }
 
 .workspace-split:is(.mod-left-split, .mod-right-split) .workspace-tab-header.is-active {

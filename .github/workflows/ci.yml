@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # On main, a later push must not take over the version an earlier one is about to release.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   gate:
@@ -91,3 +92,34 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Merging a version bump releases it. A tag created with the workflow token starts no other
+  # workflow, so this starts release.yml on the new tag itself.
+  release:
+    name: Release a new version
+    needs: gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag the version and start its release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(jq -r .version manifest.json)
+          if gh api --silent "repos/$GH_REPO/git/ref/tags/$version"; then
+            echo "$version is already tagged; nothing to release."
+            exit 0
+          fi
+          node scripts/check-version.mjs "$version"
+          gh api --silent "repos/$GH_REPO/git/refs" -f ref="refs/tags/$version" -f sha="$GITHUB_SHA"
+          # Without its tag, a rerun of this job tries the release again.
+          if ! gh workflow run release.yml --ref "$version" -f tag="$version" -f dry_run=false; then
+            gh api --silent --method DELETE "repos/$GH_REPO/git/refs/tags/$version"
+            exit 1
+          fi

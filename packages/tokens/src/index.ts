@@ -20,7 +20,7 @@ export {
 export type { LightNeutralName, LightDecorationName } from './light.js';
 export {
   LIGHT_LIGHTNESS, lightNeutral, lightEditorNeutral, lightDimText, lightComment, lightSyntax,
-  lightAnsiWhite, lightAnsiBrightBlack, LIGHT_CHROMA_FLOOR_EXCEPTION, LIGHT_ACCENT_MARGIN, LIGHT_HUE_DRIFT,
+  lightAnsiWhite, lightAnsiBrightBlack, LIGHT_CHROMA_FLOOR_EXCEPTION, LIGHT_ACCENT_MARGIN, LIGHT_HUE_DRIFT, LIGHT_SPLIT,
   lightAccent, lightAccents, lightAccentScale, lightOverlay, lightDecoration,
   lightSecondaryDecoration, lightFindMatch, lightDiff,
   lightDiffWash, lightCoverageGutter, lightBrackets, lightCursor, lightAnsi, lightTerminalSelection,

@@ -19,7 +19,7 @@ emitted values are right and the document is stale; run `npm run sync:design`.
 | `packages/css`      | both schemes as custom properties and a Tailwind v4 `@theme` block                 |
 | `packages/obsidian` | generates the Dark and Light Obsidian community theme stylesheet                   |
 | `apps/lab`          | the surface gallery: five surfaces, one palette, six live sliders                  |
-| `apps/site`         | the public site at https://aion.slt.sh: the landing page and the palette reference |
+| `apps/site`         | the public site at https://aion.slt.sh: the live editor, the palette and the install links |
 
 ## Commands
 
@@ -43,9 +43,9 @@ themselves; `PLAN.md` records what was checked natively and when.
 ## Releasing
 
 `npm run release -- <patch|minor|major>` is the whole procedure: write the `## Unreleased`
-changelog entry first, then run it from the feature branch. Pushes to `main` deploy
-`apps/site` to GitHub Pages; the version tag publishes the npm packages, the VSIX to both
-marketplaces and the GitHub release. See [RELEASING.md](docs/RELEASING.md).
+changelog entry first, then run it from the feature branch and merge its pull request. Pushes
+to `main` deploy `apps/site` to GitHub Pages; one that brings a new version also tags it and
+publishes the npm packages, the VSIX to both marketplaces and the GitHub release. See [RELEASING.md](docs/RELEASING.md).
 
 ## Documents
 

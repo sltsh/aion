@@ -17,9 +17,8 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="https://aion.slt.sh/#sample">Live preview</a> ·
-  <a href="https://aion.slt.sh/palette.html">Full palette</a> ·
-  <a href="https://aion.slt.sh/#essentials">Copy colours</a> ·
+  <a href="https://aion.slt.sh">Try it on your code</a> ·
+  <a href="https://aion.slt.sh/#palette">Palette</a> ·
   <a href="docs/LIGHT.md">Aion Light</a>
 </p>
 
@@ -87,7 +86,7 @@ Aion they stay quiet without going faint.
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12633 |
+| Rows measured | 12647 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |
@@ -143,8 +142,8 @@ The same palette carries into Obsidian, in both modes:
 </table>
 
 The [public site](https://aion.slt.sh) is built on `@sltsh/aion-css` and switches between
-both palettes, and the [palette reference](https://aion.slt.sh/palette.html) lists every
-colour with its role.
+both palettes. Its editor shows your own code in Aion, and its
+[palette](https://aion.slt.sh/#palette) lists every colour with its name.
 
 The name comes from the Ancient Greek αἰών: an age, an epoch, a span of existence.
 
@@ -157,4 +156,4 @@ everywhere else, so a palette change starts in `packages/tokens`. See
 
 ## Licence
 
-MIT. Archivo and Monaspace Neon are SIL OFL 1.1; see `apps/lab/public/fonts/LICENSE.txt`.
+MIT, except SLT's name and wordmark, which are reserved. Archivo and Monaspace Neon are SIL OFL 1.1; see `apps/lab/public/fonts/LICENSE.txt`.

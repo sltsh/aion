@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { mountHero } from '../src/hero/controller.js';
-import { mountChip } from '../src/chip.js';
 import { initializeTheme } from '../src/theme.js';
 import { renderHero } from '../src/render/hero.js';
 import { FLICK, glide, restingShare, seamGeometry } from '../src/hero/seam.js';
@@ -45,7 +44,7 @@ function harness(reduce = false) {
   };
   const key = (name: string) => handle.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: name }));
   const storage = (theme: 'light' | 'dark') => resize.dispatchEvent(Object.assign(new Event('storage'), { key: 'aion-site-theme', newValue: theme }));
-  return { root, base, far, handle, line, controller, request, hero, advance, pointer, key, storage, reduced, resize, frames, page, figure, setWidth: (next: number) => { width = next; }, setHeight: (next: number) => { height = next; }, chipClock: { now: () => time, raf: (callback: (time: number) => void) => { frames.set(++id, callback); return id; }, cancelRaf: (key: number) => { frames.delete(key); }, supportsViewTransitions: true } };
+  return { root, base, far, handle, line, controller, request, hero, advance, pointer, key, storage, reduced, resize, frames, page, figure, setWidth: (next: number) => { width = next; }, setHeight: (next: number) => { height = next; } };
 }
 
 function releaseAt(h: ReturnType<typeof harness>, from: number, velocity: number, width = 1440, height = 900, type = 'pointerup') {
@@ -213,25 +212,40 @@ describe('Diptych controller', () => {
     const stale = h.hero.throwAcross(); h.advance(100); h.storage('dark'); expect(await stale).toBe('superseded'); h.advance(720);
     expect(h.request).toHaveBeenCalledTimes(1); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
   });
+  /** A browser takes a picture of the page before it changes the scheme, so a request lands a moment later. */
+  const held = (h: ReturnType<typeof harness>) => {
+    const updates: (() => void)[] = [], never = new Promise(() => {});
+    Object.assign(h.page, { animate: () => ({ finished: never, cancel: () => {} }) });
+    Object.assign(h.page.ownerDocument, { startViewTransition: (update: () => void) => { updates.push(update); return { ready: never, finished: never, skipTransition: () => {} }; } });
+    return () => { for (const update of updates.splice(0)) update(); };
+  };
+  it('a press between the seam\'s arrival and the page\'s turns both back', () => {
+    const h = harness(), land = held(h); h.hero.arrive(); h.advance(720); void h.hero.throwAcross(); h.advance(720);
+    expect(h.root.dataset['heroShare']).toBe('1'); expect(h.controller.theme).toBe('dark');
+    h.hero.cancelThrow(); land(); h.advance(360);
+    expect(h.controller.theme).toBe('dark'); expect(h.base.dataset['theme']).toBe('dark'); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
+  });
+  it('a second throw in that moment cannot leave the hero in the other scheme', () => {
+    const h = harness(), land = held(h); void h.hero.throwAcross(); h.advance(720); void h.hero.throwAcross(); land();
+    expect(h.controller.theme).toBe('light'); expect(h.base.dataset['theme']).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
+  });
+  it('a page hidden mid-crossing arrives, and a drag left at the far edge does too', () => {
+    const hide = (h: ReturnType<typeof harness>) => { Object.assign(h.page.ownerDocument, { hidden: true }); h.page.ownerDocument.dispatchEvent(new Event('visibilitychange')); };
+    for (const time of [100, 700]) { const h = harness(); void h.hero.throwAcross(); h.advance(time); hide(h); expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose(); }
+    const h = harness(); h.pointer('pointerdown', 1040); h.advance(20); h.pointer('pointermove', -340); expect(Number(h.root.dataset['heroShare'])).toBeGreaterThan(.95);
+    hide(h); expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
+  });
+  it('a seam caught near the end of a throw does not come to rest there', () => {
+    const h = harness(); void h.hero.throwAcross(); h.advance(600); const share = Number(h.root.dataset['heroShare']); expect(share).toBeGreaterThan(.95); expect(share).toBeLessThan(1);
+    const x = (1 - share) * 1400 - 360; h.pointer('pointerdown', x); h.advance(20); h.pointer('pointermove', x - 10); h.pointer('pointerup', x - 10); h.advance(3200);
+    expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
+  });
+  it('is on screen only while a good part of it shows', () => {
+    const h = harness(); expect(h.hero.onScreen()).toBe(true); h.setHeight(226); expect(h.hero.onScreen()).toBe(true); h.setHeight(200); expect(h.hero.onScreen()).toBe(false); h.hero.dispose();
+  });
   it('a throw given its caller\'s start keeps that clock', async () => {
     const h = harness(); h.advance(40); const complete = h.hero.throwAcross(30); h.advance(709); expect(h.request).not.toHaveBeenCalled(); h.advance(1);
     expect(await complete).toBe('committed'); h.hero.dispose();
-  });
-  it('chip cancellation commits nothing; three rapid presses leave chip, page and layers consistent', async () => {
-    const h = harness(); const chip = new Node(); chip.ownerDocument = h.root.ownerDocument;
-    const chipBase = new Node(), chipIncoming = new Node();
-    chip.querySelector = selector => selector === '[data-chip-base]' ? chipBase : selector === '[data-chip-incoming]' ? chipIncoming : null;
-    const disposeChip = mountChip(chip as unknown as HTMLButtonElement, h.controller, h.hero, h.chipClock);
-    chip.dispatchEvent(new Event('click')); h.advance(100);
-    expect(Number(chip.dataset['chipProgress'])).toBeCloseTo(Number(h.root.dataset['heroShare']), 7);
-    chip.dispatchEvent(new Event('click')); h.advance(180);
-    expect(Number(chip.dataset['chipProgress'])).toBeCloseTo(Number(h.root.dataset['heroShare']), 7);
-    h.advance(180);
-    expect(h.request).not.toHaveBeenCalled(); expect(h.root.dataset['heroShare']).toBe('0');
-    chip.dispatchEvent(new Event('click')); chip.dispatchEvent(new Event('click')); chip.dispatchEvent(new Event('click')); h.advance(720); await Promise.resolve(); await Promise.resolve();
-    expect(h.controller.theme).toBe('light'); expect(h.page.dataset['theme']).toBe('light'); expect(chip.getAttribute('aria-checked')).toBe('true'); expect(h.base.dataset['theme']).toBe('light'); expect(h.far.dataset['theme']).toBe('dark');
-    const throwAgain = h.hero.throwAcross(); h.storage('dark'); expect(await throwAgain).toBe('superseded'); expect(chip.getAttribute('aria-checked')).toBe('false'); expect(h.figure.dataset['themeValue']).toBe('dark');
-    disposeChip(); h.hero.dispose();
   });
   it('disposal supersedes a throw; reduced motion commits it synchronously', async () => {
     const h = harness(); const cancelled = h.hero.throwAcross(); h.advance(100); h.hero.dispose(); expect(await cancelled).toBe('superseded'); expect(h.request).not.toHaveBeenCalled();
@@ -244,50 +258,44 @@ describe('Diptych controller', () => {
     expect(Number.parseFloat(h.handle.style.left)).toBeGreaterThanOrEqual(80); expect(Number.parseFloat(h.handle.style.left)).toBeLessThanOrEqual(1120);
     h.key('Home'); h.advance(360); h.hero.arrive(); h.advance(720); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
   });
+  it('over text only the seam itself grabs, and form controls never do', () => {
+    const h = harness(); h.hero.arrive(); h.advance(720);
+    const over = (selector: string): Node => { const node = new Node(); node.closest = (wanted) => wanted.split(', ').includes(selector) ? node : null; return node; };
+    const seam = (1 - 0.42) * 1400 - 360;
+    h.pointer('pointerdown', seam - 20, over('textarea')); expect(h.root.setPointerCapture).not.toHaveBeenCalled();
+    h.pointer('pointerdown', seam, over('select')); expect(h.root.setPointerCapture).not.toHaveBeenCalled();
+    expect(h.pointer('pointerdown', seam - 20, h.root).defaultPrevented).toBe(true); h.pointer('pointerup', seam - 20);
+    expect(h.root.setPointerCapture).toHaveBeenCalledTimes(1); h.advance(1000);
+    expect(h.pointer('pointerdown', (1 - Number(h.root.dataset['heroShare'])) * 1400 - 356, over('textarea')).defaultPrevented).toBe(true);
+    expect(h.root.setPointerCapture).toHaveBeenCalledTimes(2); h.hero.dispose();
+  });
   it('presses on links do not grab and pointercancel releases capture and settles', () => {
     const h = harness(); const link = new Node(); link.closest = () => link; h.pointer('pointerdown', 300, link); expect(h.root.setPointerCapture).not.toHaveBeenCalled();
     h.pointer('pointerdown', 440); h.pointer('pointercancel', 440); expect(h.root.releasePointerCapture).toHaveBeenCalledWith(1); h.hero.dispose();
   });
 });
 
-for (const released of [true, false]) it(`renders two complete layers with one accessible header and live CTA set, released=${released}`, () => {
-  const html = renderHero({ released }); const far = html.split('<div class="hero-layer hero-far"')[1]!.split('</section>')[0]!;
-  expect(html.match(/class="window vscode"/g)).toHaveLength(2); expect(html.match(/<header class="site-head">/g)).toHaveLength(1);
-  expect(far).toContain('aria-hidden="true" inert'); expect(far.split('<svg')[0]).not.toMatch(/\bid=|<a\b/);
-  expect(html).toContain('class="hero-editor" inert'); expect(html).toContain('role="slider" tabindex="0"');
-  expect(html).toContain('aria-valuenow="0"'); expect(html.match(/href="https:\/\/open-vsx.org/g)).toHaveLength(1);
+for (const released of [true, false]) it(`renders two complete layers with one operable set of controls, released=${released}`, () => {
+  const html = renderHero({ released }), [live, picture] = [html.split('data-hero-far')[0]!, html.split('data-hero-far')[1]!.split('<svg class="hero-seam-svg"')[0]!];
+  expect(html.match(/<header class="site-head">/g)).toHaveLength(1); expect(html.match(/<h1\b/g)).toHaveLength(1);
+  expect(html.match(/<slt-site-mark placement="inline">/g)).toHaveLength(2);
+  expect(picture).toContain('aria-hidden="true" inert'); expect(picture).not.toMatch(/\bid=|<(?:a|button|select|header|nav|h1)\b|\brole=/);
+  expect(html).toContain('role="slider" tabindex="0"'); expect(html).toContain('aria-valuenow="0"');
+  const text = (layer: string) => layer.replace(/<select[\s\S]*?<\/select>/, 'TypeScript').replace(/<a class="skip-link"[\s\S]*?<\/a>|<span class="visually-hidden">[\s\S]*?<\/span>/g, '').replace(/^[^>]*>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  expect(text(picture)).toBe(text(live.split('data-hero-base')[1]!).replace(/ <div class="hero-layer.*$/, ''));
+  expect(live.includes('https://marketplace.visualstudio.com/')).toBe(released); expect(live.includes('https://vscode.dev/')).toBe(released);
+  expect(live.includes('https://github.com/sltsh/aion#install')).toBe(!released);
 });
 
-it('keeps the editor unselectable and gates both far picture and seam on JavaScript', () => {
+it('gates the far picture, seam and handle on JavaScript', () => {
   const css = readFileSync(new URL('../src/styles/hero.css', import.meta.url), 'utf8');
-  expect(css).toMatch(/\.hero-editor\s*\{[^}]*pointer-events: none;[^}]*user-select: none/s);
   expect(css).toMatch(/\.hero-far\s*\{[^}]*pointer-events: none/s);
   expect(css).toContain('.hero-far, .hero-seam-svg, .hero-handle { display: none; }');
   expect(css).toContain('.js .hero-far, .js .hero-seam-svg, .js .hero-handle { display: block; }');
-  const geometry = seamGeometry(0.5, 800, 600);
-  expect(geometry.top).toBeLessThan(800); expect(geometry.top - 76).toBeGreaterThan(0);
 });
 
-it('measures the intrinsic height after setting editor scale, preserving share', () => {
- const h=harness();h.hero.arrive();h.advance(720);const editor=new Node();
- editor.style.setProperty=vi.fn(()=>{h.setHeight(750);});h.root.querySelectorAll=()=>[editor];
- h.resize.dispatchEvent(new Event('resize'));
- expect(h.root.dataset['heroShare']).toBe('0.42');expect(h.far.style.clipPath).toBe(seamGeometry(0.42,800,750).clip);h.hero.dispose();
-});
 it('observes later intrinsic size changes and disconnects on disposal', () => {
  let deliver=()=>{};const disconnect=vi.fn();
  vi.stubGlobal('ResizeObserver',class {constructor(callback:()=>void){deliver=callback;}observe(){}disconnect=disconnect;});
  try {const h=harness();h.hero.arrive();h.advance(720);h.setHeight(790);deliver();expect(h.root.dataset['heroShare']).toBe('0.42');expect(h.far.style.clipPath).toBe(seamGeometry(0.42,800,790).clip);h.hero.dispose();expect(disconnect).toHaveBeenCalledOnce();}finally{vi.unstubAllGlobals();}
-});
-
-// The measure loop: on phones the editor's height was 686px times the scale the controller writes from the hero's width,
-// so the write resized the hero its ResizeObserver watches and WebKit reported an undelivered loop.
-it('keeps the phone editor height independent of the scale the controller writes', () => {
-  const css = readFileSync(new URL('../src/styles/hero.css', import.meta.url), 'utf8');
-  const phone = css.slice(css.indexOf('@media (max-width: 600px)'));
-  const editor = /\.hero-editor\s*\{([^}]*)\}/.exec(phone)?.[1] ?? '';
-  expect(editor).toMatch(/aspect-ratio:\s*1244\s*\/\s*686/);
-  expect(editor).toMatch(/width:\s*calc\(100% - 32px\)/);
-  expect(editor).not.toMatch(/height:[^;]*--site-hero-scale/);
-  expect(editor).not.toMatch(/min-height|max-height/);
 });

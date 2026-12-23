@@ -61,8 +61,7 @@ const tag = version;
 
 if (process.env.HERDR_ENV === '1' && !args.includes('--here')) process.exit(await releaseInPane(args, tag, bump));
 if (bump === 'watch') {
-  git('fetch', '--quiet', '--tags', 'origin');
-  await watchRelease(git('rev-parse', `${tag}^{commit}`));
+  await watchRelease(await taggedCommit());
   process.exit(0);
 }
 
@@ -123,9 +122,8 @@ if (unexpected.length > 0) {
 
 git('add', '--', ...touched);
 git('commit', '--quiet', '-m', `Release Aion ${version}`);
-git('tag', '--annotate', tag, '-m', `Aion ${version}`);
 const sha = git('rev-parse', 'HEAD');
-console.log(`\ncommitted ${sha.slice(0, 7)} and tagged ${tag}`);
+console.log(`\ncommitted ${sha.slice(0, 7)}`);
 
 const previous = [current, `v${current}`].find((name) => git('tag', '--list', name) !== '');
 if (previous && !succeeds('git', ['diff', '--quiet', previous, 'HEAD', '--', ...THEME_OUTPUTS])) {
@@ -133,28 +131,37 @@ if (previous && !succeeds('git', ['diff', '--quiet', previous, 'HEAD', '--', ...
 }
 
 if (!push) {
-  report(`not pushed. Publish with: git push --atomic origin HEAD:refs/heads/main refs/tags/${tag}`);
+  report(`not pushed. Push ${branch} and merge its pull request into main to publish ${version}`);
   process.exit(0);
 }
 
-if (!run('git', ['push', '--atomic', 'origin', 'HEAD:refs/heads/main', `refs/tags/${tag}`])) {
-  if (interrupted) stop(`interrupted during the push; check git ls-remote origin ${tag} before retrying`);
-  git('tag', '--delete', tag);
+if (!run('git', ['push', '--set-upstream', 'origin', `HEAD:refs/heads/${branch}`])) {
+  if (interrupted) stop(`interrupted during the push; check git ls-remote origin ${branch} before retrying`);
   git('reset', '--quiet', '--hard', 'HEAD~1');
-  stop('the push was rejected and nothing was published; the release commit and tag are undone');
+  stop('the push was rejected; the release commit is undone');
 }
-if (!succeeds('git', ['fetch', '--quiet', 'origin', 'main:main'])) {
-  console.log('notice: local main could not be fast-forwarded; origin/main is correct');
+report(`PUSHED ${branch} at ${sha.slice(0, 7)}. Merging its pull request into main publishes ${version}.`);
+console.log(`Then watch publishing with: npm run release -- watch ${tag}`);
+
+// CI creates the tag once the gates pass on main, a few minutes after the merge.
+async function taggedCommit() {
+  for (let attempt = 0; attempt < 90 && !interrupted; attempt += 1) {
+    if (attempt === 1) console.log(`waiting for CI on main to tag ${tag}`);
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 10000));
+    if (succeeds('git', ['fetch', '--quiet', 'origin', `+refs/tags/${tag}:refs/tags/${tag}`])) {
+      return git('rev-parse', `${tag}^{commit}`);
+    }
+  }
+  if (interrupted) stop('stopped watching; nothing was cancelled');
+  return stop(`${tag} was not tagged within 15 minutes; check that its pull request is merged and CI passed on main`);
 }
-report(`PUSHED main and ${tag} at ${sha.slice(0, 7)}. Publishing runs in .github/workflows/release.yml.`);
-console.log(`Watch publishing with: npm run release -- watch ${tag}`);
 
 async function watchRelease(sha) {
   let id = '';
   for (let attempt = 0; attempt < 30 && id === '' && !interrupted; attempt += 1) {
     if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 2000));
-    const listed = spawnSync('gh', ['run', 'list', '--workflow', 'release.yml', '--commit', sha, '--limit', '1',
-      '--json', 'databaseId', '--jq', '.[0].databaseId // ""'], { encoding: 'utf8' });
+    const listed = spawnSync('gh', ['run', 'list', '--workflow', 'release.yml', '--commit', sha,
+      '--json', 'databaseId,displayTitle', '--jq', '[.[] | select(.displayTitle | startswith("Rehearse") | not)][0].databaseId // ""'], { encoding: 'utf8' });
     id = listed.status === 0 ? listed.stdout.trim() : '';
   }
   if (interrupted) stop('stopped watching; the release run continues');

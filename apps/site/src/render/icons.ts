@@ -7,9 +7,17 @@ export const PATHS = {
   external: 'M14 4h6v6m0-6L10 14M10 4H4v16h16v-6',
   copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
   check: 'M5 12l4 4L19 6',
+  up: 'M12 20V4m-7 7 7-7 7 7',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
-  menu: 'M4 7h16M4 12h16M4 17h16',
-  close: 'M6 6l12 12M18 6 6 18',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z',
+  notes: 'M14 3H5v18h14V8zM14 3v5h5M9 13h6m-6 4h6',
+  plus: 'M12 5v14M5 12h14',
+  more: 'M6 9l6 6 6-6',
+  minimise: 'M5 12h14',
+  maximise: 'M5 5h14v14H5z',
+  close: 'M6 6l12 12M18 6L6 18',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4',
 } as const;
 
 export const icon = (name: keyof typeof PATHS): string =>

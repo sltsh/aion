@@ -72,10 +72,10 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe('the release script', () => {
-  it('bumps every version site, commits, tags and pushes main with the tag', () => {
+  it('bumps every version site, commits and pushes the branch, leaving main and the tag to the merge', () => {
     const result = release({}, 'patch');
     expect(result.status, result.stdout + result.stderr).toBe(0);
-    expect(result.stdout).toContain('PUSHED main and 1.0.1');
+    expect(result.stdout).toContain('PUSHED feature at');
     for (const name of Object.keys(PACKAGES)) expect(read(`packages/${name}/package.json`).version).toBe('1.0.1');
     expect(read('packages/css/package.json').dependencies['@sltsh/aion-tokens']).toBe('1.0.1');
     expect(read('packages/obsidian/package.json').dependencies['@sltsh/aion-css']).toBe('1.0.1');
@@ -83,17 +83,17 @@ describe('the release script', () => {
     expect(read('manifest.json').version).toBe('1.0.1');
     expect(read('package-lock.json').packages['packages/tokens'].version).toBe('1.0.1');
     expect(readFileSync(join(work, 'CHANGELOG.md'), 'utf8')).toContain('## Unreleased\n\n## 1.0.1\n\n### Fixed');
-    const head = git(work, 'rev-parse', 'HEAD');
-    expect(git(origin, 'rev-parse', 'main')).toBe(head);
-    expect(git(origin, 'rev-parse', '1.0.1^{commit}')).toBe(head);
-    expect(git(work, 'rev-parse', 'main')).toBe(head);
+    expect(git(origin, 'rev-parse', 'feature')).toBe(git(work, 'rev-parse', 'HEAD'));
+    expect(git(origin, 'rev-parse', 'main')).toBe(git(work, 'rev-parse', 'v1.0.0^{commit}'));
+    expect(git(origin, 'tag', '--list', '1.0.1')).toBe('');
+    expect(git(work, 'tag', '--list', '1.0.1')).toBe('');
     expect(git(work, 'status', '--porcelain')).toBe('');
   });
 
   it('writes each outcome to the status file a Herdr pane is read through', () => {
     const status = join(root, 'status');
     expect(release({}, 'patch', `--status=${status}`).status).toBe(0);
-    expect(readFileSync(status, 'utf8')).toMatch(/^PUSHED main and 1\.0\.1 at \w{7}\./);
+    expect(readFileSync(status, 'utf8')).toMatch(/^PUSHED feature at \w{7}\. Merging .* publishes 1\.0\.1\./);
     expect(release({}, 'patch', `--status=${status}`).status).toBe(1);
     expect(readFileSync(status, 'utf8')).toMatch(/^release stopped: /);
   });
@@ -101,8 +101,20 @@ describe('the release script', () => {
   it('takes an explicit version and can stop before pushing', () => {
     const result = release({}, '2.0.0', '--no-push');
     expect(result.status, result.stdout + result.stderr).toBe(0);
-    expect(git(work, 'tag', '--list', '2.0.0')).toBe('2.0.0');
-    expect(git(origin, 'tag', '--list', '2.0.0')).toBe('');
+    expect(git(work, 'log', '-1', '--format=%s')).toBe('Release Aion 2.0.0');
+    expect(git(origin, 'branch', '--list', 'feature')).toBe('');
+  });
+
+  it('undoes the release commit when the push is rejected', () => {
+    const before = git(work, 'rev-parse', 'HEAD');
+    git(work, 'push', '-q', 'origin', 'feature');
+    git(work, 'commit', '-q', '--amend', '--allow-empty', '-m', 'Rewrite the pushed commit');
+    const rewritten = git(work, 'rev-parse', 'HEAD');
+    const result = release({}, 'patch');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('the push was rejected');
+    expect(git(work, 'rev-parse', 'HEAD')).toBe(rewritten);
+    expect(git(origin, 'rev-parse', 'feature')).toBe(before);
   });
 
   it('stops when origin/main has moved', () => {

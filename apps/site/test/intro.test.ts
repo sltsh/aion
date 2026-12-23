@@ -166,19 +166,19 @@ describe('theme bootstrap intro visibility', () => {
 });
 
 describe('splash markup and animation lifecycle', () => {
-  it.each(['dark', 'light'] as const)('shows the eight measured role slats in %s', (scheme) => {
-    const figures = measures(scheme);
-    const html = introMarkup(figures, scheme);
+  it('shows the eight measured role slats in the dark scheme, whatever the page is in', () => {
+    const figures = measures('dark');
+    const html = introMarkup(figures);
     expect((html.match(/data-intro-role=/g) ?? []).length).toBe(8);
-    expect(html).toContain('data-intro-scheme="' + scheme + '"');
-    expect(html).toContain(`src="${scheme === 'light' ? '/aion-wordmark.webp' : '/aion-wordmark-light.webp'}"`);
+    expect(html).toContain('class="splash-intro" data-theme="dark"');
+    expect(html).toContain('src="/aion-wordmark-light.webp"');
     for (const row of figures.syntax) {
       expect(html).toContain(`data-intro-role="${row.role}"`);
       expect(html).toContain(row.ratio.toFixed(2));
       expect(html).toContain(`var(--s-${row.role})`);
       expect(SITE_PAIRS).toContainEqual(expect.objectContaining({ fg: '--n-editor', bg: `--s-${row.role}`, floor: 4.5 }));
     }
-    expect(SITE_PAIRS).toContainEqual(expect.objectContaining({ fg: '--n-editor', bg: '--a-gold', floor: 4.5 }));
+    expect(SITE_PAIRS).toContainEqual(expect.objectContaining({ fg: '--a-gold-on-fill', bg: '--a-gold-fill', floor: 4.5 }));
   });
 
   it('completes naturally with approved timings for entry, exit and plate', async () => {

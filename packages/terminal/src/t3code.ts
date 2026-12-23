@@ -33,6 +33,7 @@ export const t3codeColors = (scheme: ColourScheme): Record<string, string> => {
     border: hex(neutral.hairline),
     // The edge of fields and checkboxes, and the track of a switch that is off.
     input: hex(neutral.border),
+    // Some focus rings are drawn at 70%, where the line gold would miss the floor on Light.
     focus: gold,
     accent: gold,
     accentForeground: onAccent,
@@ -47,7 +48,8 @@ export const t3codeColors = (scheme: ColourScheme): Record<string, string> => {
     error: hex(statuses.error.solid),
     errorForeground: hex(statuses.error.text),
     errorSurface: hex(statuses.error.subtle),
-    warning: hex(statuses.warning.solid),
+    // T3 Code writes whole sentences in this, so not the light fill that `solid` is on Light.
+    warning: hex(statuses.warning.text),
     warningForeground: hex(statuses.warning.text),
     warningSurface: hex(statuses.warning.subtle),
     update: hex(statuses.info.solid),
@@ -58,6 +60,8 @@ export const t3codeColors = (scheme: ColourScheme): Record<string, string> => {
     accentSurfaceForeground: primary,
     messageSurface: input,
     messageForeground: primary,
+    // T3 Code reads its primary colour from this role and writes text in it, so it stays the text
+    // gold. The CSS below gives Light buttons the brighter fill.
     messageAction: gold,
     messageActionForeground: onAccent,
     messageActionHover: hex(ansi.yellow),
@@ -68,8 +72,8 @@ export const t3codeColors = (scheme: ColourScheme): Record<string, string> => {
     )),
     searchMatchForeground: primary,
     // T3 Code replaces the text colour on a match, so the current one can be solid gold.
-    searchMatchActiveBackground: gold,
-    searchMatchActiveForeground: onAccent,
+    searchMatchActiveBackground: hex(scales.gold.fill),
+    searchMatchActiveForeground: hex(scales.gold.onFill),
     sidebar: hex(neutral.sidebar),
     sidebarForeground: primary,
     sidebarMutedForeground: secondary,
@@ -144,9 +148,39 @@ const statusCss = (scheme: ColourScheme): string => {
   ].join('\n');
 };
 
+// The primary colour is text, button and switch at once. On Light each needs its own gold.
+export const t3codeLightButton = (): Record<'fill' | 'hover' | 'onFill', string> => {
+  const { neutral, scales: { gold } } = buildSchemePalette('light');
+  return {
+    fill: hex(gold.fill), hover: hex(compositeEmitted(neutral.editor, 0.2, gold.fill)), onFill: hex(gold.onFill),
+  };
+};
+
+const lightAccentCss = (): string => {
+  const { gold } = buildSchemePalette('light').scales;
+  const { fill, hover, onFill } = t3codeLightButton();
+  return [
+    `${SELECTOR.light} .bg-primary.text-primary-foreground {`,
+    `  --primary: ${fill};`,
+    `  --primary-foreground: ${onFill};`,
+    '}',
+    '',
+    `${SELECTOR.light} .bg-message-action {`,
+    `  --message-action: ${fill};`,
+    `  --message-action-hover: ${hover};`,
+    `  --message-action-foreground: ${onFill};`,
+    '}',
+    '',
+    `${SELECTOR.light} :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"]) {`,
+    `  --primary: ${hex(gold.line)};`,
+    '}',
+  ].join('\n');
+};
+
 export const t3codeCss = (): string => [
   statusCss('dark'),
   statusCss('light'),
+  lightAccentCss(),
   // Someone who picked the blue and orange diff colours keeps them.
   [
     ':root:not([data-diff-color-scheme="blue-orange"]) {',

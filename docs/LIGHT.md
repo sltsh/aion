@@ -24,6 +24,12 @@ solved independently for the light editor. Gold still marks focus and navigation
 remains primarily a syntax hue, comments are the quietest reading role, and nothing is
 italicised.
 
+Gold, copper and teal lose their colour when they are dark enough to read as text on a light
+page: gold turns olive and orange turns brown. Those three therefore have three values each. The
+`solid` is for text, the brighter `line` is for strokes, icons, focus rings and the cursor, and the
+`fill` goes under dark text on buttons and badges. The other accents keep their hue at text
+darkness, so their three values are the same, as they are for every accent in Dark.
+
 Decorations follow the same evidence-first rules as the dark theme. Accent text is solved
 against the darkest light surface on which it can appear. Translucent overlays are
 measured after emitted-byte compositing, and each is searched for visibility inside the
@@ -62,7 +68,7 @@ the user switches themes.
 | Lab | Dark and Light preview and tuning | Local development tool; not deployed |
 | Public site | Persistent Dark and Light switch | Live at https://aion.slt.sh |
 
-Tagged releases publish the Light palette to npm and both VS Code marketplaces. Published
+Releases publish the Light palette to npm and both VS Code marketplaces. Published
 versions remain immutable, so corrections require a new release.
 
 ## Try the repository version
@@ -101,6 +107,8 @@ theme was checked and approved in VS Code on 2026-09-12 after the final palette,
 minimap and inline Git blame adjustments. Any later palette change requires fresh native
 acceptance. The 2026-09-29 Light changes (darker comment, re-tiered accents, decoration tiers,
 diff hues, coverage gutters) were checked and approved in VS Code on 2026-09-29, in 1.3.0.
+The gold, copper and teal values with their `line` and `fill` were checked and approved in VS Code
+on 2026-12-23, for 1.6.0.
 
-See [RELEASING.md](RELEASING.md) for the tag-driven publication process and
+See [RELEASING.md](RELEASING.md) for the publication process and
 [DESIGN.md](../DESIGN.md) for the complete colour and contrast specification.

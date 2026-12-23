@@ -13,10 +13,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@shikijs/langs": "4.8.2",
     "@sltsh/aion-css": "*",
     "@sltsh/aion-lab": "*",
+    "@sltsh/aion-obsidian": "*",
     "@sltsh/aion-tokens": "*",
     "@sltsh/site-mark": "0.1.2",
-    "@sltsh/aion-obsidian": "*"
+    "shiki": "4.8.2"
   }
 }

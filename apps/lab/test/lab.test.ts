@@ -69,7 +69,7 @@ describe('the stylesheet and the tokens agree', () => {
 
   test('violet is a syntax hue only: its accent scale never reaches the interface', () => {
     const violet = Object.keys(tokens).filter((name) => name.startsWith('--a-violet'));
-    expect(violet).toHaveLength(3);
+    expect(violet).toHaveLength(6);
     expect(violet.filter((name) => used.has(name))).toEqual([]);
     expect(used.has('--s-keyword')).toBe(true);
   });
@@ -86,6 +86,8 @@ describe('the stylesheet and the tokens agree', () => {
   test('every other token reaches a surface or the stylesheet', () => {
     const unused = Object.keys(tokens)
       .filter((name) => !name.startsWith('--a-violet'))
+      // Every accent emits a line and a fill for the site; the lab draws gold and copper ones.
+      .filter((name) => !/^--a-(?!gold|copper)\w+-(line|fill|on-fill)$/.test(name))
       .filter((name) => !used.has(name));
     expect(unused).toEqual([]);
   });
@@ -524,7 +526,7 @@ describe('accessible scheme switch and single-render invariant', () => {
     const darkKeys = Object.keys(tokens).sort();
     const lightKeys = Object.keys(variables(buildLightPalette())).sort();
     expect(lightKeys).toEqual(darkKeys);
-    expect(lightKeys.length).toBe(90);
+    expect(lightKeys.length).toBe(111);
   });
 
   test('status surfaces use scheme-specific status roles', () => {

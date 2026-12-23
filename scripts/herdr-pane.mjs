@@ -44,7 +44,7 @@ export async function releaseInPane(args, tag, mode) {
     const last = lines.at(-1) ?? '';
     const stopped = last.startsWith('release stopped');
     if (stopped || /^(PUSHED|PUBLISHED|not pushed)/.test(last)) {
-      const outcome = stopped ? 'stopped' : { PUSHED: 'pushed', PUBLISHED: 'published' }[last.split(' ')[0]] ?? 'tagged locally';
+      const outcome = stopped ? 'stopped' : { PUSHED: 'pushed', PUBLISHED: 'published' }[last.split(' ')[0]] ?? 'committed locally';
       const title = `Aion ${tag} ${outcome}`;
       herdr('notification', 'show', title, '--body', `${last} (pane ${pane})`, '--sound', stopped ? 'request' : 'done');
       if (!stopped) herdr('pane', 'close', pane);

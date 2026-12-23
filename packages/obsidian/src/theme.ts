@@ -1,7 +1,7 @@
 import { dark, light } from '@sltsh/aion-css';
 import type { Variables } from '@sltsh/aion-css';
 import {
-  hex, lightNeutral, neutral, obsidianCodeBackground, obsidianHoverEdge, obsidianLightActiveRow,
+  compositeEmitted, hex, hexToOklch, lightNeutral, neutral, obsidianCodeBackground, obsidianHoverEdge, obsidianLightActiveRow,
   obsidianLightHighlight, obsidianLightLink, obsidianLightSelection, obsidianPink,
 } from '@sltsh/aion-tokens';
 
@@ -98,7 +98,10 @@ export const obsidianColors = (scheme: Scheme): Record<string, string> => {
     '--text-muted': c('fg-secondary'),
     '--text-faint': c('fg-secondary'),
     '--text-on-accent': c('fg-on-accent'),
-    '--text-on-accent-inverted': c('fg-primary'),
+    // Obsidian puts this on a light accent the user chose, so it is the dark ink in both schemes.
+    '--text-on-accent-inverted': scheme === 'dark' ? c('fg-on-accent') : c('fg-primary'),
+    '--aion-obsidian-on-status': c('fg-on-accent'),
+    '--aion-obsidian-gold-line': c('gold-line'),
     '--aion-obsidian-canvas-label-light': scheme === 'dark' ? c('fg-primary') : c('fg-on-accent'),
     '--aion-obsidian-canvas-label-dark': scheme === 'dark' ? c('fg-on-accent') : c('fg-primary'),
     '--text-accent': 'var(--color-accent)',
@@ -181,7 +184,47 @@ const block = (selector: string, scheme: Scheme): string =>
 const mobileTags = (scheme: Scheme): string =>
   `.is-mobile.theme-${scheme} {\n${declarations(tagColors(scheme === 'dark' ? dark() : light()))}\n}`;
 
+// Obsidian writes a chosen accent as inline variables on the body. These rules must not outrank it.
+const CHOSEN_ACCENT = '[style*="--accent-h"]';
+
+// Everything that puts text on the accent. The rest of Obsidian also writes and draws in the
+// accent, where the bright fill would be too pale, so the fill is set here and not on the body.
+const ACCENT_FILLS = [
+  'button.mod-cta:not(.mod-destructive, .mod-warning)', '.flair.mod-pop', '.community-item .flair',
+  '.setting-group-filter.is-active:not(.mod-error)', '.setting-hotkey.mod-active:not(.has-conflict)',
+  '.setting-item-control.mod-hotkey input:focus', '.modal-sidebar-list-item.is-active',
+  '.tag-pane-tag.is-active', '.tree-item-self.is-being-dragged',
+];
+
+export const lightAccentFill = (): Record<string, string> => {
+  const c = (name: string): string => value(light(), name);
+  return {
+    '--interactive-accent': c('gold-fill'),
+    '--interactive-accent-hover': hex(compositeEmitted(hexToOklch(c('bg-page')), 0.2, hexToOklch(c('gold-fill')))),
+    '--text-on-accent': c('gold-on-fill'),
+  };
+};
+
+export const lightAccentControls = (): Record<string, string> => {
+  const c = (name: string): string => value(light(), name);
+  return {
+    '--checkbox-color': c('gold-line'),
+    '--checkbox-color-hover': c('gold-solid'),
+    '--toggle-background-enabled': c('gold-line'),
+    '--date-picker-day-selected-background': c('gold-fill'),
+    '--date-picker-day-selected-color': c('gold-on-fill'),
+  };
+};
+
+const accentRules = (): string[] => [
+  `.theme-light:not(${CHOSEN_ACCENT}) {\n${declarations(lightAccentControls())}\n}`,
+  `.theme-light:not(${CHOSEN_ACCENT}) :is(${ACCENT_FILLS.join(', ')}) {\n${declarations(lightAccentFill())}\n}`,
+  `/* A dark accent the user chose needs light text; Obsidian handles a light one itself. */\n.theme-dark${CHOSEN_ACCENT} {\n  --text-on-accent: ${value(dark(), 'fg-primary')};\n}`,
+];
+
 export const themeRules: string[] = [
+  '/* Error and success fills keep their own text when the accent text changes. */',
+  ':is(button.mod-warning, button.mod-destructive.mod-cta, .setting-group-filter.mod-error.is-active, .setting-hotkey.has-conflict, .setting-delete-hotkey, .changelog-item:is(.mod-success, .mod-failed), .message:is(.mod-success, .mod-error), .tooltip.mod-error, .bases-toolbar .mod-error, .cm-hmd-frontmatter .error-marker) {\n  --text-on-accent: var(--aion-obsidian-on-status);\n}',
   '/* Obsidian uses its decorative border for text fields; the functional edge needs the UI border. */',
   '.theme-dark :is(textarea, .multi-select-container, input.metadata-input-text, input[type="date"], input[type="datetime-local"], input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"]):not(:hover):not(:focus):not(:active),\n.theme-light :is(textarea, .multi-select-container, input.metadata-input-text, input[type="date"], input[type="datetime-local"], input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"]):not(:hover):not(:focus):not(:active) {\n  border-color: var(--background-modifier-border-hover);\n}',
   '.canvas-node-group.is-themed .canvas-group-label:not([contenteditable="true"]).mod-foreground-light {\n  color: var(--aion-obsidian-canvas-label-light);\n}',
@@ -197,7 +240,7 @@ export const themeRules: string[] = [
   '/* Selected, dragged and drag-target rows keep Obsidian\'s own chevron over the accent fill. */',
   '.nav-files-container .nav-folder:not(.is-being-dragged-over) > .nav-folder-title:not(.is-selected, .is-being-dragged) {\n  --nav-collapse-icon-color: var(--aion-folder, var(--text-muted));\n  --nav-collapse-icon-color-collapsed: var(--aion-folder, var(--text-muted));\n}',
   '.nav-files-container .nav-folder > .tree-item-children {\n  --nav-indentation-guide-color: var(--aion-folder-guide, var(--background-modifier-border));\n}',
-  '.workspace-split.mod-root .workspace-tab-header-container .workspace-tab-header.is-active {\n  box-shadow: inset 0 2px 0 var(--color-yellow), 0 0 0 var(--tab-outline-width) var(--tab-outline-color);\n}',
+  '.workspace-split.mod-root .workspace-tab-header-container .workspace-tab-header.is-active {\n  box-shadow: inset 0 2px 0 var(--aion-obsidian-gold-line), 0 0 0 var(--tab-outline-width) var(--tab-outline-color);\n}',
   '.workspace-split:is(.mod-left-split, .mod-right-split) .workspace-tab-header.is-active {\n  --icon-color-focused: var(--color-yellow);\n  --tab-text-color-focused-active-current: var(--color-yellow);\n}',
   '.side-dock-ribbon-action:hover {\n  color: var(--color-yellow);\n}',
   '.metadata-property-icon {\n  color: var(--color-cyan);\n}',
@@ -216,5 +259,6 @@ export const themeCss = (): string => [
   block('.theme-light', 'light'),
   mobileTags('dark'),
   mobileTags('light'),
+  ...accentRules(),
   ...themeRules,
 ].join('\n\n') + '\n';

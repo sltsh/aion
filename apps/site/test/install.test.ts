@@ -1,155 +1,112 @@
 import { readFileSync } from 'node:fs';
-import { expect,test } from 'vitest';
-import { obsidianColors } from '@sltsh/aion-obsidian/colors';
-import { renderInstall } from '../src/render/install.js';
-import { CONTENT, INSTALL, THEME_FILES, UNRELEASED_NOTE } from '../src/content.js';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it, vi } from 'vitest';
+import { APPS, COMMAND, CONTENT } from '../src/content.js';
+import { mountCopy } from '../src/copy.js';
 import { DOWNLOADS } from '../src/downloads.js';
-import { escapeAttr } from '../src/render/html.js';
-for(const released of [false,true]) test(`five ordered targets copy exactly their shown instructions (${released})`,()=>{
- const html=renderInstall({released});
- expect([...html.matchAll(/data-install-target="([^"]+)"/g)].map(m=>m[1])).toEqual(['vscode','obsidian','ovsx','wt','css']);
- for(const target of INSTALL){ const command=released?target.command:target.localCommand;expect(html).toContain(`<h3>${target.label}</h3>`);expect(html).toContain(`data-text="${escapeAttr(command)}"`);for(const badge of target.badges) expect(html).toContain(`href="${badge.href}"`); }
- expect(html).not.toContain('Herdr');expect(html).toContain(CONTENT.install.scope);
- expect(html).toContain('data-terminal-preview="dark"');expect([...html.matchAll(/class="install-dual"/g)]).toHaveLength(4);
- for(const scheme of ['dark','light'] as const) for(const [name,value]of Object.entries(obsidianColors(scheme)))expect(html).toContain(`${name}:${value};`);
-});
-test('install rows align with subgrid at exact D8 thresholds',()=>{
- const css=readFileSync(new URL('../src/styles/install.css',import.meta.url),'utf8');
- for(const value of ['grid-template-rows:subgrid','grid-row:span 4','repeat(5,minmax(0,1fr))','repeat(3,minmax(0,1fr))','repeat(2,minmax(0,1fr))','@media(max-width:1279px)','@media(max-width:599px)']) expect(css).toContain(value);
+import { landing } from '../src/render/home.js';
+import { renderInstall } from '../src/render/install.js';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const items = (html: string): Record<string, string> => Object.fromEntries(html.split('<li ').slice(1).map((item) => [/data-app="([^"]+)"/.exec(item)?.[1] ?? '', item]).filter(([id]) => id));
+
+describe('where Aion is available', () => {
+  it('gives every app one named link to its store or its file', () => {
+    const html = renderInstall({ released: true }), shown = items(html);
+    expect(Object.keys(shown)).toHaveLength(APPS.length);
+    for (const app of APPS) {
+      expect(shown[app.id], app.id).toContain(`href="${app.href}"`); expect(shown[app.id]).toContain(`<h3>${app.name}</h3>`); expect(shown[app.id]).toMatch(new RegExp(`<a class="cut-button"[^>]*>.*<span>${app.action}`));
+      expect(shown[app.id]!.includes(' download')).toBe(app.href.startsWith('/downloads/'));
+    }
+  });
+  it('serves every download it links, and tells the visitor what to do with the file', () => {
+    const files = APPS.filter((app) => app.href.startsWith('/'));
+    expect(files.map((app) => app.href.slice(1)).sort()).toEqual(Object.keys(DOWNLOADS).sort());
+    for (const app of files) expect(app.next, app.id).toBeTruthy();
+  });
+  it('sends store links to the local build before a release and keeps the downloads', () => {
+    const html = renderInstall({ released: false });
+    for (const app of APPS) expect(html.includes(`href="${app.href}"`), app.id).toBe(app.href.startsWith('/'));
+    expect(landing({ released: false })).not.toContain(COMMAND);
+    expect(landing({ released: true })).toContain(`data-text="${COMMAND}"`);
+  });
+  it('pictures only the schemes an app gets', () => {
+    const terminal = JSON.parse(readFileSync(`${root}../../${DOWNLOADS['downloads/aion.json']}`, 'utf8')) as { schemes: unknown[] };
+    expect(APPS.find((app) => app.id === 'terminal')!.schemes).toHaveLength(terminal.schemes.length);
+    const shown = items(renderInstall({ released: true }));
+    for (const app of APPS) {
+      const pictured = [...shown[app.id]!.matchAll(/ data-(?:theme|only)="([^"]+)"/g)].map((match) => match[1]);
+      if (pictured.length) expect([...new Set(pictured)], app.id).toEqual([...app.schemes]);
+    }
+  });
+  it('gives each app its own colour of the palette and its own picture', () => {
+    expect(new Set(APPS.map((app) => app.hue)).size).toBe(APPS.length);
+    const css = readFileSync(`${root}src/styles/install.css`, 'utf8'), shown = items(renderInstall({ released: true }));
+    for (const app of APPS) { expect(css).toContain(`[data-hue="${app.hue}"] { --site-fill: var(--a-${app.hue}-fill); --site-on: var(--a-${app.hue}-on-fill); }`); expect(shown[app.id]).toContain(`data-hue="${app.hue}"`); }
+    const drawn = APPS.map((app) => /class="app-picture" aria-hidden="true"><div class="([^"]+)"/.exec(shown[app.id]!)![1]); expect(new Set(drawn).size).toBe(APPS.length);
+  });
+  it('tells three equal download buttons apart for a screen reader', () => {
+    const names = Object.values(items(renderInstall({ released: true }))).map((item) => /<span>(.*)<\/span><\/a>/.exec(item)![1]!.replace(/<[^>]+>/g, ''));
+    expect(new Set(names).size).toBe(APPS.length);
+  });
+  it('shows real captures of the apps, one per scheme, and ships every file', () => {
+    const shown = items(renderInstall({ released: true }));
+    const shots = Object.fromEntries(Object.entries(shown).map(([id, item]) => [id, [...item.matchAll(/<img class="shot"[^>]* src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map((match) => match.slice(1))]));
+    expect(Object.fromEntries(Object.entries(shots).filter(([, list]) => list.length).map(([id, list]) => [id, list.length]))).toEqual({ vscode: 2, obsidian: 2, t3code: 2, ovis: 4 });
+    for (const [src, width, height] of Object.values(shots).flat()) {
+      const file = readFileSync(`${root}public${src}`);
+      // A lossy WebP keeps its size in the first frame header. A wrong attribute would shift the page as it loads.
+      expect(file.toString('latin1', 12, 16), src).toBe('VP8 '); expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], src).toEqual([Number(width), Number(height)]);
+    }
+  });
+  it('names each app above its window, on one ground with it', () => {
+    for (const [id, item] of Object.entries(items(renderInstall({ released: true })))) { const at = ['<h3>', 'class="cut-button"', 'class="app-picture"'].map((part) => item.indexOf(part)); expect(at, id).toEqual([...at].sort((a, b) => a - b)); expect(at[0], id).toBeGreaterThan(0); }
+    expect(readFileSync(`${root}src/styles/install.css`, 'utf8')).toMatch(/\n\.app \{[^}]*background: var\(--n-input\)/);
+  });
+  it('keeps the colour of an app on its button, away from its picture', () => {
+    expect(readFileSync(`${root}src/styles/pictures.css`, 'utf8')).not.toMatch(/--site-(?:hue|fill)|\.app-picture \{[^}]*background/);
+  });
+  it('keeps the pictures silent and out of the way of the button', () => {
+    for (const [id, item] of Object.entries(items(renderInstall({ released: true })))) {
+      const picture = item.slice(item.indexOf('<div class="app-picture"'));
+      expect(picture, id).toContain('aria-hidden="true"'); expect(picture, id).not.toMatch(/<(?:a|button|input|h\d)\b/);
+    }
+  });
 });
 
-
-test('Windows Terminal gives the fragment folder and says to restart and select Aion',()=>{
- const target=INSTALL.find(target=>target.id==='wt')!;
- expect(target.command).toBe('%LOCALAPPDATA%\\Microsoft\\Windows Terminal\\Fragments\\sltsh');
- expect(target.localCommand).toBe(target.command);
- expect(target.note).toMatch(/restart.*select Aion/i);
- const download=JSON.parse(readFileSync(new URL('../../../packages/terminal/fragments/aion.json',import.meta.url),'utf8'));
- expect(download.schemes).toEqual(expect.arrayContaining([expect.objectContaining({name:'Aion'})]));
- for(const released of [false,true]) expect(renderInstall({released})).not.toContain('settings.json');
-});
-test('each tile ends with badges then Copy in one shared action track',()=>{
- const html=renderInstall({released:true});
- const tiles=html.split('<article class="install-tile"').slice(1).map(tile=>tile.slice(0,tile.lastIndexOf('</article>')));
- expect(tiles).toHaveLength(5);
- for(const tile of tiles){
-  expect(tile.match(/class="install-actions"/g)).toHaveLength(1);
-  const actions=tile.slice(tile.indexOf('class="install-actions"'));
-  expect(actions).toMatch(/class="install-badge"[\s\S]*<button[^>]*class="install-copy"/);
-  expect(tile.slice(0,tile.indexOf('class="install-actions"'))).not.toMatch(/<a\s/);
-  expect(actions).toMatch(/<\/button><\/div>$/);
- }
- const css=readFileSync(new URL('../src/styles/install.css',import.meta.url),'utf8');
- expect(css).toMatch(/\.install-actions\{[^}]*grid-row:4/);
-});
-test('T3 Code and Ovis are saved as files the site serves',()=>{
- const html=renderInstall({released:true});
- expect([...html.matchAll(/data-theme-file="([^"]+)"/g)].map(m=>m[1])).toEqual(['t3code','ovis']);
- for(const file of THEME_FILES){
-  expect(html).toContain(`href="${file.href}" download>`);
-  expect(Object.keys(DOWNLOADS)).toContain(file.href.slice(1));
- }
- expect(html).toContain('href="/downloads/aion.json" download>');
- expect(INSTALL.length+THEME_FILES.length).toBe(7);
-});
-test('badges link to their channels with monochrome glyphs',()=>{
- expect(INSTALL.map(target=>target.badges.map(badge=>badge.href))).toEqual([
-  ['https://marketplace.visualstudio.com/items?itemName=sltsh.aion-theme'],
-  ['https://obsidian.md/themes?search=Aion'],
-  ['https://open-vsx.org/extension/sltsh/aion-theme'],
-  ['/downloads/aion.json'],
-  ['https://www.npmjs.com/package/@sltsh/aion-css'],
- ]);
- const html=renderInstall({released:true});
- expect(html.match(/class="install-badge"/g)).toHaveLength(5);
- const badges=[...html.matchAll(/<a class="install-badge"[\s\S]*?<\/a>/g)].map(match=>match[0]);
- for(const badge of badges) expect(badge).toContain('<svg class="icon"');
- expect(html).toContain('currentColor');
- expect(html).not.toContain('<img');
- expect(UNRELEASED_NOTE).toContain('local CSS build');
- expect(renderInstall({released:false})).toContain('npm run build');
-});
-test('call-to-action and Copy pairs are declared and read on both schemes',async()=>{
- const {SITE_PAIRS}=await import('../src/pairs.js');
- const {variables}=await import('@sltsh/aion-lab/variables');
- const {buildPalette,lightPalette,contrastEmitted,hexToOklch}=await import('@sltsh/aion-tokens');
- const pairs=SITE_PAIRS.filter(pair=>pair.where.includes('call-to-action')||pair.where.startsWith('install Copy'));
- expect(pairs).toEqual(expect.arrayContaining([
-  ...INSTALL.map(target=>expect.objectContaining({fg:'--n-editor',bg:`--a-${target.accent}`,floor:4.5})),
-  expect.objectContaining({fg:'--n-text-secondary',bg:'--n-editor',floor:4.5}),
-  expect.objectContaining({fg:'--n-border',bg:'--n-editor',floor:3}),
- ]));
- for(const palette of [buildPalette(),lightPalette]){
-  const values=variables(palette);
-  for(const pair of pairs) expect(contrastEmitted(hexToOklch(values[pair.fg]!),hexToOklch(values[pair.bg]!)),pair.where).toBeGreaterThanOrEqual(pair.floor);
- }
-});
-
-test('one copy controller copies text/scheme values, clears at2s, and reports unavailable safely',async()=>{
- const {vi}=await import('vitest');const {mountCopy}=await import('../src/chapters/copy.js');vi.useFakeTimers();
- class Node extends EventTarget {
-  dataset:Record<string,string>={};disabled=true;isConnected=true;textContent='';nodeType=1;attrs=new Map<string,string>();
-  closest(){return this}matches(){return this.disabled}querySelector(){return null}removeAttribute(n:string){this.attrs.delete(n)}toggleAttribute(n:string,on:boolean){if(on)this.attrs.set(n,'');else this.attrs.delete(n)}
- }
- vi.stubGlobal('Element',Node);
- const doc=new Node() as Node & {ownerDocument:unknown;defaultView:unknown;documentElement:unknown;hidden:boolean;querySelectorAll:()=>Node[]};doc.nodeType=9;doc.hidden=false;
- const status=new Node(),source=new Node();source.dataset['text']='npm install @sltsh/aion-css';
- const clipboard={writeText:vi.fn().mockResolvedValue(undefined)};const view=Object.assign(new EventTarget(),{navigator:{clipboard:clipboard as typeof clipboard|undefined},getComputedStyle:()=>({getPropertyValue:()=>'',borderColor:''})});
- doc.defaultView=view;doc.documentElement={dataset:{theme:'light'}};doc.querySelector=()=>status as never;doc.querySelectorAll=()=>[source];
- const dispose=mountCopy(doc as unknown as Document);
- const click=()=>{const e=new Event('click');Object.defineProperty(e,'target',{value:source});doc.dispatchEvent(e)};
- click();await Promise.resolve();expect(clipboard.writeText).toHaveBeenCalledOnce();expect(clipboard.writeText).toHaveBeenCalledWith(source.dataset['text']);expect(source.dataset['copied']).toBe('true');
- await vi.advanceTimersByTimeAsync(1999);expect(source.dataset['copied']).toBe('true');await vi.advanceTimersByTimeAsync(1);expect(source.dataset['copied']).toBeUndefined();
- delete source.dataset['text'];source.dataset['dark']='dark value';source.dataset['light']='light value';click();await Promise.resolve();expect(clipboard.writeText).toHaveBeenLastCalledWith('light value');
- view.navigator.clipboard=undefined;click();expect(status.textContent).toContain('Copy is unavailable');expect(source.dataset['copied']).toBeUndefined();
- dispose();expect(vi.getTimerCount()).toBe(0);click();expect(clipboard.writeText).toHaveBeenCalledTimes(2);vi.unstubAllGlobals();vi.useRealTimers();
-});
-
-const ACCENTS=['blue','coral','teal','green','gold'] as const;
-const schemes=async()=>{
- const {variables}=await import('@sltsh/aion-lab/variables');
- const {buildPalette,lightPalette,contrastEmitted,hexToOklch}=await import('@sltsh/aion-tokens');
- const ratio=(values:Record<string,string>,fg:string,bg:string)=>contrastEmitted(hexToOklch(values[fg]!),hexToOklch(values[bg]!));
- return {ratio,list:[['dark',variables(buildPalette())],['light',variables(lightPalette)]] as const};
-};
-test('every install CTA label reads on its fill in both schemes',async()=>{
- const {ratio,list}=await schemes();
- const css=readFileSync(new URL('../src/styles/install.css',import.meta.url),'utf8');
- expect(css).toMatch(/\.install-badge\{[^}]*background:var\(--site-cta\);color:var\(--n-editor\)/);
- expect(css).toContain('.install-badge:hover{box-shadow:inset 0 0 0 3px var(--n-editor)}');
- for(const target of INSTALL){
-  expect(css).toContain(`.install-tile[data-accent="${target.accent}"]{--site-cta:var(--a-${target.accent})}`);
-  for(const [scheme,values] of list) expect(ratio(values,'--n-editor',`--a-${target.accent}`),`${target.id} ${scheme}`).toBeGreaterThanOrEqual(4.5);
- }
- expect(INSTALL.map(target=>target.accent)).toEqual(['blue','coral','teal','green','gold']);
- expect(ACCENTS).not.toContain('violet');
-});
-test('every CTA fill edge reads on the tile at 3:1 in both schemes',async()=>{
- const {ratio,list}=await schemes();
- for(const target of INSTALL) for(const [scheme,values] of list) expect(ratio(values,`--a-${target.accent}`,'--n-editor'),`${target.id} ${scheme}`).toBeGreaterThanOrEqual(3);
-});
-test('the secondary copy button label reads on the tile in both schemes',async()=>{
- const {ratio,list}=await schemes();
- for(const [scheme,values] of list) expect(ratio(values,'--n-text-secondary','--n-editor'),scheme).toBeGreaterThanOrEqual(4.5);
-});
-test('each target has exactly one primary CTA',()=>{
- const html=renderInstall({released:true});
- const tiles=html.split('<article class="install-tile"').slice(1);
- expect(tiles).toHaveLength(5);
- for(const [index,tile] of tiles.entries()){
-  expect(tile.match(/<a [^>]*data-cta/g)).toHaveLength(1);
-  expect(tile).toContain(`data-accent="${INSTALL[index]!.accent}"`);
-  expect(tile).toContain(`<span>${INSTALL[index]!.badges[0]!.label}</span>`);
- }
-});
-test('the install copy comes from content.ts',()=>{
- expect(CONTENT.install.title).toBe('Install Aion');
- expect(CONTENT.install.scope).toBe('Seven places to read code, one set of tokens, one contrast floor.');
- expect(INSTALL.map(target=>target.badges[0]!.label)).toEqual(['Install in VS Code','Get it in Obsidian','Install from Open VSX','Download for Windows Terminal','Add the CSS package']);
- const html=renderInstall({released:true});
- expect(html).toContain(`>${CONTENT.install.title}</h2>`);
- expect(html).toContain(`<p>${CONTENT.install.scope}</p>`);
- for(const target of INSTALL) expect(html).toContain(`<span>${target.badges[0]!.label}</span>`);
- const source=readFileSync(new URL('../src/render/install.ts',import.meta.url),'utf8');
- for(const target of INSTALL) expect(source).not.toContain(target.badges[0]!.label);
+describe('copying a value', () => {
+  class Node extends EventTarget {
+    dataset: Record<string, string> = {}; disabled = true; isConnected = true; textContent = ''; nodeType = 1; attrs = new Set<string>();
+    closest() { return this; } matches() { return this.disabled; } removeAttribute(name: string) { this.attrs.delete(name); }
+    toggleAttribute(name: string, on: boolean) { if (on) this.attrs.add(name); else this.attrs.delete(name); }
+  }
+  const harness = (execCommand: () => boolean) => {
+    vi.stubGlobal('Element', Node);
+    const status = new Node(), source = new Node(), writeText = vi.fn().mockResolvedValue(undefined), helper = { style: {}, select: vi.fn(), remove: vi.fn(), value: '', readOnly: false };
+    source.dataset['text'] = COMMAND;
+    const view = Object.assign(new EventTarget(), { navigator: { clipboard: { writeText } as { writeText: typeof writeText } | undefined } });
+    const doc = Object.assign(new Node(), { nodeType: 9, hidden: false, defaultView: view, activeElement: null, body: { append: vi.fn() }, createElement: () => helper, execCommand: vi.fn(execCommand), querySelector: () => status, querySelectorAll: () => [source] });
+    const dispose = mountCopy(doc as unknown as Document);
+    const click = async () => { const event = new Event('click'); Object.defineProperty(event, 'target', { value: source }); doc.dispatchEvent(event); await Promise.resolve(); await Promise.resolve(); };
+    return { status, source, writeText, helper, view, doc, dispose, click };
+  };
+  it('enables the button, confirms in place for two seconds and says so', async () => {
+    vi.useFakeTimers();
+    try {
+      const h = harness(() => true); expect(h.source.disabled).toBe(false);
+      await h.click(); expect(h.writeText).toHaveBeenCalledWith(COMMAND); expect(h.source.dataset['copied']).toBe('true');
+      expect(h.status.textContent).toBe(CONTENT.copy.success); expect(h.status.attrs.has('data-visible')).toBe(false);
+      vi.advanceTimersByTime(1999); expect(h.source.dataset['copied']).toBe('true'); vi.advanceTimersByTime(1); expect(h.source.dataset['copied']).toBeUndefined();
+      await h.click(); h.dispose(); expect(vi.getTimerCount()).toBe(0); await h.click(); expect(h.writeText).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
+  });
+  it('copies without the Clipboard API, and shows a message only when that fails too', async () => {
+    vi.useFakeTimers();
+    try {
+      const h = harness(() => true); h.view.navigator.clipboard = undefined; await h.click();
+      expect(h.helper.value).toBe(COMMAND); expect(h.helper.remove).toHaveBeenCalledOnce(); expect(h.source.dataset['copied']).toBe('true'); h.dispose();
+      const refused = harness(() => false); refused.writeText.mockRejectedValue(new Error('denied')); await refused.click();
+      expect(refused.source.dataset['copied']).toBeUndefined(); expect(refused.status.textContent).toBe(CONTENT.copy.failed); expect(refused.status.attrs.has('data-visible')).toBe(true); refused.dispose();
+    } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
+  });
 });

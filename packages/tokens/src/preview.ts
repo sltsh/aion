@@ -13,7 +13,7 @@ import {
 import {
   lightAccents, lightAnsi, lightBrackets, lightComment, lightDiff, lightDiffWash,
   lightDecoration, lightDimText, lightEditorNeutral, lightFindMatch, lightOverlay, lightAccentScale,
-  lightSecondaryDecoration, lightCoverageGutter, lightCursor, lightTerminalSelection,
+  lightNeutral, lightSecondaryDecoration, lightCoverageGutter, lightCursor, lightTerminalSelection,
 } from './light.js';
 import type { LightDecorationName } from './light.js';
 import type { StatusScale } from './status.js';
@@ -90,7 +90,7 @@ export function buildPalette(overrides: Partial<PreviewOptions> = {}): Palette {
     Math.max(0, C * o.accentChroma),
     H,
   ]);
-  const scales = mapValues(accents, (colour) => scaleOf(colour));
+  const scales = mapValues(accents, (colour): AccentScale => ({ ...scaleOf(colour), onFill: neutral.editor }));
   const statuses = mapValues(STATUS, (accent) => {
     const scale = scales[accent];
     return {
@@ -214,9 +214,12 @@ export function buildLightPalette(overrides: Partial<LightPreviewOptions> = {}):
       subtle: shiftHue(source.subtle, 0, accentLightnessDelta * 0.2, accentChromaScale),
       border: shiftHue(source.border, 0, accentLightnessDelta, accentChromaScale),
       solid: accents[name],
+      line: shiftHue(source.line, 0, accentLightnessDelta, accentChromaScale),
+      fill: shiftHue(source.fill, 0, accentLightnessDelta, accentChromaScale),
+      onFill: source.onFill === lightNeutral.page ? neutral.editor : neutral.textPrimary,
     };
   });
-  const statuses = statusLightFor(scales, neutral.editor);
+  const statuses = statusLightFor(scales);
 
   const ansi = {} as Record<AnsiSlot, Oklch>;
   for (const [slot, accent] of Object.entries(ANSI_HUE) as [AnsiChromaticSlot, AccentName][]) {

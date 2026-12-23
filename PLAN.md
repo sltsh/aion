@@ -22,7 +22,7 @@ case and its selection foreground.
 | 6. `apps/lab` | **done** | five surfaces, `apps/lab/test` |
 | 7. Release pipeline | **done** | two workflows, four scripts, `test/` at the root |
 | 8. Marketplace listing | **done** | `packages/vscode/README.md`, the listing icon |
-| 9. `apps/site` — the public site | **done** | two pages, `apps/site/test` |
+| 9. `apps/site` — the public site | **done** | one page, `apps/site/test` |
 | 10. Site light/dark theme switch | **done** | `apps/site/src/theme.ts`, `apps/site/test` |
 | 11. Obsidian community theme, Dark and Light | **done** | `manifest.json`, `theme.css`, `packages/obsidian` |
 
@@ -112,8 +112,9 @@ decoration first. Keep both patterns when adding a surface or an overlay.
 
 ## Repository
 
-`main` is the working and default GitHub branch. The package release workflow is tag-driven,
-while `ci.yml` deploys the public site after its gates pass on `main`.
+`main` is the working and default GitHub branch. After its gates pass on `main`,
+`ci.yml` deploys the public site and, for a version without a tag, tags it and starts the
+package release.
 
 ```
 aion/
@@ -133,7 +134,7 @@ aion/
     unzip.mjs             # single-entry zip reader; this machine has no unzip
     check-version.mjs     # the tag and every package agree
     release-notes.mjs     # changelog section plus the commits since the previous tag
-    release.mjs           # bump, gate, commit, tag and push a release
+    release.mjs           # bump, gate, commit and push a release
     herdr-pane.mjs        # runs a release in a Herdr pane and reads its outcomes
     pack-dev.mjs          # a numbered development .vsix, from .dev-version
   packages/
@@ -142,7 +143,7 @@ aion/
     terminal/             # Windows Terminal fragment plus snippet, and the Herdr, Ovis and T3 Code themes
     obsidian/             # writes the root theme.css
     css/                  # custom properties and Tailwind v4 @theme
-  .github/workflows/      # ci.yml on every branch (and the site on main), release.yml on an X.Y.Z tag
+  .github/workflows/      # ci.yml on every branch (on main also the site and new version tags), release.yml on an X.Y.Z tag
   apps/
     lab/                  # Vite plus TypeScript, no framework, local only
     site/                 # the public site at https://aion.slt.sh
@@ -162,7 +163,7 @@ has npm 11 and no pnpm.
 | `oklch.ts` | conversion, gamut, `contrast`, `contrastEmitted`, `solveLightness` |
 | `palette.ts` | dark ramp, accents, syntax map, ANSI 16, `dimText`, the rules |
 | `light.ts` | independent light ramp, native editor roles, overlays, diff, ANSI and `lightAccentScale` |
-| `semantic.ts` | 71 dark aliases, 37 light aliases |
+| `semantic.ts` | 92 dark aliases, 58 light aliases |
 | `status.ts` | 4 statuses × 5 values, both schemes |
 | `preview.ts` | `buildPalette(overrides)` and `buildLightPalette(overrides)` — parameterised scheme palettes |
 | `report.ts` | the build gate and the `DESIGN.md` tables |
@@ -244,7 +245,7 @@ GitHub Pages ships the public site, not the lab. The lab stays local. See Task 9
 
 `.github/workflows/ci.yml` runs the gate on every branch and pull request under Node 22
 and Node 24, then packages the extension and uploads it.
-`.github/workflows/release.yml` runs on a `v*.*.*` tag: it checks the version, runs every
+`.github/workflows/release.yml` runs on an `X.Y.Z` tag, which `ci.yml` creates on `main`: it checks the version, runs every
 gate, packages, publishes to the Visual Studio Marketplace and to Open VSX, and creates
 the GitHub release.
 
@@ -271,29 +272,25 @@ table is the reason to install Aion over One Dark Pro.
 
 ## Task 9 — `apps/site` — done
 
-The public site at https://aion.slt.sh. A landing page and a curated palette: foundations,
-main colours with their syntax roles, and terminal slots, all read from `@sltsh/aion-css`.
-The homepage shares the essentials selection and provides a generated terminal download.
-The full token inventory and authored tables remain in the technical documentation.
-Vite multi-page, no framework, HTML pre-rendered at build time, so the page reads with
-JavaScript disabled. Navigation highlights the visible section on both pages.
+The public site at https://aion.slt.sh. One page: the split editor, which takes the visitor's
+own code, the palette, the apps Aion is available for, and a short how and why. `/palette.html`
+leads to the palette on that page. Vite, no framework, HTML pre-rendered at build time, so the
+page reads with JavaScript disabled.
 
-The public site exposes both independently tuned schemes through a persistent header
-switch. A first visit follows the system preference until the visitor explicitly chooses
-a scheme; that choice then persists across both public pages. The VS Code package also
+The site exposes both independently tuned schemes. A first visit follows the system preference
+until the visitor chooses a scheme; that choice then persists. The VS Code package also
 contributes `Aion Light` from the same light palette.
 
 Read `apps/site/README.md` for the presentation scope and validation contract.
 
 ## Task 10 — site light/dark theme switch — done
 
-A persistent Dark/Light radio switch in the shared header of both pages. A first visit
-follows `prefers-color-scheme` until the visitor chooses; the choice persists locally
-across both pages. Page chrome, code preview, swatches, copied values and brand artwork
+A switch in the header and the footer. A first visit follows `prefers-color-scheme` until the
+visitor chooses; the choice persists locally. Page chrome, swatches and brand artwork
 switch together, each reading only its own scheme's emitted variables. The `lightVisible`
 build flag is gone. The Windows Terminal download stays the dark scheme.
 
-Browser acceptance covered both pages and both themes at 1280px, 760px and 375px:
+Browser acceptance covered both pages of that time and both themes at 1280px, 760px and 375px:
 persistence, system following, no-JavaScript rendering, copied values, focus and the
 responsive header. The task changed no palette value, so native editor acceptance was not
 reopened.
@@ -555,8 +552,18 @@ rechecked. Aion Light 1.2.0 was checked and approved in VS Code on 2026-09-25: t
 selection, the decorations including the find range, the word highlight, other find
 matches and the darker syntax. The Obsidian theme and the site were approved under 1.2.0
 the same day.
+The 2026-12-22 split of Light gold, copper and teal into text, line and fill was checked in VS Code
+with Aion Light and approved by the owner on 2026-12-23, for 1.6.0. The approval was recorded as a
+whole, not item by item. In Obsidian, T3 Code and Ovis the Light keys that use them are a calculation
+again: the captures of 2026-12-22 show each app painting them, but the owner has not reviewed them
+there. The owner still finds Light weak in contrast overall. An editor background slightly greyer
+than the present near-white is an idea to explore later; nothing is decided.
+In Obsidian 1.16.2 the settings window was measured that day in both schemes, with the default
+accent, a chosen gold and a chosen dark blue: text on accent, error and success fills was at least
+6.8:1. Before, a chosen gold left Dark buttons at 1.4:1. In T3 Code 0.1.17 the Light send button and a
+dialog's main button painted dark text on the bright gold.
 The listing screenshots, `screenshots/vscode-{dark,light}.png`, are VS Code
-1.139.1 renders of both themes from the 2026-09-27 tokens (Linux, Xvfb, 2x, via
+1.151.1 renders of both themes from the 2026-12-22 tokens (Linux, Xvfb, 2x, via
 `scripts/vscode-screenshots.sh`): evidence that the theme renders, not a legibility review.
 The T3 Code theme was imported into T3 Code 0.1.17 in Chromium on 2026-12-22, in both
 schemes. The lowest contrast painted in a one-file diff was 4.68:1 on Dark and 4.85:1 on
@@ -674,3 +681,55 @@ Browser evidence is rendering and timing in those engines, not native editor acc
 - The intro exit's ease-in mirror of `--slt-ease-out` is a local brand extension.
 
 Owner visual approval, including the install copy, and native VS Code and Obsidian acceptance remain separate and open.
+
+## Site rebuild around the live editor — 2026-12-22
+
+The owner found the six-chapter homepage too busy and chose one of five prototypes, on the local
+branch `feat/aion-website-prototypes`. The site is now one page: the split editor with the
+visitor's own code, the palette, the apps, and a short how and why. The splash intro and the seam
+are kept. The chapters, the scheme chip, the chapter rail and the separate palette page are
+removed. No palette or token changed.
+
+**Calculations:** `npm run verify` passes 12,564 checks with zero failures. The root suite, strict
+typecheck and production build pass, with 178 site tests.
+
+**Browser:** the production harness ran in Chromium 153, Firefox 155 and WebKit 26.6: 55, 53 and
+53 cases. Two WebKit cases failed on the harness: focus was read before the browser had scrolled
+to it, and a keystroke in 3000 lines took 123 ms against a 100 ms limit with three engines
+running. The first check now waits and the limit is 200 ms; both pass on retry. Typing in a
+100-line file takes under 10 ms.
+
+Defects found and fixed in this round: Safari dropped the press on "Use your own code" while the
+field had focus, a resize animated the app tiles, and the wordmark was squashed at 320px.
+
+**Decisions:**
+- The Windows Terminal tile shows the dark scheme only, because the download is dark only.
+- The site gives the documented reason for Aion until the owner writes their own.
+
+**Owner review, same day:** a thin bar stays while scrolling and "Why" left the links; the logo
+stands for the name in "Get Aion" and in the apps heading; links on the page glide; the scheme
+switch is a small copy of the hero; "Copied" has a green tick; the footer links have icons. The app
+pictures read as one product seven times, so each app now takes one of the seven accents and shows
+what Aion does only there. One defect found and fixed: the VS Code picture animated when a resize
+crossed a breakpoint.
+
+**Second owner review, same day:** the coloured fields behind the apps read as part of the apps, so
+every app now stands in a window on one plain ground and keeps its accent for the button. The drawn
+Obsidian, T3 Code and Ovis are replaced by captures of the real apps; the CSS picture is a rounded,
+current interface. The scheme switch takes the colours of the hero layer it is in, because the seam
+used to cross it without changing it. On a phone the thin bar shows the logo once, in "Get Aion".
+The line about the name is a footnote.
+
+**Third owner review, same day:** the app names were small, under the pictures and on another ground,
+so it was hard to tell which picture belonged to which app. Each app is now one panel with its name
+large at the top. The footer carries the SLT wordmark in place of the slt.sh link and lost its scheme
+switch, because the bar always shows one. The owner approved this version.
+
+**Independent review, same day:** Claude Fable reviewed the whole branch and found no blocker. Fixed
+from it: ordinary JavaScript, Java, Rust and C were taken for CSS or TypeScript when pasted; a second
+press of the switch in the moment between the seam's arrival and the page's, or hiding the page
+mid-crossing, left the hero in the other scheme; selected code in the other scheme's half fell to
+2.1–3.8:1, and now each half paints its own selection; a failed download of the colours gave no
+visible reason; undoing a paste kept the pasted language; a swipe on the sample held the page on a
+phone; the app captures were blank after a switch until they loaded. Left as it is: opening a sample
+file clears the field's undo history. On about 2,000 real source files the guess now names 97 in 100.

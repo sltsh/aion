@@ -34,10 +34,15 @@ export type AccentName = keyof typeof ACCENTS;
 
 export const ACCENT_NAMES = Object.keys(ACCENTS) as AccentName[];
 
+// `solid` is the text value. `line` draws strokes, icons and focus rings at 3:1; `fill` sits
+// under `onFill` text. Dark uses one colour for all three; Light splits some accents.
 export interface AccentScale {
   readonly subtle: Oklch;
   readonly border: Oklch;
   readonly solid: Oklch;
+  readonly line: Oklch;
+  readonly fill: Oklch;
+  readonly onFill: Oklch;
 }
 
 export const ACCENT_SUBTLE_LIGHTNESS = 0.255;
@@ -47,6 +52,9 @@ export const scaleOf = ([L, C, H]: Oklch): AccentScale => ({
   subtle: [ACCENT_SUBTLE_LIGHTNESS, Math.min(C * 0.42, 0.055), H],
   border: [ACCENT_BORDER_LIGHTNESS, Math.min(C * 0.62, 0.085), H],
   solid: [L, C, H],
+  line: [L, C, H],
+  fill: [L, C, H],
+  onFill: neutral.editor,
 });
 
 export const accentScale = (name: AccentName): AccentScale => scaleOf(ACCENTS[name]);

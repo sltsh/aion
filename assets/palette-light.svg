@@ -4,18 +4,18 @@
   <rect x="24" y="24" width="88" height="88" rx="12" fill="#a02e34"/>
   <text x="68" y="134" fill="#16181c" font-size="14">coral</text>
   <text x="68" y="154" fill="#505357" font-size="12">#a02e34</text>
-  <rect x="128" y="24" width="88" height="88" rx="12" fill="#8e4200"/>
+  <rect x="128" y="24" width="88" height="88" rx="12" fill="#993900"/>
   <text x="172" y="134" fill="#16181c" font-size="14">copper</text>
-  <text x="172" y="154" fill="#505357" font-size="12">#8e4200</text>
-  <rect x="232" y="24" width="88" height="88" rx="12" fill="#6c5400"/>
+  <text x="172" y="154" fill="#505357" font-size="12">#993900</text>
+  <rect x="232" y="24" width="88" height="88" rx="12" fill="#735200"/>
   <text x="276" y="134" fill="#16181c" font-size="14">gold</text>
-  <text x="276" y="154" fill="#505357" font-size="12">#6c5400</text>
+  <text x="276" y="154" fill="#505357" font-size="12">#735200</text>
   <rect x="336" y="24" width="88" height="88" rx="12" fill="#006624"/>
   <text x="380" y="134" fill="#16181c" font-size="14">green</text>
   <text x="380" y="154" fill="#505357" font-size="12">#006624</text>
-  <rect x="440" y="24" width="88" height="88" rx="12" fill="#00635d"/>
+  <rect x="440" y="24" width="88" height="88" rx="12" fill="#006267"/>
   <text x="484" y="134" fill="#16181c" font-size="14">teal</text>
-  <text x="484" y="154" fill="#505357" font-size="12">#00635d</text>
+  <text x="484" y="154" fill="#505357" font-size="12">#006267</text>
   <rect x="544" y="24" width="88" height="88" rx="12" fill="#1b589f"/>
   <text x="588" y="134" fill="#16181c" font-size="14">blue</text>
   <text x="588" y="154" fill="#505357" font-size="12">#1b589f</text>

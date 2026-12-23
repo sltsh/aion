@@ -2,7 +2,7 @@ import {
   ACCENTS, accentScale, ansi, comment, cursor, decoration, diff, diffWash, dimText, findMatch, hex,
   hexAlpha, neutral, overlay, secondaryDecoration, status, terminalSelection,
 } from '@sltsh/aion-tokens';
-import type { Palette, StatusName } from '@sltsh/aion-tokens';
+import type { AccentName, Palette, StatusName } from '@sltsh/aion-tokens';
 
 const n = neutral;
 const a = ACCENTS;
@@ -871,6 +871,53 @@ const STATUS_KEYS: Record<StatusName, {
   },
 };
 
+// Light splits some accents by job. These keys draw a stroke, an icon or a marker, so they
+// take the line value; every other key keeps the text value. The warning icon colours and
+// `activityBarTop.foreground` are missing on purpose: VS Code also writes text in them.
+const LINE_KEYS: Partial<Record<AccentName, readonly string[]>> = {
+  gold: [
+    'focusBorder', 'sash.hoverBorder', 'progressBar.background', 'banner.iconForeground',
+    'activityBar.foreground', 'activityBar.activeBorder', 'activityBar.dropBorder',
+    'activityBarTop.activeBorder', 'activityBarTop.dropBorder',
+    'list.activeSelectionIconForeground', 'list.focusOutline', 'list.focusAndSelectionOutline',
+    'listFilterWidget.outline', 'editorBracketPairGuide.activeBackground1',
+    'editorLightBulb.foreground', 'tab.activeBorderTop', 'tab.dragAndDropBorder',
+    'editorWidget.resizeBorder', 'editorSuggestWidget.selectedIconForeground', 'checkbox.foreground',
+    'quickInputList.focusIconForeground', 'panel.dropBorder', 'panelTitle.activeBorder',
+    'terminal.tab.activeBorder', 'terminal.findMatchBorder',
+    'statusBar.focusBorder', 'statusBarItem.focusBorder', 'scmGraph.foreground1',
+    'debugIcon.breakpointCurrentStackframeForeground', 'debugIcon.pauseForeground',
+    'debugConsoleInputIcon.foreground', 'notebook.cellInsertionIndicator',
+    'notebookStatusRunningIcon.foreground', 'notebookEditorOverviewRuler.runningCellForeground',
+    'settings.modifiedItemIndicator', 'settings.checkboxForeground', 'welcomePage.progress.foreground',
+    'extensionIcon.starForeground', 'commentsView.unresolvedIcon', 'charts.yellow', 'chart.line',
+    'symbolIcon.classForeground', 'symbolIcon.enumeratorForeground', 'symbolIcon.interfaceForeground',
+    'symbolIcon.namespaceForeground', 'symbolIcon.objectForeground', 'symbolIcon.structForeground',
+    'symbolIcon.typeParameterForeground',
+  ],
+  copper: [
+    'editorOverviewRuler.warningForeground', 'editorMarkerNavigationWarning.background',
+    'minimap.warningHighlight', 'editorGutter.modifiedBackground', 'minimapGutter.modifiedBackground',
+    'tab.activeModifiedBorder', 'mergeEditor.conflict.unhandledFocused.border', 'testing.iconQueued',
+    'debugIcon.breakpointStackframeForeground', 'extensionIcon.preReleaseForeground', 'charts.orange',
+    'symbolIcon.booleanForeground', 'symbolIcon.constantForeground', 'symbolIcon.enumeratorMemberForeground',
+    'symbolIcon.eventForeground', 'symbolIcon.nullForeground', 'symbolIcon.numberForeground',
+  ],
+  teal: ['editorLightBulbAutoFix.foreground', 'scmGraph.foreground2', 'symbolIcon.operatorForeground'],
+};
+
+// Fills that carry their own text, with the keys of that text.
+const FILL_KEYS: Partial<Record<AccentName, { readonly fill: readonly string[]; readonly onFill: readonly string[] }>> = {
+  gold: {
+    fill: ['badge.background', 'activityBarBadge.background', 'button.background', 'button.hoverBackground',
+      'extensionButton.prominentBackground', 'extensionButton.prominentHoverBackground',
+      'extensionButton.background', 'extensionButton.hoverBackground'],
+    onFill: ['badge.foreground', 'activityBarBadge.foreground', 'button.foreground',
+      'extensionButton.prominentForeground', 'extensionButton.foreground'],
+  },
+  copper: { fill: ['statusBar.debuggingBackground'], onFill: ['statusBar.debuggingForeground'] },
+};
+
 const palettePairs = (palette: Palette): PalettePairs => {
   const colours = new Map<string, string>();
   const alphaColours = new Map<string, string>();
@@ -968,7 +1015,13 @@ const palettePairs = (palette: Palette): PalettePairs => {
   for (const name of Object.keys(findMatch) as (keyof typeof findMatch)[]) {
     add(hex(findMatch[name]), hex(palette.findMatch[name]));
   }
-  add(hex(cursor), hex(palette.cursor));
+  // Dark's cursor and gold are one literal, so the cursor is set by key: a pair would hand
+  // Light's line gold to every gold text key.
+  for (const key of ['editorCursor.foreground', 'terminalCursor.foreground']) keyColours.set(key, hex(palette.cursor));
+  // The character under a block cursor. Light's cursor is too light for page-coloured text.
+  if (hex(palette.scales.gold.line) !== hex(palette.scales.gold.solid)) {
+    for (const key of ['editorCursor.background', 'terminalCursor.background']) keyColours.set(key, hex(palette.ansi.black));
+  }
   // The dark source deliberately shares blue subtle with the opaque terminal selection.
   // Preserve the role at the key boundary instead of allowing either literal to win.
   keyColours.set('terminal.selectionBackground', hex(palette.terminalSelection));
@@ -980,6 +1033,17 @@ const palettePairs = (palette: Palette): PalettePairs => {
     for (const key of keys.border) keyColours.set(key, hex(scale.border));
     for (const key of keys.solid) keyColours.set(key, hex(scale.solid));
     for (const key of keys.onSolid) keyColours.set(key, hex(scale.onSolid));
+  }
+  for (const [name, keys] of Object.entries(LINE_KEYS) as [AccentName, readonly string[]][]) {
+    for (const key of keys) keyColours.set(key, hex(palette.scales[name].line));
+  }
+  for (const [name, keys] of Object.entries(FILL_KEYS) as [AccentName, typeof FILL_KEYS[AccentName] & {}][]) {
+    const scale = palette.scales[name];
+    for (const key of keys.fill) keyColours.set(key, hex(scale.fill));
+    for (const key of keys.onFill) keyColours.set(key, hex(scale.onFill));
+  }
+  for (const key of ['button.separator', 'extensionButton.separator']) {
+    keyColours.set(key, hexAlpha(palette.scales.gold.onFill, 0.4));
   }
   return { colours, alphaColours, exact, keyColours };
 };

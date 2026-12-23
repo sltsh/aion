@@ -115,6 +115,79 @@ describe('site deployment', () => {
   });
 });
 
+describe('a version bump on main', () => {
+  const job = ci.slice(ci.indexOf('\n  release:'));
+
+  it('is released from main only, after the gates', () => {
+    expect(job).toContain('needs: gate');
+    expect(job).toContain("if: github.ref == 'refs/heads/main'");
+    expect(release).toContain('workflow_dispatch:');
+  });
+
+  it('is not cancelled by the next push to main, which would release that commit instead', () => {
+    expect(ci).toContain("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}");
+  });
+
+  it.each([
+    { result: 'success', title: 'o/r: Aion 9.9.9 published', url: 'https://github.com/o/r/releases/tag/9.9.9' },
+    { result: 'failure', title: 'o/r: Aion 9.9.9 release failure', url: 'run' },
+  ])('announces a release $result, but no rehearsal', ({ result, title, url }) => {
+    expect(release).toContain('if: ${{ always() && !inputs.dry_run }}');
+    const directory = mkdtempSync(join(tmpdir(), 'aion-announce-step-'));
+    try {
+      const log = join(directory, 'posted');
+      writeFileSync(join(directory, 'curl'), '#!/bin/bash\ncat > "$POSTED"\n');
+      chmodSync(join(directory, 'curl'), 0o755);
+      const run = spawnSync('bash', ['-e', '-c', body(step(release, 'Post the result to Discord'))], {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, POSTED: log, RESULT: result, REPOSITORY: 'o/r', RUN_URL: 'run', TAG: '9.9.9' },
+      });
+      expect(run.status, run.stderr).toBe(0);
+      expect(JSON.parse(readFileSync(log, 'utf8')).embeds[0]).toMatchObject({ title, url });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  const lookup = 'api --silent repos/o/r/git/ref/tags/9.9.9';
+  const create = 'api --silent repos/o/r/git/refs -f ref=refs/tags/9.9.9 -f sha=abc';
+  const start = 'workflow run release.yml --ref 9.9.9 -f tag=9.9.9 -f dry_run=false';
+  const remove = 'api --silent --method DELETE repos/o/r/git/refs/tags/9.9.9';
+  it.each([
+    { mode: 'untagged', expected: [lookup, create, start], success: true },
+    { mode: 'tagged', expected: [lookup], success: true },
+    { mode: 'mismatched', expected: [lookup], success: false },
+    { mode: 'tag-refused', expected: [lookup, create], success: false },
+    { mode: 'start-refused', expected: [lookup, create, start, remove], success: false },
+  ])('handles $mode', ({ mode, expected, success }) => {
+    const directory = mkdtempSync(join(tmpdir(), 'aion-tag-step-'));
+    try {
+      const log = join(directory, 'calls');
+      mkdirSync(join(directory, 'scripts'));
+      writeFileSync(join(directory, 'scripts/check-version.mjs'), "process.exit(process.env.MODE === 'mismatched' ? 1 : 0)");
+      writeFileSync(join(directory, 'manifest.json'), '{"version":"9.9.9"}');
+      writeFileSync(join(directory, 'gh'), `#!/bin/bash
+printf '%s\\n' "$*" >> "$CALLS"
+case "$*" in
+  *git/ref/*) [ "$MODE" = tagged ] ;;
+  *"git/refs -f"*) [ "$MODE" != tag-refused ] ;;
+  workflow*) [ "$MODE" != start-refused ] ;;
+esac
+`);
+      chmodSync(join(directory, 'gh'), 0o755);
+      const result = spawnSync('bash', ['-e', '-c', body(step(ci, 'Tag the version and start its release'))], {
+        cwd: directory,
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, MODE: mode, CALLS: log, GH_REPO: 'o/r', GITHUB_SHA: 'abc' },
+      });
+      expect(result.status === 0, result.stderr).toBe(success);
+      expect(readFileSync(log, 'utf8').trim().split('\n')).toEqual(expected);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('npm publication', () => {
   it('checks packages in dry runs and publishes only after the gates', () => {
     expect(step(release, 'Check npm packages')).toContain('--dry-run');

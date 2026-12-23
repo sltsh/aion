@@ -1,5 +1,6 @@
 import { CONTENT } from './content.js';
-import type { SchemeMeasures, ShownRole } from './measures.js';
+import type { SchemeMeasures } from './measures.js';
+import { SHOWN_ROLES } from './roles.js';
 import type { Theme } from './theme.js';
 
 export const INTRO_KEY = 'aion-site-intro';
@@ -30,14 +31,13 @@ export interface IntroEnv {
   readonly animate: (target: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) => Pick<Animation, 'cancel'> | undefined;
 }
 
-const ROLES: readonly ShownRole[] = ['keyword', 'function', 'type', 'string', 'number', 'variable', 'operator', 'comment'];
-
-export function introMarkup(measures: SchemeMeasures, scheme: Theme): string {
-  const slats = ROLES.map((role, index) => {
+/** The intro plays in the dark scheme whatever the page is in: its colours are the brighter set. */
+export function introMarkup(measures: SchemeMeasures): string {
+  const slats = SHOWN_ROLES.map((role, index) => {
     const value = measures.syntax.find((entry) => entry.role === role)!;
     return `<div class="splash-intro__slat" data-intro-slat data-index="${index}" style="background:var(--s-${role})" aria-label="${role} ${value.ratio.toFixed(2)}"><span class="splash-intro__label" data-intro-role="${role}">${role}<b>${value.ratio.toFixed(2)}</b></span></div>`;
   }).join('');
-  return `<div class="splash-intro" data-intro-scheme="${scheme}" role="img" aria-label="${CONTENT.intro.label}"><div class="splash-intro__backdrop" aria-hidden="true"></div><div class="splash-intro__slats">${slats}</div><div class="splash-intro__center"><div class="splash-intro__plate"><img class="splash-intro__wordmark" src="${scheme === 'light' ? '/aion-wordmark.webp' : '/aion-wordmark-light.webp'}" alt="${CONTENT.intro.wordmark}" width="144" height="48"></div></div><span class="splash-intro__skip">${CONTENT.intro.skip}</span></div>`;
+  return `<div class="splash-intro" data-theme="dark" role="img" aria-label="${CONTENT.intro.label}"><div class="splash-intro__backdrop" aria-hidden="true"></div><div class="splash-intro__slats">${slats}</div><div class="splash-intro__center"><div class="splash-intro__plate"><img class="splash-intro__wordmark" src="/aion-wordmark-light.webp" alt="${CONTENT.intro.wordmark}" width="144" height="48"></div></div><span class="splash-intro__skip">${CONTENT.intro.skip}</span></div>`;
 }
 
 export function runIntro(doc: Document, measures: SchemeMeasures, scheme: Theme, env: IntroEnv): Promise<void> {
@@ -87,7 +87,7 @@ export function runIntro(doc: Document, measures: SchemeMeasures, scheme: Theme,
       const width = doc.defaultView?.innerWidth || 1440;
       const height = doc.defaultView?.innerHeight || 900;
       overlay = doc.createElement('div');
-      overlay.innerHTML = introMarkup(measures, scheme);
+      overlay.innerHTML = introMarkup(measures);
       doc.body.append(overlay);
       const slats = [...overlay.querySelectorAll<HTMLElement>('[data-intro-slat]')];
       if (slats.length !== 8) { finish(); return; }

@@ -12,7 +12,7 @@ import {
   lightAnsiBrightBlack, lightAnsiWhite, lightComment, lightDecoration, lightDimText, lightNeutral,
   lightOverlay, lightSecondaryDecoration,
   LIGHT_CHROMA_FLOOR_EXCEPTION, lightTerminalSelection, lightAccents, LIGHT_ACCENT_MARGIN,
-  LIGHT_HUE_DRIFT, LIGHT_SYNTAX_FLOOR,
+  LIGHT_HUE_DRIFT, LIGHT_SPLIT, LIGHT_SYNTAX_FLOOR,
 } from '../src/light.js';
 import { lightPalette } from '../src/preview.js';
 import {
@@ -226,6 +226,22 @@ test('light accent borders clear the non-text floor on the light page', () => {
     expect(ratio, `light ${name} border = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
     const inputRatio = contrastEmitted(lightAccentScale(name).border, lightNeutral.input);
     expect(inputRatio, `light ${name} border on input = ${inputRatio.toFixed(2)}`).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+  }
+});
+
+test('a light accent line clears the non-text floor and its fill carries its text', () => {
+  for (const name of ACCENT_NAMES) {
+    const { solid, line, fill, onFill } = lightAccentScale(name);
+    for (const surface of ['page', 'surface', 'raised', 'input'] as const) {
+      const ratio = contrastEmitted(line, lightNeutral[surface]);
+      expect(ratio, `light ${name} line on ${surface} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+    }
+    const ratio = contrastEmitted(onFill, fill);
+    expect(ratio, `text on light ${name} fill = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+    if (name in LIGHT_SPLIT) {
+      expect(solid[0], `${name} line is lighter than its text`).toBeLessThan(line[0]);
+      expect(line[0], `${name} fill is lighter than its line`).toBeLessThan(fill[0]);
+    } else expect([line, fill]).toEqual([solid, solid]);
   }
 });
 
