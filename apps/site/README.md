@@ -35,7 +35,8 @@ The palette strip and its percentages follow the code in the editor.
 
 `src/theme.ts` orders theme requests and synchronizes saved choices, the system preference and
 other tabs. `src/toggle.ts` picks the motion of the switch: the seam crosses the hero when it is
-on screen, otherwise the page wipes. The switch takes its colours from the hero layer it is in, so
+on screen, otherwise the page wipes. Once across, the seam comes back from the opposite edge while the
+page below the hero wipes. The switch takes its colours from the hero layer it is in, so
 the seam recolours it on the way across. Both layers always show the same position of its thumb.
 
 `src/bar.ts` shows a thin fixed copy of the header once the header has scrolled away. Only one of
@@ -102,7 +103,7 @@ drawn code, and the seam's handle covers no control. Focused cases cover the res
 
 - `editor-*`: the files, pasted code and its language, typing in 3000 lines, selecting beside the
   seam, a blocked highlighter, and that pasted code causes no request and never runs as markup.
-- `switch-*`, `throw-flick`: the scheme switch, its reversal, storage across tabs, the keyboard
+- `switch-*`, `throw-*`: the scheme switch, its reversal, storage across tabs, the keyboard
   and the drag.
 - `splash-*`, `intro-*`: skipping, replay on reload and not on back or forward, a blocked client,
   and dropped frames. Only Firefox asserts the frames; its headless compositor drops 4 to 6.

@@ -14,6 +14,8 @@ export interface ThemeController {
 
 export interface ThemeRequestOptions {
   readonly scene?: 'wipe' | 'none';
+  /** How far down the window the page has already changed by itself. The wipe starts below it. */
+  readonly below?: number;
   readonly onSceneStart?: (animation?: ThemeMotionAnimation) => void;
 }
 
@@ -88,6 +90,7 @@ interface MediaQueryLike extends EventSourceLike {
 interface ActiveThemeScene {
   generation: number;
   readonly theme: Theme;
+  readonly below: number;
   readonly onStart: ((animation?: ThemeMotionAnimation) => void) | undefined;
   transition: ThemeViewTransition | undefined;
   animation: ThemeMotionAnimation | undefined;
@@ -229,6 +232,7 @@ export function initializeTheme(environment: ThemeEnvironment): ThemeController 
     delete environment.root.dataset['themeCssScene'];
     environment.root.style?.removeProperty('--site-theme-width');
     environment.root.style?.removeProperty('--site-theme-height');
+    environment.root.style?.removeProperty('--site-theme-top');
   };
 
   const invalidateScene = (): void => {
@@ -262,12 +266,12 @@ export function initializeTheme(environment: ThemeEnvironment): ThemeController 
 
   const runSceneAnimation = (scene: ActiveThemeScene): void => {
     if (activeScene !== scene || scene.generation !== generation || disposed || motionIsReduced()) return;
-    const { width, height } = viewport();
+    const { width, height } = viewport(), top = Math.max(0, Math.min(height, scene.below));
     let animation: ThemeMotionAnimation | undefined;
     try {
       animation = rootAnimation([
-        { clipPath: `polygon(${-height}px 0, ${-height}px 0, 0 100%, 0 100%)` },
-        { clipPath: `polygon(${-height}px 0, ${width}px 0, ${width + height}px 100%, 0 100%)` },
+        { clipPath: `polygon(${-height}px 0, ${width}px 0, ${width}px ${top}px, ${top - height}px ${top}px, 0 100%, ${-height}px 100%)` },
+        { clipPath: `polygon(${-height}px 0, ${width}px 0, ${width}px ${top}px, ${width + top}px ${top}px, ${width + height}px 100%, ${-height}px 100%)` },
       ], { duration: sceneDuration(), easing: 'linear', pseudoElement: '::view-transition-new(root)' });
     } catch {
       safeSkip(scene.transition);
@@ -286,6 +290,7 @@ export function initializeTheme(environment: ThemeEnvironment): ThemeController 
       safeCancel(animation);
       environment.root.style.setProperty('--site-theme-width', `${width}px`);
       environment.root.style.setProperty('--site-theme-height', `${height}px`);
+      environment.root.style.setProperty('--site-theme-top', `${top}px`);
       environment.root.dataset['themeCssScene'] = '';
       scene.onStart?.();
       return;
@@ -300,13 +305,14 @@ export function initializeTheme(environment: ThemeEnvironment): ThemeController 
     });
   };
 
-  const beginScene = (theme: Theme, onStart?: (animation?: ThemeMotionAnimation) => void): void => {
+  const beginScene = (theme: Theme, below: number, onStart?: (animation?: ThemeMotionAnimation) => void): void => {
     const sceneGeneration = generation;
     invalidateScene();
     environment.root.dataset['themeTransition'] = '';
     const scene: ActiveThemeScene = {
       generation: sceneGeneration,
       theme,
+      below,
       onStart,
       transition: undefined,
       animation: undefined,
@@ -347,7 +353,7 @@ export function initializeTheme(environment: ThemeEnvironment): ThemeController 
     if (activeScene !== scene || scene.generation !== generation || disposed) safeSkip(transition);
   };
 
-  const request = (next: Theme, { scene = 'wipe', onSceneStart }: ThemeRequestOptions = {}): void => {
+  const request = (next: Theme, { scene = 'wipe', below = 0, onSceneStart }: ThemeRequestOptions = {}): void => {
     if (disposed) return;
     generation += 1;
     explicit = next;
@@ -359,7 +365,7 @@ export function initializeTheme(environment: ThemeEnvironment): ThemeController 
       apply(next);
       return;
     }
-    beginScene(next, onSceneStart);
+    beginScene(next, below, onSceneStart);
   };
 
   const onStorage: EventListener = (event) => {

@@ -125,6 +125,14 @@ const flush = async (): Promise<void> => {
 };
 
 describe('explicit theme Replace scenes', () => {
+  it('wipes only below what the page has already changed', async () => {
+    const h = harness({ scene: true }); const controller = initializeTheme(h.environment);
+    controller.request('light', { below: 400 }); h.transitions[0]!.update(); h.transitions[0]!.ready.resolve(); await flush();
+    expect(h.animate).toHaveBeenCalledWith(h.root, [
+      { clipPath: 'polygon(-600px 0, 800px 0, 800px 400px, -200px 400px, 0 100%, -600px 100%)' },
+      { clipPath: 'polygon(-600px 0, 800px 0, 800px 400px, 1200px 400px, 1400px 100%, -600px 100%)' },
+    ], expect.anything()); controller.dispose();
+  });
   it('runs the shared 720ms linear diagonal scene in both directions', async () => {
     const h = harness({ scene: true });
     const controller = initializeTheme(h.environment);
@@ -139,8 +147,8 @@ describe('explicit theme Replace scenes', () => {
     h.transitions[0]!.ready.resolve();
     await flush();
     expect(h.animate).toHaveBeenCalledWith(h.root, [
-      { clipPath: 'polygon(-600px 0, -600px 0, 0 100%, 0 100%)' },
-      { clipPath: 'polygon(-600px 0, 800px 0, 1400px 100%, 0 100%)' },
+      { clipPath: 'polygon(-600px 0, 800px 0, 800px 0px, -600px 0px, 0 100%, -600px 100%)' },
+      { clipPath: 'polygon(-600px 0, 800px 0, 800px 0px, 800px 0px, 1400px 100%, -600px 100%)' },
     ], { duration: 720, easing: 'linear', pseudoElement: '::view-transition-new(root)' });
     expect(h.root.dataset.theme).toBe('light');
     h.animationCompletions[0]!.resolve();
@@ -408,7 +416,7 @@ describe('a viewport resize during the page scene', () => {
     const controller = initializeTheme(h.environment);
     controller.request('light'); h.transitions[0]!.update(); h.transitions[0]!.ready.resolve(); await flush();
     expect(h.root.dataset['themeCssScene']).toBe('');
-    expect(h.properties.get('--site-theme-width')).toBe('800px');
+    expect(h.properties.get('--site-theme-width')).toBe('800px'); expect(h.properties.get('--site-theme-top')).toBe('0px');
     h.windowLike.dispatch('resize', new Event('resize'));
     expect(h.root.dataset.theme).toBe('light');
     expect(h.root.dataset['themeCssScene']).toBeUndefined();

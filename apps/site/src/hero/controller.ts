@@ -1,6 +1,6 @@
 import type { Theme, ThemeController } from '../theme.js';
 import { CONTENT } from '../content.js';
-import { TAU, commitsOnRelease, glide, inGrabBand, keyStep, releaseVelocity, restingShare, seamGeometry, shareAt, settle } from './seam.js';
+import { RESTING, TAU, glide, inGrabBand, keyStep, releaseVelocity, restingShare, seamGeometry, shareAt, settle, thrownTo } from './seam.js';
 
 export interface Hero {
   throwAcross(start?: number): Promise<'committed' | 'superseded'>;
@@ -18,8 +18,9 @@ export interface HeroEnv {
   reducedMotion: MediaQueryList;
   resize: EventSource;
 }
-type Motion = { kind: 'throw' | 'arrival' | 'flick' | 'glide' | 'settle' | 'cancel' | 'key'; generation: number; start: number; from: number; target: number; duration: number; endpoint?: number; curve?: (time: number) => number; resolve?: (result: 'committed' | 'superseded') => void };
-const commits = (kind: Motion['kind']): boolean => kind === 'throw' || kind === 'flick' || kind === 'key';
+type Motion = { kind: 'throw' | 'arrival' | 'flick' | 'glide' | 'settle' | 'cancel' | 'key' | 'return'; generation: number; start?: number; from: number; target: number; duration: number; endpoint?: number; curve?: (time: number) => number; resolve?: (result: 'committed' | 'superseded') => void };
+// A flick leaves by either edge; the switch and the keys change the scheme only at the far one.
+const commits = ({ kind, target }: Motion): boolean => kind === 'flick' || (target === 1 && (kind === 'throw' || kind === 'key'));
 const TEXT_BAND = 8;
 const clamp = (p: number): number => Math.max(0, Math.min(1, p));
 const other = (theme: Theme): Theme => theme === 'dark' ? 'light' : 'dark';
@@ -44,9 +45,18 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   let interacted = false, arrived = false;
   let p = 0, rest = 0, width = 0, height = 0, handleY = 0;
   let disposed = false, frame: number | undefined, motion: Motion | undefined;
-  let drag: { id: number; offset: number; start: number; samples: [number, number][] } | undefined;
+  let drag: { id: number; offset: number; samples: [number, number][] } | undefined;
   let throwStart = 0;
+  // Set from a crossing's end until the page follows: the share that looks the same once the schemes swap.
+  let entering: 0 | 1 | undefined;
 
+  /** How far the handle has let go of the hero's margin, to leave and come back with the seam. */
+  const loose = (): number => {
+    if (entering !== undefined) return 1;
+    if (!motion || !(commits(motion) || motion.kind === 'return')) return 0;
+    const { from, target } = motion, gone = from === target ? 1 : Math.abs((p - from) / (target - from));
+    return motion.kind === 'return' ? 1 - gone : gone;
+  };
   const paint = (): void => {
     const geometry = seamGeometry(p, width, height);
     far.style.clipPath = geometry.clip;
@@ -57,7 +67,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
       farLine.style.clipPath = geometry.clip;
     }
     const margin = Math.min(80, width / 2);
-    handle.style.left = `${Math.max(margin, Math.min(width - margin, geometry.top - handleY))}px`;
+    const onSeam = geometry.top - handleY, inside = Math.max(margin, Math.min(width - margin, onSeam));
+    handle.style.left = `${inside + (onSeam - inside) * loose()}px`;
     handle.style.top = `${handleY}px`;
     handle.setAttribute('aria-valuenow', String(Math.round(p * 100)));
     handle.setAttribute('aria-valuetext', `${Math.round(p * 100)}% ${other(controller.theme) === 'light' ? CONTENT.hero.lightName : CONTENT.hero.darkName}`);
@@ -85,7 +96,13 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     }
     drag = undefined; root.classList.remove('hero-dragging');
   };
-  const commit = (scene: 'wipe' | 'none' = 'wipe'): void => { controller.request(other(controller.theme), { scene }); };
+  const commit = (seen = true): void => {
+    // Both edges show one scheme alone, so the seam can leave by one and come back from the other.
+    entering = !seen ? undefined : p === 1 ? 0 : 1;
+    // The seam has already changed the hero, so only the page below it is left to wipe.
+    const below = root.getBoundingClientRect().bottom, view = root.ownerDocument.defaultView?.innerHeight ?? 0;
+    controller.request(other(controller.theme), seen && below < view ? { scene: 'wipe', below } : { scene: 'none' });
+  };
   // A hero fully in the other scheme is only ever on its way there, so it is no place to come back to.
   const home = (share: number): number => settle(share) === 1 ? 0 : share;
   const tick = (time: number): void => {
@@ -93,30 +110,34 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     let active = motion;
     if (!active || disposed) return;
     if (active.generation !== controller.generation) { stop(); p = rest; paint(); return; }
-    let elapsed = Math.max(0, time - active.start);
+    // The browser holds the page still while it pictures a change of scheme, so a return counts from its first frame.
+    const start = active.start ??= time;
+    let elapsed = Math.max(0, time - start);
     if (active.kind === 'glide' && elapsed >= active.duration && active.endpoint !== active.target) {
-      active = { ...active, kind: 'settle', start: active.start + active.duration, from: active.endpoint!, duration: 160, curve: undefined };
-      motion = active; elapsed = Math.max(0, time - active.start);
+      elapsed -= active.duration;
+      active = { ...active, kind: 'settle', start: start + active.duration, from: active.endpoint!, duration: 160, curve: undefined };
+      motion = active;
     }
     const done = elapsed >= active.duration;
     p = done ? active.target : active.curve ? clamp(active.curve(elapsed)) : active.from + (active.target - active.from) * ease(elapsed / active.duration);
     paint();
     if (!done) { frame = env.raf(tick); return; }
     motion = undefined;
-    if (p === 1 && commits(active.kind)) commit(); else rest = p;
+    if (commits(active)) commit(); else rest = p;
     active.resolve?.('committed');
   };
   const animate = (next: Motion): void => {
     stop(); motion = next;
     if (env.reducedMotion.matches || (next.target === next.from && !next.curve)) {
       p = next.target; paint(); motion = undefined;
-      if (p === 1 && commits(next.kind)) commit(); else rest = p;
+      if (commits(next)) commit(); else rest = p;
       next.resolve?.('committed');
     } else frame = env.raf(tick);
   };
   const tween = (target: number, duration: number, kind: Motion['kind']): void => animate({ kind, generation: controller.generation, start: env.now(), from: p, target, duration });
   const sync = (): void => {
-    stop(); endDrag(); p = rest;
+    stop(); endDrag();
+    p = entering !== undefined && base.dataset['theme'] !== controller.theme ? entering : rest; entering = undefined;
     base.dataset['theme'] = controller.theme; far.dataset['theme'] = other(controller.theme);
     line.dataset['theme'] = controller.theme; if (farLine) farLine.dataset['theme'] = other(controller.theme);
     const labels = handle.querySelectorAll<HTMLElement>('[data-handle-scheme]');
@@ -124,6 +145,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
       const scheme = index === 0 ? controller.theme : other(controller.theme);
       label.dataset['theme'] = scheme; label.textContent = scheme === 'light' ? CONTENT.hero.lightName : CONTENT.hero.darkName;
     });
+    if (p !== rest) animate({ kind: 'return', generation: controller.generation, from: p, target: rest, duration: 720 });
     paint();
   };
   const onDown = (event: PointerEvent): void => {
@@ -136,7 +158,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     const onTab = Boolean(target?.closest?.('[data-hero-handle]'));
     if ((width <= 600 && !onTab) || !inGrabBand({ x, y, onTab, pointerType: event.pointerType }, p, width, height, band)) return;
     event.preventDefault(); interacted = true; stop();
-    drag = { id: event.pointerId, offset: x - (seamGeometry(p, width, height).top - y), start: p, samples: [[env.now(), p]] };
+    drag = { id: event.pointerId, offset: x - (seamGeometry(p, width, height).top - y), samples: [[env.now(), p]] };
     root.setPointerCapture(event.pointerId); root.classList.add('hero-dragging');
   };
   const onMove = (event: PointerEvent): void => {
@@ -149,15 +171,15 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   const onRelease = (event: PointerEvent): void => {
     if (!drag || event.pointerId !== drag.id) return;
     const velocity = event.type === 'pointercancel' ? 0 : releaseVelocity(drag.samples, env.now());
-    const gestureStart = drag.start;
     endDrag();
     const from = p;
-    if (commitsOnRelease(from, velocity, width, height)) {
-      rest = home(gestureStart);
-      const minimum = (1 - from) / (TAU * (1 - Math.exp(-720 / TAU)));
-      const speed = Math.max(velocity, minimum);
-      const duration = from === 1 ? 0 : Math.min(720, -TAU * Math.log1p(-(1 - from) / (speed * TAU)));
-      animate({ kind: 'flick', generation: controller.generation, start: env.now(), from, target: 1, duration, curve: glide(from, speed) });
+    const edge = thrownTo(from, velocity, width, height);
+    if (edge !== null) {
+      rest = RESTING;
+      const distance = Math.abs(edge - from), minimum = distance / (TAU * (1 - Math.exp(-720 / TAU)));
+      const speed = Math.max(Math.abs(velocity), minimum);
+      const duration = distance === 0 ? 0 : Math.min(720, -TAU * Math.log1p(-distance / (speed * TAU)));
+      animate({ kind: 'flick', generation: controller.generation, start: env.now(), from, target: edge, duration, curve: glide(from, edge === 1 ? speed : -speed) });
       return;
     }
     const endpoint = clamp(from + velocity * TAU), target = restingShare(from, velocity);
@@ -168,7 +190,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   };
   const onKey = (event: KeyboardEvent): void => {
     const target = keyStep(event.key, p); if (target === null || disposed) return;
-    event.preventDefault(); interacted = true; endDrag(); tween(target, event.key === 'Home' || event.key === 'End' ? 360 : 160, 'key');
+    event.preventDefault(); interacted = true; endDrag(); if (target === 1) rest = RESTING;
+    tween(target, event.key === 'Home' || event.key === 'End' ? 360 : 160, 'key');
   };
   const onReduced: EventListener = () => {
     if (!env.reducedMotion.matches || !motion) return;
@@ -176,15 +199,16 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     if (frame !== undefined) env.cancelRaf(frame); frame = undefined;
     if (active.generation !== controller.generation) { p = rest; paint(); active.resolve?.('superseded'); return; }
     p = active.target; paint();
-    if (p === 1 && commits(active.kind)) commit(); else rest = p;
+    if (commits(active)) commit(); else rest = p;
     active.resolve?.('committed');
   };
   const onResize: EventListener = measure;
   // Nobody sees the rest of a crossing on a hidden page, so it arrives at once.
   const onPageHide: EventListener = () => {
-    const crossing = motion !== undefined && motion.target === 1 && commits(motion.kind);
-    stop(); endDrag(); p = crossing ? 1 : settle(p); paint();
-    if (p === 1) commit('none');
+    const crossing = motion && commits(motion) ? motion.target : undefined;
+    const returning = motion?.kind === 'return';
+    stop(); endDrag(); p = crossing ?? (returning ? rest : settle(p)); paint();
+    if (crossing !== undefined || p === 1) commit(false);
   };
   const onHide: EventListener = (event) => { if (root.ownerDocument.hidden) onPageHide(event); };
   const unsubscribe = controller.subscribe(sync);
@@ -201,7 +225,9 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   return {
     throwAcross(start = env.now()) {
       if (disposed) return Promise.resolve('superseded');
-      interacted = true; endDrag(); throwStart = rest = home(p);
+      interacted = true; endDrag();
+      if (entering === undefined && motion?.kind !== 'return') rest = home(p);
+      throwStart = rest;
       return new Promise((resolve) => animate({ kind: 'throw', generation: controller.generation, start, from: p, target: 1, duration: 720, resolve }));
     },
     cancelThrow() {
@@ -212,7 +238,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
       if (arrived) { controller.request(controller.theme, { scene: 'none' }); p = 1; }
       tween(throwStart, 360, 'cancel');
     },
-    arrive() { if (disposed || interacted || arrived || controller.generation !== initialGeneration) return; arrived = true; p = 0; paint(); tween(0.42, 720, 'arrival'); },
+    arrive() { if (disposed || interacted || arrived || controller.generation !== initialGeneration) return; arrived = true; p = 0; paint(); tween(RESTING, 720, 'arrival'); },
     /** Enough of the hero in view to watch a throw; a strip at the top is not worth the wait. */
     onScreen() { const box = root.getBoundingClientRect(), view = root.ownerDocument.defaultView?.innerHeight ?? 0; return box.bottom > view / 4 && box.top < view; },
     dispose() {
