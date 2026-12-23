@@ -68,7 +68,7 @@ the user switches themes.
 | Lab | Dark and Light preview and tuning | Local development tool; not deployed |
 | Public site | Persistent Dark and Light switch | Live at https://aion.slt.sh |
 
-Tagged releases publish the Light palette to npm and both VS Code marketplaces. Published
+Releases publish the Light palette to npm and both VS Code marketplaces. Published
 versions remain immutable, so corrections require a new release.
 
 ## Try the repository version
@@ -107,8 +107,8 @@ theme was checked and approved in VS Code on 2026-09-12 after the final palette,
 minimap and inline Git blame adjustments. Any later palette change requires fresh native
 acceptance. The 2026-09-29 Light changes (darker comment, re-tiered accents, decoration tiers,
 diff hues, coverage gutters) were checked and approved in VS Code on 2026-09-29, in 1.3.0.
-The later gold, copper and teal values, with their `line` and `fill`, have not been approved in VS
-Code yet.
+The gold, copper and teal values with their `line` and `fill` were checked and approved in VS Code
+on 2026-12-23, for 1.6.0.
 
-See [RELEASING.md](RELEASING.md) for the tag-driven publication process and
+See [RELEASING.md](RELEASING.md) for the publication process and
 [DESIGN.md](../DESIGN.md) for the complete colour and contrast specification.

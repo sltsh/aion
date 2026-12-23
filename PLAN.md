@@ -552,9 +552,12 @@ rechecked. Aion Light 1.2.0 was checked and approved in VS Code on 2026-09-25: t
 selection, the decorations including the find range, the word highlight, other find
 matches and the darker syntax. The Obsidian theme and the site were approved under 1.2.0
 the same day.
-The 2026-12-22 split of Light gold, copper and teal into text, line and fill makes the Light keys
-that use them a calculation again, in VS Code, Obsidian, T3 Code and Ovis. The new captures of the
-same day show each app painting them; the owner has not reviewed them there.
+The 2026-12-22 split of Light gold, copper and teal into text, line and fill was checked in VS Code
+with Aion Light and approved by the owner on 2026-12-23, for 1.6.0. The approval was recorded as a
+whole, not item by item. In Obsidian, T3 Code and Ovis the Light keys that use them are a calculation
+again: the captures of 2026-12-22 show each app painting them, but the owner has not reviewed them
+there. The owner still finds Light weak in contrast overall. An editor background slightly greyer
+than the present near-white is an idea to explore later; nothing is decided.
 In Obsidian 1.16.2 the settings window was measured that day in both schemes, with the default
 accent, a chosen gold and a chosen dark blue: text on accent, error and success fills was at least
 6.8:1. Before, a chosen gold left Dark buttons at 1.4:1. In T3 Code 0.1.17 the Light send button and a
