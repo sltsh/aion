@@ -670,8 +670,8 @@ composites it, with the foreground that reads worst on each. Generated from
 **How a ratio is measured.** Every ratio in this document reads the emitted 8-bit hex,
 not the ideal OKLCH, because that hex is what a user sees. The two readings differ by up
 to 0.06. A translucent decoration is composited as 8-bit bytes first, by
-`compositeEmitted`, and measured afterwards. `npm run verify` prints the same numbers and
-decides whether the build passes. `npm run sync:design` regenerates every generated table
+`compositeEmitted`, and measured afterwards. `pnpm run verify` prints the same numbers and
+decides whether the build passes. `pnpm run sync:design` regenerates every generated table
 from the token package, in this document and in both READMEs.
 
 ## 4. Neutral ramp — dark

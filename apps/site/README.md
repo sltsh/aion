@@ -8,9 +8,9 @@ The page renders at build time. Text, links, the first code sample, the palette 
 command remain available without JavaScript.
 
 ```bash
-npm run dev -w ./apps/site
-npm run build -w ./apps/site
-npm test -w ./apps/site
+pnpm --filter ./apps/site run dev
+pnpm --filter ./apps/site run build
+pnpm --filter ./apps/site run test
 ```
 
 ## Structure
@@ -82,11 +82,11 @@ between pages and tabs. Clipboard controls enhance selectable installation comma
 
 ## Validation
 
-Run `npm run verify`, `npm test` and `npm run typecheck` from the repository root. Build the
+Run `pnpm run verify`, `pnpm test` and `pnpm run typecheck` from the repository root. Build the
 site and run a production preview before the browser harness:
 
 ```bash
-npm run preview -w ./apps/site -- --host 0.0.0.0 --port 4192
+pnpm --filter ./apps/site run preview --host 0.0.0.0 --port 4192
 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
 SITE_URL=http://127.0.0.1:4192 EVIDENCE_DIR=/tmp/aion-site-evidence \
 node apps/site/test/browser/site.mjs
