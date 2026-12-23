@@ -1,6 +1,7 @@
 # Posts repository activity to Discord through the DISCORD_WEBHOOK secret, a
 # credential that must never appear in a file. The job reads only the event
-# payload and never checks out code, which keeps pull_request_target safe.
+# payload and never checks out code, which keeps pull_request_target safe. release.yml posts
+# its own result: a run that ci.yml starts with the workflow token raises no event here.
 name: Discord
 
 on:
@@ -13,7 +14,7 @@ on:
   push:
     tags: ["v[0-9]*", "[0-9]*"]
   workflow_run:
-    workflows: ["CI", "Release"]
+    workflows: ["CI"]
     types: [completed]
 
 permissions: {}

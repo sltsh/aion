@@ -1,5 +1,8 @@
 name: Release
+run-name: ${{ inputs.dry_run && 'Rehearse' || 'Release' }} Aion ${{ inputs.tag || github.ref_name }}
 
+# ci.yml starts this on the tag it creates when a version bump reaches main. A tag pushed by
+# hand releases as well.
 on:
   push:
     tags:
@@ -163,3 +166,29 @@ jobs:
             ${{ steps.assets.outputs.paths }}
             release-notes.md
           if-no-files-found: error
+
+  announce:
+    needs: release
+    if: ${{ always() && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+    steps:
+      - name: Post the result to Discord
+        if: env.DISCORD_WEBHOOK != ''
+        continue-on-error: true
+        shell: bash
+        env:
+          RESULT: ${{ needs.release.result }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -o pipefail
+          jq -n '(env.RESULT == "success") as $ok
+            | {embeds: [{
+                title: "\(env.REPOSITORY): Aion \(env.TAG) \(if $ok then "published" else "release \(env.RESULT)" end)",
+                url: (if $ok then "https://github.com/\(env.REPOSITORY)/releases/tag/\(env.TAG)" else env.RUN_URL end),
+                color: (if $ok then 3066993 else 15158332 end)
+              }]}' \
+            | curl -sS -f -X POST -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK"

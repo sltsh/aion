@@ -43,9 +43,9 @@ themselves; `PLAN.md` records what was checked natively and when.
 ## Releasing
 
 `npm run release -- <patch|minor|major>` is the whole procedure: write the `## Unreleased`
-changelog entry first, then run it from the feature branch. Pushes to `main` deploy
-`apps/site` to GitHub Pages; the version tag publishes the npm packages, the VSIX to both
-marketplaces and the GitHub release. See [RELEASING.md](docs/RELEASING.md).
+changelog entry first, then run it from the feature branch and merge its pull request. Pushes
+to `main` deploy `apps/site` to GitHub Pages; one that brings a new version also tags it and
+publishes the npm packages, the VSIX to both marketplaces and the GitHub release. See [RELEASING.md](docs/RELEASING.md).
 
 ## Documents
 

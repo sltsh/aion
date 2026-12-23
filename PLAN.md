@@ -112,8 +112,9 @@ decoration first. Keep both patterns when adding a surface or an overlay.
 
 ## Repository
 
-`main` is the working and default GitHub branch. The package release workflow is tag-driven,
-while `ci.yml` deploys the public site after its gates pass on `main`.
+`main` is the working and default GitHub branch. After its gates pass on `main`,
+`ci.yml` deploys the public site and, for a version without a tag, tags it and starts the
+package release.
 
 ```
 aion/
@@ -133,7 +134,7 @@ aion/
     unzip.mjs             # single-entry zip reader; this machine has no unzip
     check-version.mjs     # the tag and every package agree
     release-notes.mjs     # changelog section plus the commits since the previous tag
-    release.mjs           # bump, gate, commit, tag and push a release
+    release.mjs           # bump, gate, commit and push a release
     herdr-pane.mjs        # runs a release in a Herdr pane and reads its outcomes
     pack-dev.mjs          # a numbered development .vsix, from .dev-version
   packages/
@@ -142,7 +143,7 @@ aion/
     terminal/             # Windows Terminal fragment plus snippet, and the Herdr, Ovis and T3 Code themes
     obsidian/             # writes the root theme.css
     css/                  # custom properties and Tailwind v4 @theme
-  .github/workflows/      # ci.yml on every branch (and the site on main), release.yml on an X.Y.Z tag
+  .github/workflows/      # ci.yml on every branch (on main also the site and new version tags), release.yml on an X.Y.Z tag
   apps/
     lab/                  # Vite plus TypeScript, no framework, local only
     site/                 # the public site at https://aion.slt.sh
@@ -244,7 +245,7 @@ GitHub Pages ships the public site, not the lab. The lab stays local. See Task 9
 
 `.github/workflows/ci.yml` runs the gate on every branch and pull request under Node 22
 and Node 24, then packages the extension and uploads it.
-`.github/workflows/release.yml` runs on a `v*.*.*` tag: it checks the version, runs every
+`.github/workflows/release.yml` runs on an `X.Y.Z` tag, which `ci.yml` creates on `main`: it checks the version, runs every
 gate, packages, publishes to the Visual Studio Marketplace and to Open VSX, and creates
 the GitHub release.
 

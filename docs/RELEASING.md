@@ -1,10 +1,12 @@
 # Releasing Aion
 
-The tag is the trigger. `.github/workflows/release.yml` runs every gate again, packages the
-extension, publishes tokens and CSS to npm, publishes the extension to both marketplaces,
-and creates one GitHub release tagged `X.Y.Z`. The tag has no `v` because Obsidian reads
-`manifest.json` and `theme.css` from the release whose tag exactly matches the manifest
-version; releases up to 1.1.2 were tagged both `vX.Y.Z` and `X.Y.Z`.
+Merging a version bump into `main` is the trigger. Once the gates pass there, `ci.yml` tags the
+merged commit `X.Y.Z`, if that version has no tag yet, and starts `release.yml` on it.
+That workflow runs every gate again, packages the extension, publishes tokens and CSS to npm,
+publishes the extension to both marketplaces, and creates one GitHub release for the tag. The
+tag has no `v` because Obsidian reads `manifest.json` and `theme.css` from the release whose
+tag exactly matches the manifest version; releases up to 1.1.2 were tagged both `vX.Y.Z` and
+`X.Y.Z`.
 
 ## What deploys where
 
@@ -18,9 +20,9 @@ version; releases up to 1.1.2 were tagged both `vX.Y.Z` and `X.Y.Z`.
 | Public site | GitHub Pages on pushes to `main` | Persistent Dark and Light switch using both emitted palettes |
 | Lab | None | Local development tool only |
 
-The release workflow publishes package artefacts only from a version tag. A push to
-`main` deploys the public site from `ci.yml`, after that run's gates pass; it does not
-publish npm or marketplace packages. The private site workspace is independently versioned at `1.0.0`.
+Every push to `main` deploys the public site from `ci.yml`, after that run's gates pass.
+Packages are published only when the push brings a version that has no tag. The private site
+workspace is independently versioned at `1.0.0`.
 
 ## Prerequisites
 
@@ -58,12 +60,23 @@ changelog heading, sets the version in every `packages/*/package.json`, the exac
 `@sltsh/aion-*` dependencies and `manifest.json`, refreshes the lockfile, and runs
 `check-version`, build, typecheck, verify, test and `sync:design`. A failing gate, or a gate
 that changes a file the release does not own, restores the tree and stops. Otherwise it
-commits `Release Aion X.Y.Z`, tags it, and pushes `main` and the tag in one atomic push,
-which fast-forwards `main` or is rejected and undone.
+commits `Release Aion X.Y.Z` and pushes the feature branch, or undoes the commit if the push
+is rejected. `--no-push` stops after the local commit.
 
-`PUSHED` means the tag is on GitHub; it does not mean anything is published. Follow the
-release workflow with `npm run release -- watch X.Y.Z`, which ends on `PUBLISHED` or names
-the failing run. `--no-push` stops after the local commit and tag.
+`PUSHED` means the branch is on GitHub; nothing is published. **Merging its pull request
+publishes the version**, with any of GitHub's three merge methods. A squash leaves one line
+under "Commits" in the release notes, so prefer a merge commit. A fix that lands on the branch
+after the release commit belongs in the `## X.Y.Z` section.
+
+Follow the merge with `npm run release -- watch X.Y.Z`, which waits for the tag and ends on
+`PUBLISHED` or names the failing run. When something fails:
+
+- CI on `main`: nothing is tagged. Fix `main`, and the next push releases the version.
+- `release.yml`: rerun it; it skips what is already published. If the tagged commit itself is at
+  fault, release a new version.
+- The version is tagged but `release.yml` never started: run
+  `gh workflow run release.yml --ref X.Y.Z -f tag=X.Y.Z -f dry_run=false`.
+- CI cannot create the tag: push it by hand, which starts `release.yml` as well.
 
 Inside Herdr, both commands run in a new sibling pane, so the release can be watched or
 stopped with Ctrl-C there. Ctrl-C or closing the pane before the commit restores the version
