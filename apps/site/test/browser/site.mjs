@@ -478,6 +478,15 @@ async function engineRun(name) {
       assert.equal(recorded.transitions.length,1,'one flick must request exactly one page scene');assert.ok(Math.abs(recorded.transitions[0].start-motion.arrived)<=motion.frame,'commit request did not coincide with edge arrival');assert.ok(recorded.commits[0].t>=motion.arrived-motion.frame,'theme committed before edge arrival');
       assert.equal(recorded.scroll,0,'a handle flick scrolled the page');await consistent(p,'light');
     });
+    for(const direction of ['left','right'])await run(`throw-returns-${direction}`,{reducedMotion:'no-preference'},async(p,_c,row)=>{
+      await seen(p);await p.goto(base);await settled(p);await p.waitForTimeout(900);const rest=(await themeState(p)).share;
+      // The seam starts away from its place on page load, so a return to where the drag began would show.
+      await p.locator('[data-hero-handle]').press('ArrowLeft');await p.waitForTimeout(300);const moved=(await themeState(p)).share;assert.ok(moved>rest+.03,'the key did not move the seam');
+      const box=await p.locator('[data-hero-handle]').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2,step=direction==='left'?-60:60;
+      await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+step,y);await p.mouse.move(x+step*3,y);await p.mouse.up();
+      await p.waitForFunction(()=>document.documentElement.dataset.theme==='light');await settled(p);await consistent(p,'light');
+      const returned=(await themeState(p)).share;row.measurements={rest,moved,returned};assert.ok(Math.abs(returned-rest)<1e-6,`the seam returned to ${returned}, not ${rest}`);
+    });
     for(const width of [1440,390,320])for(const scheme of ['dark','light'])await run(`splash-labels-${scheme}-${width}`,{viewport:{width,height:1000},colorScheme:scheme,reducedMotion:'no-preference'},async(p,_c,row)=>{
       await p.goto(base,{waitUntil:'domcontentloaded'});const dark=await introColours(p);assert.deepEqual([dark.pending,dark.html,dark.body],['pending',dark.ground,dark.ground],'the page behind the intro is not dark');await p.waitForTimeout(1200);const drawn=await introColours(p);assert.equal(drawn.slat,drawn.keyword,'the intro is not in the dark colours');const boxes=await p.locator('.splash-intro__label').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));assert.equal(boxes.length,8);assert.ok(boxes.every(r=>r.x>=0&&r.y>=0&&r.right<=width&&r.bottom<=1000),JSON.stringify(boxes));assert.ok((await p.locator('.splash-intro__wordmark').getAttribute('src')).includes('aion-wordmark-light.webp'));row.measurements={boxes};
     });

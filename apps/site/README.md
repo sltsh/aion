@@ -102,7 +102,7 @@ drawn code, and the seam's handle covers no control. Focused cases cover the res
 
 - `editor-*`: the files, pasted code and its language, typing in 3000 lines, selecting beside the
   seam, a blocked highlighter, and that pasted code causes no request and never runs as markup.
-- `switch-*`, `throw-flick`: the scheme switch, its reversal, storage across tabs, the keyboard
+- `switch-*`, `throw-*`: the scheme switch, its reversal, storage across tabs, the keyboard
   and the drag.
 - `splash-*`, `intro-*`: skipping, replay on reload and not on back or forward, a blocked client,
   and dropped frames. Only Firefox asserts the frames; its headless compositor drops 4 to 6.

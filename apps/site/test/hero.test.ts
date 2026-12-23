@@ -83,22 +83,37 @@ describe('release physics', () => {
     }
     h.advance(100); expect(h.request).toHaveBeenCalledTimes(1); expect(h.frames.size).toBe(0); h.hero.dispose();
   });
+  it.each([[0.42, -0.01], [0.42, -flick * (1 + 1e-12)], [0.1, -0.0002], [0.1, -0.01]])('a rightward throw leaves by the near edge and changes the scheme once: p=%s v=%s', (from, velocity) => {
+    const h = harness(); const release = releaseAt(h, from, velocity); h.advance(5);
+    expect(Number(h.root.dataset['heroShare'])).toBeLessThan(release.from); expect(h.request).not.toHaveBeenCalled();
+    h.advance(720); expect(h.request).toHaveBeenCalledTimes(1); expect(h.request).toHaveBeenCalledWith('light', { scene: 'wipe' });
+    expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.frames.size).toBe(0); h.hero.dispose();
+  });
+  it.each([0.004, -0.004])('a throw returns the seam to its place on page load, wherever the drag began: v=%s', (velocity) => {
+    const h = harness(); h.hero.arrive(); h.advance(720); h.key('PageUp'); h.advance(160); expect(h.root.dataset['heroShare']).not.toBe('0.42');
+    releaseAt(h, 0.5, velocity); h.advance(736); expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
+  });
+  it('the Home key reaches the near edge without changing the scheme, and a press there keeps it', () => {
+    const h = harness(); h.hero.arrive(); h.advance(720); h.key('Home'); h.advance(360);
+    h.pointer('pointerdown', 1040); h.pointer('pointerup', 1040); h.advance(1000);
+    expect(h.root.dataset['heroShare']).toBe('0'); expect(h.request).not.toHaveBeenCalled(); h.hero.dispose();
+  });
   it('a non-committing throw glides at its measured velocity before its magnet settle', () => {
-    const h = harness(); const release = releaseAt(h, 0.1, -0.0002);
+    const h = harness(); const release = releaseAt(h, 0.99, -0.00001);
     h.advance(160); expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(glide(release.from, release.velocity)(160), 6);
-    h.advance(2000); expect(Number(h.root.dataset['heroShare'])).toBe(0); expect(h.request).not.toHaveBeenCalled(); expect(h.frames.size).toBe(0); h.hero.dispose();
+    h.advance(2000); expect(Number(h.root.dataset['heroShare'])).toBe(0.94); expect(h.request).not.toHaveBeenCalled(); expect(h.frames.size).toBe(0); h.hero.dispose();
   });
   it('hands over under half a normal pixel from the physical endpoint, before settling into a magnet', () => {
-    const h = harness(); const release = releaseAt(h, 0.1, -0.0002);
+    const h = harness(); const release = releaseAt(h, 0.99, -0.00001);
     const endpoint = release.from + release.velocity * 320;
     const handover = 320 * Math.log(Math.abs(release.velocity) * 320 * 2340 / Math.SQRT2 / 0.5);
     h.advance(handover - 1);
     expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(glide(release.from, release.velocity)(handover - 1), 6);
     h.advance(2); expect(Number(h.root.dataset['heroShare'])).toBeLessThanOrEqual(endpoint);
-    expect(Number(h.root.dataset['heroShare'])).toBeGreaterThan(0); expect(h.frames.size).toBe(1);
-    h.advance(159); expect(Number(h.root.dataset['heroShare'])).toBe(0); expect(h.frames.size).toBe(0); h.hero.dispose();
+    expect(Number(h.root.dataset['heroShare'])).toBeGreaterThan(0.94); expect(h.frames.size).toBe(1);
+    h.advance(159); expect(Number(h.root.dataset['heroShare'])).toBe(0.94); expect(h.frames.size).toBe(0); h.hero.dispose();
   });
-  it.each([[0.42, -0.01], [0.99, -0.00001], [0.1, -0.0002], [0.02, 0], [0.42, 0], [0.1, -0.01]])('every non-committing release ends: p=%s v=%s', (from, velocity) => {
+  it.each([[0.42, -0.0005], [0.99, -0.00001], [0.02, 0], [0.42, 0]])('every non-committing release ends: p=%s v=%s', (from, velocity) => {
     const h = harness(); const release = releaseAt(h, from, velocity);
     const endpoint = Math.max(0, Math.min(1, release.from + release.velocity * 320));
     const remaining = Math.abs(endpoint - release.from);
@@ -126,8 +141,8 @@ describe('release physics', () => {
     expect(Number(cancel.root.dataset['heroShare'])).toBeCloseTo(0.42, 6); expect(cancel.request).not.toHaveBeenCalled(); expect(cancel.frames.size).toBe(0); cancel.hero.dispose();
   });
   it('resize keeps both release phases on their original share timeline', () => {
-    const h = harness(); const control = harness(); releaseAt(h, 0.1, -0.0002); releaseAt(control, 0.1, -0.0002);
-    for (const elapsed of [100, 1450, 180, 160]) {
+    const h = harness(); const control = harness(); releaseAt(h, 0.99, -0.00001); releaseAt(control, 0.99, -0.00001);
+    for (const elapsed of [100, 700, 60, 160]) {
       h.advance(elapsed); control.advance(elapsed);
       const before = h.root.dataset['heroShare']; h.setWidth(390); h.setHeight(500); h.resize.dispatchEvent(new Event('resize'));
       expect(h.root.dataset['heroShare']).toBe(before); expect(h.root.dataset['heroShare']).toBe(control.root.dataset['heroShare']);
@@ -147,7 +162,7 @@ describe('release physics', () => {
     }
   });
   it('a new drag and storage during magnet settling supersede the remaining release frames', () => {
-    const h = harness(); releaseAt(h, 0.1, -0.0002); h.advance(1750); expect(h.frames.size).toBe(1);
+    const h = harness(); releaseAt(h, 0.99, -0.00001); h.advance(800); expect(h.frames.size).toBe(1);
     h.pointer('pointerdown', 440); expect(h.frames.size).toBe(0); h.advance(500); expect(h.request).not.toHaveBeenCalled(); h.hero.dispose();
     const storage = harness(); releaseAt(storage, 0.99, -0.00001); storage.advance(800); expect(storage.frames.size).toBe(1);
     storage.storage('light'); storage.advance(1000); expect(storage.root.dataset['heroShare']).toBe('0'); expect(storage.frames.size).toBe(0); expect(storage.request).not.toHaveBeenCalled(); storage.hero.dispose();
@@ -177,7 +192,7 @@ describe('Diptych controller', () => {
     h.pointer('pointermove', 0); expect(h.root.dataset['heroShare']).toBe('0.42');
     h.key('PageUp'); h.advance(160); const stepped = h.root.dataset['heroShare']; expect(stepped).not.toBe('0.42');
     h.pointer('pointerdown', 690); h.advance(20); h.pointer('pointermove', 620); h.pointer('pointerup', 620); h.storage('dark'); h.advance(3200);
-    expect(h.root.dataset['heroShare']).toBe(stepped); expect(h.request).not.toHaveBeenCalled(); h.hero.dispose();
+    expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.request).not.toHaveBeenCalled(); h.hero.dispose();
   });
   it('a theme change keeps the resting share and swaps the schemes', () => {
     const h = harness(); h.hero.arrive(); h.advance(720); h.key('ArrowRight'); h.advance(160); h.key('ArrowRight'); h.advance(160);
@@ -238,7 +253,7 @@ describe('Diptych controller', () => {
   it('a seam caught near the end of a throw does not come to rest there', () => {
     const h = harness(); void h.hero.throwAcross(); h.advance(600); const share = Number(h.root.dataset['heroShare']); expect(share).toBeGreaterThan(.95); expect(share).toBeLessThan(1);
     const x = (1 - share) * 1400 - 360; h.pointer('pointerdown', x); h.advance(20); h.pointer('pointermove', x - 10); h.pointer('pointerup', x - 10); h.advance(3200);
-    expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0'); h.hero.dispose();
+    expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
   });
   it('is on screen only while a good part of it shows', () => {
     const h = harness(); expect(h.hero.onScreen()).toBe(true); h.setHeight(226); expect(h.hero.onScreen()).toBe(true); h.setHeight(200); expect(h.hero.onScreen()).toBe(false); h.hero.dispose();
