@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.6.0
+
 ### Added
 
 - Tokens and CSS: every accent has a `line`, a `fill` and an `on-fill` colour, as in
