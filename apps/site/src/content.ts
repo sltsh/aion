@@ -5,7 +5,7 @@ export const COMMAND = 'code --install-extension sltsh.aion-theme';
 export const PREVIEW = 'https://vscode.dev/theme/sltsh.aion-theme';
 
 export const SHELL = {
-  skip: 'Skip to content', home: 'Aion, top of page', navigation: 'Main', footerNavigation: 'Footer',
+  skip: 'Skip to content', navigation: 'Main', footerNavigation: 'Footer',
   github: 'Aion on GitHub', darkName: 'Aion', lightName: 'Aion Light',
   nav: [{ id: 'install', label: 'Get Aion' }, { id: 'palette', label: 'Palette' }],
   toggle: { dark: 'Switch to dark', light: 'Switch to light' },
