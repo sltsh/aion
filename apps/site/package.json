@@ -18,7 +18,6 @@
     "@sltsh/aion-lab": "workspace:*",
     "@sltsh/aion-obsidian": "workspace:*",
     "@sltsh/aion-tokens": "workspace:*",
-    "@sltsh/site-mark": "0.1.2",
     "shiki": "4.8.2"
   }
 }

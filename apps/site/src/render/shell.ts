@@ -22,11 +22,10 @@ const sourceLink = `<a class="source-link" href="${REPO}" aria-label="${SHELL.gi
 const home = `<a class="mark" href="#overview" aria-label="${SHELL.home}">${wordmark('header-wordmark')}</a>`;
 
 export function renderHeader(mode: Mode): string {
-  const mark = '<slt-site-mark placement="inline"></slt-site-mark>';
-  if (mode === 'picture') return `<div class="site-head"><div class="site-path">${mark}<span class="mark">${wordmark('header-wordmark')}</span></div>
+  if (mode === 'picture') return `<div class="site-head"><span class="mark">${wordmark('header-wordmark')}</span>
     <div class="site-nav">${SHELL.nav.map(({ label }) => `<span>${withLogo(label)}</span>`).join('')}</div>
     <div class="site-controls"><span class="scheme-toggle" data-scheme-picture data-state="dark" hidden>${switchFace}</span><span class="source-link">${icon('github')}</span></div></div>`;
-  return `<a class="skip-link" href="#content">${SHELL.skip}</a><header class="site-head"><div class="site-path">${mark}${home}</div>
+  return `<a class="skip-link" href="#content">${SHELL.skip}</a><header class="site-head">${home}
     <nav class="site-nav" aria-label="${SHELL.navigation}">${navLinks}</nav>
     <div class="site-controls">${renderToggle()}${sourceLink}</div></header>`;
 }

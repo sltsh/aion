@@ -221,9 +221,6 @@ importers:
       '@sltsh/aion-tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
-      '@sltsh/site-mark':
-        specifier: 0.1.2
-        version: 0.1.2
       shiki:
         specifier: 4.8.2
         version: 4.8.2
@@ -851,9 +848,6 @@ packages:
   '@sindresorhus/merge-streams@2.3.0':
     resolution: {integrity: sha512-LtoMMhxAlorcGhmFYI+LhPgbPZCkgP6ra1YL604EeF6U98pLlQ3iWIGMdWSC+vWmPBWBNgmDBAhnAobLROJmwg==}
     engines: {node: '>=18'}
-
-  '@sltsh/site-mark@0.1.2':
-    resolution: {integrity: sha512-2cm6LPj/HT39ZIkZnv8uGZv21XVp+JyqOrHXw0/lebEnDxQW/PMcZXFZvUG6nnA4rSkkrIBVDSXEBa0bipDfBQ==}
 
   '@textlint/ast-node-types@15.8.0':
     resolution: {integrity: sha512-5CiH9COYmovWmExQgs7763DzX6Gy9zjkjJ7JxCC95wyTcjwQn/8poNF6fv3qzRlmx8CRRde8DHr9FcgAAiPzgw==}
@@ -2810,8 +2804,6 @@ snapshots:
   '@shikijs/vscode-textmate@10.1.0': {}
 
   '@sindresorhus/merge-streams@2.3.0': {}
-
-  '@sltsh/site-mark@0.1.2': {}
 
   '@textlint/ast-node-types@15.8.0': {}
 

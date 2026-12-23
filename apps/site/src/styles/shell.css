@@ -2,7 +2,6 @@
 .skip-link:focus { top: 8px; }
 
 .site-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: 76px; padding: 0 48px; }
-.site-path { display: flex; align-items: center; gap: 16px; }
 .mark { display: block; justify-self: start; margin: -14px -4px; padding: 14px 4px; }
 .header-wordmark img { width: auto; height: 14px; max-width: none; }
 .site-nav { display: flex; gap: 28px; }
@@ -77,8 +76,5 @@
   .header-wordmark img { height: 12px; }
 }
 @media (max-width: 360px) {
-  .site-head { gap: 4px; }
-  .site-path { gap: 8px; }
-  .site-head .site-controls { gap: 0; }
   .site-bar .source-link { display: none; }
 }
