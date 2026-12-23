@@ -1,5 +1,4 @@
 import '@sltsh/aion-css/aion.css';
-import '@sltsh/site-mark/register';
 import './styles/base.css';
 import './styles/shell.css';
 import './styles/hero.css';

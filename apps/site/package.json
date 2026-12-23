@@ -18,7 +18,6 @@
     "@sltsh/aion-lab": "*",
     "@sltsh/aion-obsidian": "*",
     "@sltsh/aion-tokens": "*",
-    "@sltsh/site-mark": "0.1.2",
     "shiki": "4.8.2"
   }
 }
