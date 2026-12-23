@@ -268,7 +268,7 @@ describe('the persistent site theme', () => {
 });
 
 it('builds complete HTML, the redirect and the exact generated theme downloads', () => {
-  execFileSync('npx', ['vite', 'build'], { cwd: root, stdio: 'pipe' });
+  execFileSync('pnpm', ['exec', 'vite', 'build'], { cwd: root, stdio: 'pipe' });
   const built = readFileSync(`${root}dist/index.html`, 'utf8');
   expect(built).toContain(landing(FLAGS)); expect(built).not.toContain('@aion:');
   expect(readFileSync(`${root}dist/palette.html`, 'utf8')).toBe(readFileSync(`${root}public/palette.html`, 'utf8'));

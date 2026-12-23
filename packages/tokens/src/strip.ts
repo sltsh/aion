@@ -11,7 +11,7 @@ const GAP = 16;
 const PAD = 24;
 
 // The README shows the palette through this image rather than quoting hex it would have to
-// keep in step. `npm run sync:design` writes it; a test fails if the committed file drifts.
+// keep in step. `pnpm run sync:design` writes it; a test fails if the committed file drifts.
 export function paletteStrip(scheme: StripScheme): string {
   const surface = scheme === 'dark' ? neutral : lightEditorNeutral;
   const accent = (name: AccentName): Oklch => scheme === 'dark' ? ACCENTS[name] : lightAccents[name];

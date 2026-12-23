@@ -20,22 +20,18 @@ for (const manifest of wrong) {
   console.error(`${manifest.path} is ${manifest.version}, the tag says ${version}`);
 }
 
-const css = JSON.parse(readFileSync('packages/css/package.json', 'utf8'));
-const obsidianPackage = JSON.parse(readFileSync('packages/obsidian/package.json', 'utf8'));
 const obsidian = JSON.parse(readFileSync('manifest.json', 'utf8'));
 if (obsidian.version !== version) {
   console.error(`Obsidian manifest is ${obsidian.version}, the tag says ${version}`);
 }
-const dependencyMatches = css.dependencies['@sltsh/aion-tokens'] === version;
-if (!dependencyMatches) {
-  console.error(`CSS must depend on @sltsh/aion-tokens ${version}`);
-}
 
-const obsidianDependenciesMatch = ['@sltsh/aion-css', '@sltsh/aion-tokens']
-  .every((name) => obsidianPackage.dependencies[name] === version);
-if (!obsidianDependenciesMatch) {
-  console.error(`Obsidian must depend on Aion CSS and tokens ${version}`);
-}
+// Any other range can resolve to an older release from the registry. pnpm publishes
+// `workspace:*` as the exact version.
+const unlinked = manifests.flatMap((path) =>
+  Object.entries(JSON.parse(readFileSync(path, 'utf8')).dependencies ?? {})
+    .filter(([name, range]) => name.startsWith('@sltsh/aion-') && range !== 'workspace:*')
+    .map(([name]) => ({ path, name })));
+for (const { path, name } of unlinked) console.error(`${path} must depend on ${name} as workspace:*`);
 
-if (wrong.length > 0 || !dependencyMatches || !obsidianDependenciesMatch || obsidian.version !== version) process.exit(1);
+if (wrong.length > 0 || unlinked.length > 0 || obsidian.version !== version) process.exit(1);
 console.log(`${manifests.length} packages are at ${version}`);

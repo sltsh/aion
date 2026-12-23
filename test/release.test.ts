@@ -7,9 +7,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 const GATE = 'node -e "process.env.SLOW_GATE && Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); process.exit(process.env.FAIL_GATE ? 1 : 0)"';
 const PACKAGES: Record<string, Record<string, string>> = {
   tokens: {},
-  css: { '@sltsh/aion-tokens': '1.0.0' },
-  obsidian: { '@sltsh/aion-css': '1.0.0', '@sltsh/aion-tokens': '1.0.0' },
-  terminal: { '@sltsh/aion-tokens': '*' },
+  css: { '@sltsh/aion-tokens': 'workspace:*' },
+  obsidian: { '@sltsh/aion-css': 'workspace:*', '@sltsh/aion-tokens': 'workspace:*' },
+  terminal: { '@sltsh/aion-tokens': 'workspace:*' },
 };
 
 let root: string;
@@ -40,7 +40,7 @@ beforeEach(() => {
   json(join(work, 'package.json'), {
     name: 'fixture',
     private: true,
-    workspaces: ['packages/*'],
+    packageManager: JSON.parse(readFileSync('package.json', 'utf8')).packageManager,
     scripts: {
       ...Object.fromEntries(['build', 'typecheck', 'verify', 'test'].map((gate) => [gate, GATE])),
       'sync:design': 'node -e "process.env.DRIFT && require(\'fs\').appendFileSync(\'README.md\', \'drift\')"',
@@ -53,8 +53,8 @@ beforeEach(() => {
   }
   json(join(work, 'manifest.json'), { name: 'Aion', version: '1.0.0' });
   changelog('\n### Fixed\n\n- A fix.\n');
-  execFileSync('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'],
-    { cwd: work, stdio: 'ignore' });
+  writeFileSync(join(work, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n");
+  execFileSync('pnpm', ['install', '--lockfile-only'], { cwd: work, stdio: 'ignore' });
 
   git(root, 'init', '-q', '--bare', '-b', 'main', origin);
   git(work, 'init', '-q', '-b', 'main');
@@ -77,11 +77,9 @@ describe('the release script', () => {
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stdout).toContain('PUSHED feature at');
     for (const name of Object.keys(PACKAGES)) expect(read(`packages/${name}/package.json`).version).toBe('1.0.1');
-    expect(read('packages/css/package.json').dependencies['@sltsh/aion-tokens']).toBe('1.0.1');
-    expect(read('packages/obsidian/package.json').dependencies['@sltsh/aion-css']).toBe('1.0.1');
-    expect(read('packages/terminal/package.json').dependencies['@sltsh/aion-tokens']).toBe('*');
+    expect(read('packages/css/package.json').dependencies['@sltsh/aion-tokens']).toBe('workspace:*');
     expect(read('manifest.json').version).toBe('1.0.1');
-    expect(read('package-lock.json').packages['packages/tokens'].version).toBe('1.0.1');
+    execFileSync('pnpm', ['install', '--lockfile-only', '--frozen-lockfile'], { cwd: work, stdio: 'ignore' });
     expect(readFileSync(join(work, 'CHANGELOG.md'), 'utf8')).toContain('## Unreleased\n\n## 1.0.1\n\n### Fixed');
     expect(git(origin, 'rev-parse', 'feature')).toBe(git(work, 'rev-parse', 'HEAD'));
     expect(git(origin, 'rev-parse', 'main')).toBe(git(work, 'rev-parse', 'v1.0.0^{commit}'));
@@ -147,6 +145,15 @@ describe('the release script', () => {
   it('stops on main', () => {
     git(work, 'switch', '-q', 'main');
     expect(release({}, 'patch').stderr).toContain('not main');
+  });
+
+  it('stops when a package would take another one from the registry', () => {
+    json(join(work, 'packages/css/package.json'), { name: '@sltsh/aion-css', version: '1.0.0', dependencies: { '@sltsh/aion-tokens': '1.0.0' } });
+    git(work, 'commit', '-q', '-am', 'Pin the tokens');
+    const result = release({}, 'patch');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('packages/css/package.json must depend on @sltsh/aion-tokens as workspace:*');
+    expect(git(work, 'status', '--porcelain')).toBe('');
   });
 
   it('restores the version files when a gate fails', () => {

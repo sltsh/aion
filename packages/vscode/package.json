@@ -65,7 +65,7 @@
     "package": "vsce package --no-dependencies"
   },
   "dependencies": {
-    "@sltsh/aion-tokens": "*"
+    "@sltsh/aion-tokens": "workspace:*"
   },
   "devDependencies": {
     "@vscode/vsce": "^3.2.1",

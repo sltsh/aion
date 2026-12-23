@@ -16,7 +16,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@sltsh/aion-tokens": "*"
+    "@sltsh/aion-tokens": "workspace:*"
   },
   "aion": {
     "releaseAssets": [

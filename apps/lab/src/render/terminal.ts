@@ -48,7 +48,7 @@ export function terminalSurface(): string {
     <div class="terminal-body">
       ${prompt('ls')}
       <div class="term-line term-listing">${listing}</div>
-      ${prompt('npm run verify')}
+      ${prompt('pnpm run verify')}
       <div class="term-line t-comment">&gt; aion@0.1.0 verify</div>
       <div class="term-line"><span class="ansi-bright-green">✓</span> text      <span class="ansi-white">${figures.gated} checks</span> <span class="ansi-bright-black">min ${figures.textLowest}</span></div>
       <div class="term-line"><span class="ansi-bright-green">✓</span> syntax    <span class="ansi-white">${figures.readingStates} states</span>  <span class="ansi-bright-black">min ${figures.decoratedLowest}</span></div>
