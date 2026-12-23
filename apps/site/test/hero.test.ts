@@ -311,7 +311,6 @@ describe('Diptych controller', () => {
 for (const released of [true, false]) it(`renders two complete layers with one operable set of controls, released=${released}`, () => {
   const html = renderHero({ released }), [live, picture] = [html.split('data-hero-far')[0]!, html.split('data-hero-far')[1]!.split('<svg class="hero-seam-svg"')[0]!];
   expect(html.match(/<header class="site-head">/g)).toHaveLength(1); expect(html.match(/<h1\b/g)).toHaveLength(1);
-  expect(html.match(/class="mark"/g)).toHaveLength(2);
   expect(picture).toContain('aria-hidden="true" inert'); expect(picture).not.toMatch(/\bid=|<(?:a|button|select|header|nav|h1)\b|\brole=/);
   expect(html).toContain('role="slider" tabindex="0"'); expect(html).toContain('aria-valuenow="0"');
   const text = (layer: string) => layer.replace(/<select[\s\S]*?<\/select>/, 'TypeScript').replace(/<a class="skip-link"[\s\S]*?<\/a>|<span class="visually-hidden">[\s\S]*?<\/span>/g, '').replace(/^[^>]*>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();

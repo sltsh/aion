@@ -181,7 +181,7 @@ async function engineRun(name) {
       await capture(row.id, true);
       const hero = row.measurements.hero = await p.locator('[data-hero]').evaluate((hero) => {
         const near = hero.querySelector('[data-hero-base]'), far = hero.querySelector('[data-hero-far]'), box = (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
-        const pairs = ['.site-head .mark', '.site-nav', '.scheme-toggle', '.source-link', '.hero-headline', '.hero-sub', '.hero-primary', '.hero-secondary.on-wide', '.hero-secondary.on-phone', '.code-window', '.code-tab', '.code-own', '.code-line:nth-child(9) > span', '.code-status > span:nth-child(2)', ...[1, 2, 3, 4, 5, 6].map((n) => `.code-file:nth-of-type(${n})`)];
+        const pairs = ['.site-nav', '.scheme-toggle', '.source-link', '.hero-headline', '.hero-sub', '.hero-primary', '.hero-secondary.on-wide', '.hero-secondary.on-phone', '.code-window', '.code-tab', '.code-own', '.code-line:nth-child(9) > span', '.code-status > span:nth-child(2)', ...[1, 2, 3, 4, 5, 6].map((n) => `.code-file:nth-of-type(${n})`)];
         const headline = getComputedStyle(near.querySelector('.hero-headline')), handle = box(hero.querySelector('[data-hero-handle]')), controls = [...near.querySelectorAll('a, button, select')].filter((e) => e.getClientRects().length).map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent.slice(0, 20), box: box(e) }));
         return { apart: pairs.map((s) => { const a = box(near.querySelector(s)), b = box(far.querySelector(s)); return { s, delta: Math.max(...a.map((value, i) => Math.abs(value - b[i]))) }; }).filter((pair) => pair.delta >= 1), weight: headline.fontWeight, stretch: headline.fontStretch, size: box(hero), clip: getComputedStyle(far).clipPath, handle, controls, farIds: far.querySelectorAll('[id], a, button').length };
       });
@@ -256,7 +256,7 @@ async function engineRun(name) {
       await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(900);
       const bar = () => p.evaluate(() => { const bar = document.querySelector('[data-bar]'), box = bar.getBoundingClientRect(); return { logos: [...bar.querySelectorAll('.theme-image')].filter((e) => e.getClientRects().length).length, on: getComputedStyle(bar).visibility === 'visible', top: box.top, height: box.height, headerInert: document.querySelector('header.site-head').inert, current: bar.querySelector('[aria-current]')?.hash ?? null, wide: [...bar.querySelectorAll('a, button')].filter((e) => e.getClientRects().length).every((e, i, all) => { const r = e.getBoundingClientRect(), next = all[i + 1]?.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && (!next || r.right <= next.left + 1); }) }; });
       const top = await bar(); assert.equal(top.on, false, 'two headers at the top'); assert.equal(top.headerInert, false);
-      await p.evaluate(() => scrollTo({ top: 600, behavior: 'instant' })); await p.waitForTimeout(400); const away = await bar(); assert.deepEqual([away.on, away.top, away.headerInert], [true, 0, true]); assert.ok(away.height <= 48, `the bar is ${away.height}px high`); assert.ok(away.wide, 'the bar is crowded'); assert.equal(away.logos, width > 760 ? 2 : 1, 'the logo stands twice on a phone');
+      await p.evaluate(() => scrollTo({ top: 600, behavior: 'instant' })); await p.waitForTimeout(400); const away = await bar(); assert.deepEqual([away.on, away.top, away.headerInert], [true, 0, true]); assert.ok(away.height <= 48, `the bar is ${away.height}px high`); assert.ok(away.wide, 'the bar is crowded'); assert.equal(away.logos, 1, 'the logo stands twice');
       for (const id of ['install', 'palette']) {
         await p.evaluate(() => { window.path = []; const from = performance.now(), step = () => { window.path.push(scrollY); if (performance.now() - from < 2500) requestAnimationFrame(step); }; step(); });
         await p.locator(`[data-bar] .site-nav a[href="#${id}"]`).click(); await p.waitForTimeout(1900);
@@ -264,7 +264,7 @@ async function engineRun(name) {
         row.measurements[id] = { start, end, between, landed, now }; /* A jump has none. WebKit glides for only 165 ms and paints on the processor here, so it gets few. */ assert.ok(between >= 3, `${id} was reached in a jump`); assert.ok(landed >= 47 && landed < 200, `${id} landed at ${landed}`); assert.equal(now.current, `#${id}`); assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto', 'smooth scrolling was left on'); await capture(`${row.id}-${id}`);
       }
       const toggle = p.locator('[data-bar] [data-scheme-toggle]'); await toggle.click(); await p.waitForFunction(() => document.documentElement.dataset.theme === 'light'); await settled(p); await consistent(p, 'light');
-      if (width > 760) await p.locator('[data-bar] .mark').click(); else await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForFunction(() => scrollY === 0); await p.waitForTimeout(400); const back = await bar(); assert.deepEqual([back.on, back.headerInert], [false, false]);
+      await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForFunction(() => scrollY === 0); await p.waitForTimeout(400); const back = await bar(); assert.deepEqual([back.on, back.headerInert], [false, false]);
     });
 
     // The live editor.

@@ -187,7 +187,7 @@ describe('the page', () => {
     for (const part of [renderHeader('live'), renderBar()]) {
       const links = [...part.slice(part.indexOf('<nav'), part.indexOf('</nav>')).matchAll(/<a href="#([^"]+)">(.*?)<\/a>/g)];
       expect(links.map((match) => [match[1], spoken(match[2]!)])).toEqual(SHELL.nav.map(({ id, label }) => [id, label]));
-      expect(links[0]![2]).toContain('word-logo');
+      expect(links[0]![2]).toContain('word-logo'); expect(part.match(/class="theme-image/g)).toHaveLength(1);
     }
     expect(landing(FLAGS)).toMatch(/<h2 id="install-title">One <span class="theme-image word-logo">/);
   });
