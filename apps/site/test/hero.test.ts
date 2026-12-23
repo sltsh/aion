@@ -47,6 +47,9 @@ function harness(reduce = false) {
   return { root, base, far, handle, line, controller, request, hero, advance, pointer, key, storage, reduced, resize, frames, page, figure, setWidth: (next: number) => { width = next; }, setHeight: (next: number) => { height = next; } };
 }
 
+/** The seam's way back after a crossing: it counts from its first frame. */
+const comeBack = (h: ReturnType<typeof harness>) => { h.advance(0); h.advance(720); };
+
 function releaseAt(h: ReturnType<typeof harness>, from: number, velocity: number, width = 1440, height = 900, type = 'pointerup') {
   h.setWidth(width); h.setHeight(height); h.resize.dispatchEvent(new Event('resize'));
   const x = (p: number) => (1 - p) * (width + height) - 360;
@@ -65,7 +68,7 @@ describe('release physics', () => {
     const h = harness(); releaseAt(h, 0.42, flick * (1 + 1e-12));
     h.advance(719); expect(h.request).not.toHaveBeenCalled();
     h.advance(17); expect(h.request).toHaveBeenCalledTimes(1); expect(h.controller.theme).toBe('light');
-    expect(h.frames.size).toBe(0); h.advance(1000); expect(h.request).toHaveBeenCalledTimes(1); h.hero.dispose();
+    comeBack(h); expect(h.frames.size).toBe(0); h.advance(1000); expect(h.request).toHaveBeenCalledTimes(1); h.hero.dispose();
   });
   it('just under FLICK with a short projection does not commit and ends at its projection', () => {
     const h = harness(); const release = releaseAt(h, 0.42, flick * 0.99);
@@ -81,17 +84,32 @@ describe('release physics', () => {
       expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(curve(elapsed), 6);
       expect(h.request).not.toHaveBeenCalled();
     }
-    h.advance(100); expect(h.request).toHaveBeenCalledTimes(1); expect(h.frames.size).toBe(0); h.hero.dispose();
+    h.advance(100); expect(h.request).toHaveBeenCalledTimes(1); comeBack(h); expect(h.frames.size).toBe(0); h.hero.dispose();
   });
   it.each([[0.42, -0.01], [0.42, -flick * (1 + 1e-12)], [0.1, -0.0002], [0.1, -0.01]])('a rightward throw leaves by the near edge and changes the scheme once: p=%s v=%s', (from, velocity) => {
     const h = harness(); const release = releaseAt(h, from, velocity); h.advance(5);
     expect(Number(h.root.dataset['heroShare'])).toBeLessThan(release.from); expect(h.request).not.toHaveBeenCalled();
-    h.advance(720); expect(h.request).toHaveBeenCalledTimes(1); expect(h.request).toHaveBeenCalledWith('light', { scene: 'wipe' });
-    expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.frames.size).toBe(0); h.hero.dispose();
+    h.advance(720); expect(h.request).toHaveBeenCalledTimes(1); expect(h.request).toHaveBeenCalledWith('light', { scene: 'none' });
+    comeBack(h); expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.frames.size).toBe(0); h.hero.dispose();
   });
   it.each([0.004, -0.004])('a throw returns the seam to its place on page load, wherever the drag began: v=%s', (velocity) => {
     const h = harness(); h.hero.arrive(); h.advance(720); h.key('PageUp'); h.advance(160); expect(h.root.dataset['heroShare']).not.toBe('0.42');
-    releaseAt(h, 0.5, velocity); h.advance(736); expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
+    releaseAt(h, 0.5, velocity); h.advance(736); expect(h.controller.theme).toBe('light'); comeBack(h); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
+  });
+  it.each([['left', 0.004, 0, 1], ['right', -0.004, 1, -1]] as const)('a seam thrown %s comes back from the opposite edge', (_side, velocity, edge, way) => {
+    const h = harness(); h.hero.arrive(); h.advance(720); releaseAt(h, 0.5, velocity); h.advance(736); h.advance(300);
+    // The swapped schemes at the opposite edge look like the hero the throw left behind.
+    expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(edge, 3); expect(h.base.dataset['theme']).toBe('light');
+    const at = () => Number.parseFloat(h.handle.style.left); if (edge === 0) expect(at()).toBeGreaterThan(1440); else expect(at()).toBeLessThan(0);
+    let share = edge as number; for (const step of [40, 80, 200]) { h.advance(step); const next = Number(h.root.dataset['heroShare']); expect((next - share) * way).toBeGreaterThan(0); share = next; }
+    h.advance(400); expect(h.root.dataset['heroShare']).toBe('0.42'); expect(at()).toBeCloseTo(0.58 * 2340 - Number.parseFloat(h.handle.style.top), 6);
+    expect(h.request).toHaveBeenCalledTimes(1); expect(h.frames.size).toBe(0); h.hero.dispose();
+  });
+  it('a switch pressed while the seam comes back keeps its resting place, and a hidden page skips the way back', () => {
+    const h = harness(); h.hero.arrive(); h.advance(720); releaseAt(h, 0.5, 0.004); h.advance(736); h.advance(0); h.advance(60);
+    void h.hero.throwAcross(); h.advance(720); expect(h.controller.theme).toBe('dark'); h.advance(0); h.advance(60); expect(h.root.dataset['heroShare']).not.toBe('0.42');
+    Object.assign(h.page.ownerDocument, { hidden: true }); h.page.ownerDocument.dispatchEvent(new Event('visibilitychange'));
+    expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.controller.theme).toBe('dark'); expect(h.frames.size).toBe(0); h.hero.dispose();
   });
   it('the Home key reaches the near edge without changing the scheme, and a press there keeps it', () => {
     const h = harness(); h.hero.arrive(); h.advance(720); h.key('Home'); h.advance(360);
@@ -158,7 +176,7 @@ describe('release physics', () => {
       expect(h.root.dataset['heroShare']).toBe(before);
       h.advance(100); control.advance(100); expect(h.root.dataset['heroShare']).toBe(control.root.dataset['heroShare']);
       h.advance(536); control.advance(536); expect(h.request).toHaveBeenCalledTimes(1); expect(control.request).toHaveBeenCalledTimes(1);
-      expect(h.frames.size).toBe(0); h.hero.dispose(); control.hero.dispose();
+      comeBack(h); expect(h.frames.size).toBe(0); h.hero.dispose(); control.hero.dispose();
     }
   });
   it('a new drag and storage during magnet settling supersede the remaining release frames', () => {
@@ -182,7 +200,7 @@ describe('Diptych controller', () => {
   });
   it('a leftward throw reaches commit, and keyboard End also commits', () => {
     const h = harness(); h.hero.arrive(); h.advance(720); h.pointer('pointerdown', 452); h.advance(20); h.pointer('pointermove', -310); h.pointer('pointerup', -310); h.advance(3200);
-    expect(h.request).toHaveBeenCalledWith('light', { scene: 'wipe' }); expect(h.base.dataset['theme']).toBe('light'); expect(h.far.dataset['theme']).toBe('dark');
+    expect(h.request).toHaveBeenCalledWith('light', { scene: 'wipe', below: 600 }); expect(h.base.dataset['theme']).toBe('light'); expect(h.far.dataset['theme']).toBe('dark');
     h.key('End'); h.advance(360); expect(h.controller.theme).toBe('dark'); h.hero.dispose();
   });
   it('storage commits cancel a drag and a glide, re-seat schemes and permit another reveal', () => {
@@ -208,9 +226,9 @@ describe('Diptych controller', () => {
   it('a thrown commit comes back at the throw\'s starting share', async () => {
     const h = harness(); h.hero.arrive(); h.advance(720); const complete = h.hero.throwAcross(); h.advance(720);
     expect(await complete).toBe('committed'); expect(h.controller.theme).toBe('light');
-    expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.base.dataset['theme']).toBe('light'); expect(h.far.dataset['theme']).toBe('dark');
+    comeBack(h); expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.base.dataset['theme']).toBe('light'); expect(h.far.dataset['theme']).toBe('dark');
     h.pointer('pointerdown', 452); h.advance(20); h.pointer('pointermove', -310); h.pointer('pointerup', -310); h.advance(3200);
-    expect(h.controller.theme).toBe('dark'); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
+    expect(h.controller.theme).toBe('dark'); comeBack(h); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
   });
   it('reduced motion keeps the share too', async () => {
     const h = harness(true); h.hero.arrive(); expect(h.root.dataset['heroShare']).toBe('0.42');
@@ -253,7 +271,7 @@ describe('Diptych controller', () => {
   it('a seam caught near the end of a throw does not come to rest there', () => {
     const h = harness(); void h.hero.throwAcross(); h.advance(600); const share = Number(h.root.dataset['heroShare']); expect(share).toBeGreaterThan(.95); expect(share).toBeLessThan(1);
     const x = (1 - share) * 1400 - 360; h.pointer('pointerdown', x); h.advance(20); h.pointer('pointermove', x - 10); h.pointer('pointerup', x - 10); h.advance(3200);
-    expect(h.controller.theme).toBe('light'); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
+    expect(h.controller.theme).toBe('light'); comeBack(h); expect(h.root.dataset['heroShare']).toBe('0.42'); h.hero.dispose();
   });
   it('is on screen only while a good part of it shows', () => {
     const h = harness(); expect(h.hero.onScreen()).toBe(true); h.setHeight(226); expect(h.hero.onScreen()).toBe(true); h.setHeight(200); expect(h.hero.onScreen()).toBe(false); h.hero.dispose();

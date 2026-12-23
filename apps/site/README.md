@@ -35,7 +35,8 @@ The palette strip and its percentages follow the code in the editor.
 
 `src/theme.ts` orders theme requests and synchronizes saved choices, the system preference and
 other tabs. `src/toggle.ts` picks the motion of the switch: the seam crosses the hero when it is
-on screen, otherwise the page wipes. The switch takes its colours from the hero layer it is in, so
+on screen, otherwise the page wipes. Once across, the seam comes back from the opposite edge while the
+page below the hero wipes. The switch takes its colours from the hero layer it is in, so
 the seam recolours it on the way across. Both layers always show the same position of its thumb.
 
 `src/bar.ts` shows a thin fixed copy of the header once the header has scrolled away. Only one of

@@ -11,7 +11,8 @@ await mkdir(output, { recursive: true });
 
 const settled = async (page) => {
   await page.waitForFunction(() => !document.querySelector('.splash-intro') && !document.documentElement.hasAttribute('data-intro') && !document.documentElement.hasAttribute('data-theme-transition'));
-  await page.evaluate(async () => { await document.fonts.ready; });
+  // After a change of scheme the seam comes back a moment later than the page.
+  await page.evaluate(async () => { await document.fonts.ready; const share = () => document.querySelector('[data-hero]')?.dataset.heroShare; for (let last, same = 0; same < 4; last = share()) { await new Promise((next) => { setTimeout(next, 20); }); same = share() === last ? same + 1 : 0; } });
 };
 /** Skips the first-visit intro, for cases about something else. */
 const seen = (page) => page.addInitScript(() => { try { sessionStorage.setItem('aion-site-intro', 'seen'); } catch { /* Storage can be unavailable. */ } });
@@ -56,8 +57,9 @@ const motionProbe = () => {
     async end(t0) {
       let value = share(), arrived, quiet = 0, previous; const intervals = [], clock = window.requestAnimationFrame;
       let paintTime; window.requestAnimationFrame = (callback) => clock((t) => { paintTime = t; callback(t); });
-      const observer = new MutationObserver(() => { const next = share(); if (next !== value) { value = next; quiet = 0; if (next >= 1) arrived ??= (paintTime ?? performance.now()) - t0; } });
-      observer.observe(document.querySelector('[data-hero]'), { attributes: true, attributeFilter: ['data-hero-share'] });
+      // The seam can leave the far edge in the frame it arrives there.
+      const observer = new MutationObserver((records) => { const next = share(); if (next !== value) { value = next; quiet = 0; if (next >= 1 || records.some((record) => Number(record.oldValue) >= 1)) arrived ??= (paintTime ?? performance.now()) - t0; } });
+      observer.observe(document.querySelector('[data-hero]'), { attributes: true, attributeOldValue: true, attributeFilter: ['data-hero-share'] });
       return new Promise((resolve) => { const step = (t) => { if (previous !== undefined) intervals.push(t - previous); previous = t; quiet = running().length || document.documentElement.hasAttribute('data-theme-transition') ? 0 : quiet + 1; if (quiet >= 5 || performance.now() - t0 > 6000) { observer.disconnect(); intervals.sort((a, b) => a - b); resolve({ arrived, end: t - t0, share: value, frame: intervals[Math.floor(intervals.length / 2)] ?? 1000 / 60 }); } else raf(step); }; raf(step); });
     },
   };
@@ -379,7 +381,8 @@ async function engineRun(name) {
       const box = await handle.boundingBox(); await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await p.mouse.down(); await p.mouse.move(20, box.y + box.height / 2); await p.mouse.up(); await p.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await settled(p); await consistent(p, 'dark');
       row.measurements = { rest, state: await themeState(p) };
     });
-    await run('switch-at-arrival', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
+    // Taller than the hero: only a page in view below it is still to follow when the seam arrives.
+    await run('switch-at-arrival', { reducedMotion: 'no-preference', viewport: { width: 1440, height: 1300 } }, async (p, _c, row) => {
       await seen(p); await p.addInitScript(() => {
         // Presses again in the frame where the seam has arrived and the page has not.
         addEventListener('DOMContentLoaded', () => new MutationObserver((_records, watch) => { const hero = document.querySelector('[data-hero]'); if (window.armed && hero.dataset.heroShare === '1') { window.armed = false; window.gap = document.documentElement.dataset.theme; watch.disconnect(); document.querySelector('header [data-scheme-toggle]').click(); } }).observe(document.querySelector('[data-hero]'), { attributes: true, attributeFilter: ['data-hero-share'] }));
@@ -445,7 +448,7 @@ async function engineRun(name) {
     if(name==='chromium')for(const input of ['pointer','touch'])await run(`throw-flick-${input}`,{hasTouch:input==='touch',viewport:{width:input==='touch'?390:1440,height:1000},reducedMotion:'no-preference'},async(p,c,row)=>{
       await seen(p);await p.addInitScript(motionProbe);
       await p.goto(base);await settled(p);await p.waitForTimeout(900);
-      const geometry=await p.locator('[data-hero]').evaluate(h=>{const r=h.getBoundingClientRect();return {width:r.width,height:r.height,share:Number(h.dataset.heroShare)};});
+      const geometry=await p.locator('[data-hero]').evaluate(h=>{const r=h.getBoundingClientRect();return {width:r.width,height:r.height,bottom:r.bottom,share:Number(h.dataset.heroShare)};});
       assert.ok(Math.abs(geometry.share-.42)<1e-6,'the flick did not start from rest');
       await p.evaluate(()=>{
         window.__inputs=[];window.__commits=[];
@@ -475,7 +478,8 @@ async function engineRun(name) {
       assert.ok(motion.arrived!==undefined&&motion.arrived<=720+motion.frame,'the committing flick missed its arrival deadline');
       assert.equal(recorded.commits.length,1,'one throw must commit exactly once');assert.equal(recorded.commits[0].theme,'light');
       // The page scene may defer its root mutation while Chromium prepares a snapshot. Its request must start at arrival.
-      assert.equal(recorded.transitions.length,1,'one flick must request exactly one page scene');assert.ok(Math.abs(recorded.transitions[0].start-motion.arrived)<=motion.frame,'commit request did not coincide with edge arrival');assert.ok(recorded.commits[0].t>=motion.arrived-motion.frame,'theme committed before edge arrival');
+      // A hero that fills the window has nothing below it to wipe.
+      assert.equal(recorded.transitions.length,geometry.bottom<1000?1:0,'one flick must request one page scene, and only for a page in view');assert.ok(recorded.transitions.every(({start})=>Math.abs(start-motion.arrived)<=motion.frame),'commit request did not coincide with edge arrival');assert.ok(recorded.commits[0].t>=motion.arrived-motion.frame,'theme committed before edge arrival');
       assert.equal(recorded.scroll,0,'a handle flick scrolled the page');await consistent(p,'light');
     });
     for(const direction of ['left','right'])await run(`throw-returns-${direction}`,{reducedMotion:'no-preference'},async(p,_c,row)=>{
@@ -483,9 +487,11 @@ async function engineRun(name) {
       // The seam starts away from its place on page load, so a return to where the drag began would show.
       await p.locator('[data-hero-handle]').press('ArrowLeft');await p.waitForTimeout(300);const moved=(await themeState(p)).share;assert.ok(moved>rest+.03,'the key did not move the seam');
       const box=await p.locator('[data-hero-handle]').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2,step=direction==='left'?-60:60;
-      await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+step,y);await p.mouse.move(x+step*3,y);await p.mouse.up();
+      await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+step,y);await p.mouse.move(x+step*3,y);
+      await p.evaluate(()=>{const hero=document.querySelector('[data-hero]'),path=window.__path=[];new MutationObserver(()=>{if(document.documentElement.dataset.theme==='light')path.push(Number(hero.dataset.heroShare));}).observe(hero,{attributes:true,attributeFilter:['data-hero-share']});});await p.mouse.up();
       await p.waitForFunction(()=>document.documentElement.dataset.theme==='light');await settled(p);await consistent(p,'light');
       const returned=(await themeState(p)).share;row.measurements={rest,moved,returned};assert.ok(Math.abs(returned-rest)<1e-6,`the seam returned to ${returned}, not ${rest}`);
+      const path=await p.evaluate(()=>window.__path),edge=direction==='left'?0:1;row.measurements.path=path;assert.equal(path[0],edge,'the seam did not start from the opposite edge');assert.ok(path.length>5&&path.every((share,i)=>!i||(share-path[i-1])*(edge?-1:1)>=0),`the seam did not travel back: ${path}`);
     });
     for(const width of [1440,390,320])for(const scheme of ['dark','light'])await run(`splash-labels-${scheme}-${width}`,{viewport:{width,height:1000},colorScheme:scheme,reducedMotion:'no-preference'},async(p,_c,row)=>{
       await p.goto(base,{waitUntil:'domcontentloaded'});const dark=await introColours(p);assert.deepEqual([dark.pending,dark.html,dark.body],['pending',dark.ground,dark.ground],'the page behind the intro is not dark');await p.waitForTimeout(1200);const drawn=await introColours(p);assert.equal(drawn.slat,drawn.keyword,'the intro is not in the dark colours');const boxes=await p.locator('.splash-intro__label').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));assert.equal(boxes.length,8);assert.ok(boxes.every(r=>r.x>=0&&r.y>=0&&r.right<=width&&r.bottom<=1000),JSON.stringify(boxes));assert.ok((await p.locator('.splash-intro__wordmark').getAttribute('src')).includes('aion-wordmark-light.webp'));row.measurements={boxes};

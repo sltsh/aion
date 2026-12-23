@@ -78,7 +78,7 @@ html[data-theme-transition]::view-transition-old(root) { z-index: 0; opacity: 1;
 html[data-theme-transition]::view-transition-new(root) { z-index: 1; clip-path: none; }
 html[data-theme-css-scene]::view-transition-new(root) { animation: theme-reveal var(--slt-motion-scene, 720ms) linear both; }
 @keyframes theme-reveal {
-  from { clip-path: polygon(calc(-1 * var(--site-theme-height)) 0, calc(-1 * var(--site-theme-height)) 0, 0 100%, 0 100%); }
-  to { clip-path: polygon(calc(-1 * var(--site-theme-height)) 0, var(--site-theme-width) 0, calc(var(--site-theme-width) + var(--site-theme-height)) 100%, 0 100%); }
+  from { clip-path: polygon(calc(-1 * var(--site-theme-height)) 0, var(--site-theme-width) 0, var(--site-theme-width) var(--site-theme-top), calc(var(--site-theme-top) - var(--site-theme-height)) var(--site-theme-top), 0 100%, calc(-1 * var(--site-theme-height)) 100%); }
+  to { clip-path: polygon(calc(-1 * var(--site-theme-height)) 0, var(--site-theme-width) 0, var(--site-theme-width) var(--site-theme-top), calc(var(--site-theme-width) + var(--site-theme-top)) var(--site-theme-top), calc(var(--site-theme-width) + var(--site-theme-height)) 100%, calc(-1 * var(--site-theme-height)) 100%); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

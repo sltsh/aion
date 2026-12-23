@@ -18,7 +18,7 @@ export interface HeroEnv {
   reducedMotion: MediaQueryList;
   resize: EventSource;
 }
-type Motion = { kind: 'throw' | 'arrival' | 'flick' | 'glide' | 'settle' | 'cancel' | 'key'; generation: number; start: number; from: number; target: number; duration: number; endpoint?: number; curve?: (time: number) => number; resolve?: (result: 'committed' | 'superseded') => void };
+type Motion = { kind: 'throw' | 'arrival' | 'flick' | 'glide' | 'settle' | 'cancel' | 'key' | 'return'; generation: number; start?: number; from: number; target: number; duration: number; endpoint?: number; curve?: (time: number) => number; resolve?: (result: 'committed' | 'superseded') => void };
 // A flick leaves by either edge; the switch and the keys change the scheme only at the far one.
 const commits = ({ kind, target }: Motion): boolean => kind === 'flick' || (target === 1 && (kind === 'throw' || kind === 'key'));
 const TEXT_BAND = 8;
@@ -47,7 +47,16 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   let disposed = false, frame: number | undefined, motion: Motion | undefined;
   let drag: { id: number; offset: number; samples: [number, number][] } | undefined;
   let throwStart = 0;
+  // Set from a crossing's end until the page follows: the share that looks the same once the schemes swap.
+  let entering: 0 | 1 | undefined;
 
+  /** How far the handle has let go of the hero's margin, to leave and come back with the seam. */
+  const loose = (): number => {
+    if (entering !== undefined) return 1;
+    if (!motion || !(commits(motion) || motion.kind === 'return')) return 0;
+    const { from, target } = motion, gone = from === target ? 1 : Math.abs((p - from) / (target - from));
+    return motion.kind === 'return' ? 1 - gone : gone;
+  };
   const paint = (): void => {
     const geometry = seamGeometry(p, width, height);
     far.style.clipPath = geometry.clip;
@@ -58,7 +67,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
       farLine.style.clipPath = geometry.clip;
     }
     const margin = Math.min(80, width / 2);
-    handle.style.left = `${Math.max(margin, Math.min(width - margin, geometry.top - handleY))}px`;
+    const onSeam = geometry.top - handleY, inside = Math.max(margin, Math.min(width - margin, onSeam));
+    handle.style.left = `${inside + (onSeam - inside) * loose()}px`;
     handle.style.top = `${handleY}px`;
     handle.setAttribute('aria-valuenow', String(Math.round(p * 100)));
     handle.setAttribute('aria-valuetext', `${Math.round(p * 100)}% ${other(controller.theme) === 'light' ? CONTENT.hero.lightName : CONTENT.hero.darkName}`);
@@ -86,7 +96,13 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     }
     drag = undefined; root.classList.remove('hero-dragging');
   };
-  const commit = (scene: 'wipe' | 'none' = 'wipe'): void => { controller.request(other(controller.theme), { scene }); };
+  const commit = (seen = true): void => {
+    // Both edges show one scheme alone, so the seam can leave by one and come back from the other.
+    entering = !seen ? undefined : p === 1 ? 0 : 1;
+    // The seam has already changed the hero, so only the page below it is left to wipe.
+    const below = root.getBoundingClientRect().bottom, view = root.ownerDocument.defaultView?.innerHeight ?? 0;
+    controller.request(other(controller.theme), seen && below < view ? { scene: 'wipe', below } : { scene: 'none' });
+  };
   // A hero fully in the other scheme is only ever on its way there, so it is no place to come back to.
   const home = (share: number): number => settle(share) === 1 ? 0 : share;
   const tick = (time: number): void => {
@@ -94,10 +110,13 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     let active = motion;
     if (!active || disposed) return;
     if (active.generation !== controller.generation) { stop(); p = rest; paint(); return; }
-    let elapsed = Math.max(0, time - active.start);
+    // The browser holds the page still while it pictures a change of scheme, so a return counts from its first frame.
+    const start = active.start ??= time;
+    let elapsed = Math.max(0, time - start);
     if (active.kind === 'glide' && elapsed >= active.duration && active.endpoint !== active.target) {
-      active = { ...active, kind: 'settle', start: active.start + active.duration, from: active.endpoint!, duration: 160, curve: undefined };
-      motion = active; elapsed = Math.max(0, time - active.start);
+      elapsed -= active.duration;
+      active = { ...active, kind: 'settle', start: start + active.duration, from: active.endpoint!, duration: 160, curve: undefined };
+      motion = active;
     }
     const done = elapsed >= active.duration;
     p = done ? active.target : active.curve ? clamp(active.curve(elapsed)) : active.from + (active.target - active.from) * ease(elapsed / active.duration);
@@ -117,7 +136,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   };
   const tween = (target: number, duration: number, kind: Motion['kind']): void => animate({ kind, generation: controller.generation, start: env.now(), from: p, target, duration });
   const sync = (): void => {
-    stop(); endDrag(); p = rest;
+    stop(); endDrag();
+    p = entering !== undefined && base.dataset['theme'] !== controller.theme ? entering : rest; entering = undefined;
     base.dataset['theme'] = controller.theme; far.dataset['theme'] = other(controller.theme);
     line.dataset['theme'] = controller.theme; if (farLine) farLine.dataset['theme'] = other(controller.theme);
     const labels = handle.querySelectorAll<HTMLElement>('[data-handle-scheme]');
@@ -125,6 +145,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
       const scheme = index === 0 ? controller.theme : other(controller.theme);
       label.dataset['theme'] = scheme; label.textContent = scheme === 'light' ? CONTENT.hero.lightName : CONTENT.hero.darkName;
     });
+    if (p !== rest) animate({ kind: 'return', generation: controller.generation, from: p, target: rest, duration: 720 });
     paint();
   };
   const onDown = (event: PointerEvent): void => {
@@ -169,7 +190,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   };
   const onKey = (event: KeyboardEvent): void => {
     const target = keyStep(event.key, p); if (target === null || disposed) return;
-    event.preventDefault(); interacted = true; endDrag(); tween(target, event.key === 'Home' || event.key === 'End' ? 360 : 160, 'key');
+    event.preventDefault(); interacted = true; endDrag(); if (target === 1) rest = RESTING;
+    tween(target, event.key === 'Home' || event.key === 'End' ? 360 : 160, 'key');
   };
   const onReduced: EventListener = () => {
     if (!env.reducedMotion.matches || !motion) return;
@@ -184,8 +206,9 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   // Nobody sees the rest of a crossing on a hidden page, so it arrives at once.
   const onPageHide: EventListener = () => {
     const crossing = motion && commits(motion) ? motion.target : undefined;
-    stop(); endDrag(); p = crossing ?? settle(p); paint();
-    if (crossing !== undefined || p === 1) commit('none');
+    const returning = motion?.kind === 'return';
+    stop(); endDrag(); p = crossing ?? (returning ? rest : settle(p)); paint();
+    if (crossing !== undefined || p === 1) commit(false);
   };
   const onHide: EventListener = (event) => { if (root.ownerDocument.hidden) onPageHide(event); };
   const unsubscribe = controller.subscribe(sync);
@@ -202,7 +225,9 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   return {
     throwAcross(start = env.now()) {
       if (disposed) return Promise.resolve('superseded');
-      interacted = true; endDrag(); throwStart = rest = home(p);
+      interacted = true; endDrag();
+      if (entering === undefined && motion?.kind !== 'return') rest = home(p);
+      throwStart = rest;
       return new Promise((resolve) => animate({ kind: 'throw', generation: controller.generation, start, from: p, target: 1, duration: 720, resolve }));
     },
     cancelThrow() {
