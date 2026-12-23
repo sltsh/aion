@@ -38,6 +38,7 @@ the versions follow Semantic Versioning.
 - Obsidian: text on gold buttons, selected filters and badges is dark again when you have picked
   a light accent colour in the settings, even the same gold. It was light on gold in Aion Dark.
   Error and success messages also keep readable text with a picked accent.
+- VS Code: the extension's icon has a dark ground, so the logo shows on a light page too.
 
 ## 1.5.0
 
