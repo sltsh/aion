@@ -33,7 +33,8 @@ export const t3codeColors = (scheme: ColourScheme): Record<string, string> => {
     border: hex(neutral.hairline),
     // The edge of fields and checkboxes, and the track of a switch that is off.
     input: hex(neutral.border),
-    focus: hex(scales.gold.line),
+    // Some focus rings are drawn at 70%, where the line gold would miss the floor on Light.
+    focus: gold,
     accent: gold,
     accentForeground: onAccent,
     secondary: input,
@@ -47,8 +48,8 @@ export const t3codeColors = (scheme: ColourScheme): Record<string, string> => {
     error: hex(statuses.error.solid),
     errorForeground: hex(statuses.error.text),
     errorSurface: hex(statuses.error.subtle),
-    // Drawn as icons, dots and edges, so not the light fill that `solid` is on Light.
-    warning: hex(scales.copper.line),
+    // T3 Code writes whole sentences in this, so not the light fill that `solid` is on Light.
+    warning: hex(statuses.warning.text),
     warningForeground: hex(statuses.warning.text),
     warningSurface: hex(statuses.warning.subtle),
     update: hex(statuses.info.solid),

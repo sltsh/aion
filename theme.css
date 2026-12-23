@@ -290,7 +290,7 @@
   --date-picker-day-selected-color: #16181c;
 }
 
-.theme-light:not([style*="--accent-h"]) :is(button.mod-cta:not(.mod-destructive), .flair.mod-pop, .community-item .flair, .setting-group-filter.is-active:not(.mod-error), .setting-hotkey.mod-active:not(.has-conflict), .setting-item-control.mod-hotkey input:focus, .modal-sidebar-list-item.is-active, .tag-pane-tag.is-active, .tree-item-self.is-being-dragged, .cm-fat-cursor) {
+.theme-light:not([style*="--accent-h"]) :is(button.mod-cta:not(.mod-destructive, .mod-warning), .flair.mod-pop, .community-item .flair, .setting-group-filter.is-active:not(.mod-error), .setting-hotkey.mod-active:not(.has-conflict), .setting-item-control.mod-hotkey input:focus, .modal-sidebar-list-item.is-active, .tag-pane-tag.is-active, .tree-item-self.is-being-dragged) {
   --interactive-accent: #dfb127;
   --interactive-accent-hover: #e4bf52;
   --text-on-accent: #16181c;

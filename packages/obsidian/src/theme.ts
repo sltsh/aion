@@ -190,10 +190,10 @@ const CHOSEN_ACCENT = '[style*="--accent-h"]';
 // Everything that puts text on the accent. The rest of Obsidian also writes and draws in the
 // accent, where the bright fill would be too pale, so the fill is set here and not on the body.
 const ACCENT_FILLS = [
-  'button.mod-cta:not(.mod-destructive)', '.flair.mod-pop', '.community-item .flair',
+  'button.mod-cta:not(.mod-destructive, .mod-warning)', '.flair.mod-pop', '.community-item .flair',
   '.setting-group-filter.is-active:not(.mod-error)', '.setting-hotkey.mod-active:not(.has-conflict)',
   '.setting-item-control.mod-hotkey input:focus', '.modal-sidebar-list-item.is-active',
-  '.tag-pane-tag.is-active', '.tree-item-self.is-being-dragged', '.cm-fat-cursor',
+  '.tag-pane-tag.is-active', '.tree-item-self.is-being-dragged',
 ];
 
 export const lightAccentFill = (): Record<string, string> => {

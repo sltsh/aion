@@ -39,6 +39,7 @@ const TEXT: [string, string[]][] = [
   ['messageAction', CONTENT],
   ['error', CONTENT],
   ['errorForeground', [...CONTENT, ...SIDEBAR, 'errorSurface']],
+  ['warning', [...CONTENT, ...SIDEBAR]],
   ['warningForeground', [...CONTENT, ...SIDEBAR, 'warningSurface']],
   ['updateForeground', [...CONTENT, 'updateSurface']],
   ['codeForeground', ['codeBackground']],
@@ -124,6 +125,13 @@ describe.each(['dark', 'light'] as const)('the %s side', (scheme) => {
         expect(contrastEmitted(colour(role), colour(surface)), `${role} on ${surface}`)
           .toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
       }
+    }
+  });
+
+  test('a focus ring drawn at 70% still clears the non-text floor', () => {
+    for (const surface of ['canvas', 'surfaceRaised', 'sidebar']) {
+      expect(contrastEmitted(compositeEmitted(colour('focus'), 0.7, colour(surface)), colour(surface)), surface)
+        .toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
     }
   });
 

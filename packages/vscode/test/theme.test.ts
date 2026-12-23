@@ -229,7 +229,7 @@ test('light draws lines, fills and text in the three values of a split accent', 
     ['focusBorder', gold.line], ['tab.activeBorderTop', gold.line], ['editorCursor.foreground', gold.line],
     ['button.background', gold.fill], ['button.foreground', gold.onFill], ['badge.background', gold.fill],
     ['editorBracketHighlight.foreground1', gold.solid], ['menu.selectionForeground', gold.solid],
-    ['editorWarning.foreground', copper.line], ['statusBarItem.warningBackground', copper.fill],
+    ['editorOverviewRuler.warningForeground', copper.line], ['statusBarItem.warningBackground', copper.fill],
     ['statusBarItem.warningForeground', copper.onFill],
     ['gitDecoration.modifiedResourceForeground', copper.solid],
     ['symbolIcon.operatorForeground', teal.line], ['gitDecoration.untrackedResourceForeground', teal.solid],
@@ -277,7 +277,7 @@ test('light diff gutter strips keep inactive line numbers above the non-text flo
 
 // VS Code draws these as icons or bars, so they owe the non-text floor.
 const ICON_FOREGROUNDS = new Set([
-  'activityBar.foreground', 'activityBarTop.foreground', 'checkbox.foreground', 'settings.checkboxForeground',
+  'activityBar.foreground', 'checkbox.foreground', 'settings.checkboxForeground',
   'welcomePage.progress.foreground',
 ]);
 

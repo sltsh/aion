@@ -20,6 +20,12 @@ const consistent = async (page, theme) => {
   const state = await themeState(page);
   assert.deepEqual({ theme: state.theme, near: state.near, far: state.far, toggles: state.toggles, offers: state.offers }, { theme, near: theme, far: opposite(theme), toggles: Array(3).fill(theme), offers: Array(2).fill(opposite(theme)) });
 };
+/** What the intro paints, beside the dark scheme's own values. */
+const introColours = (page) => page.evaluate(() => {
+  const paint = (element) => element && getComputedStyle(element).backgroundColor;
+  const dark = (name) => { const probe = document.createElement('i'); probe.dataset.theme = 'dark'; probe.style.background = `var(${name})`; document.body.append(probe); const colour = paint(probe); probe.remove(); return colour; };
+  return { pending: document.documentElement.dataset.intro, html: paint(document.documentElement), body: paint(document.body), slat: paint(document.querySelector('.splash-intro__slat')), ground: dark('--n-editor'), keyword: dark('--s-keyword') };
+});
 const overflow = async (page) => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'horizontal overflow');
 const screenshotName = (id) => id.replace(/[^a-z0-9-]/gi, '-');
 const inView = (page, id) => page.evaluate((id) => { const box = document.getElementById(id).getBoundingClientRect(); return box.top < innerHeight && box.bottom > 0; }, id);
@@ -473,7 +479,7 @@ async function engineRun(name) {
       assert.equal(recorded.scroll,0,'a handle flick scrolled the page');await consistent(p,'light');
     });
     for(const width of [1440,390,320])for(const scheme of ['dark','light'])await run(`splash-labels-${scheme}-${width}`,{viewport:{width,height:1000},colorScheme:scheme,reducedMotion:'no-preference'},async(p,_c,row)=>{
-      await p.goto(base,{waitUntil:'domcontentloaded'});await p.waitForTimeout(1200);const boxes=await p.locator('.splash-intro__label').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));assert.equal(boxes.length,8);assert.ok(boxes.every(r=>r.x>=0&&r.y>=0&&r.right<=width&&r.bottom<=1000),JSON.stringify(boxes));assert.ok((await p.locator('.splash-intro__wordmark').getAttribute('src')).includes('aion-wordmark-light.webp'));row.measurements={boxes};
+      await p.goto(base,{waitUntil:'domcontentloaded'});const dark=await introColours(p);assert.deepEqual([dark.pending,dark.html,dark.body],['pending',dark.ground,dark.ground],'the page behind the intro is not dark');await p.waitForTimeout(1200);const drawn=await introColours(p);assert.equal(drawn.slat,drawn.keyword,'the intro is not in the dark colours');const boxes=await p.locator('.splash-intro__label').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));assert.equal(boxes.length,8);assert.ok(boxes.every(r=>r.x>=0&&r.y>=0&&r.right<=width&&r.bottom<=1000),JSON.stringify(boxes));assert.ok((await p.locator('.splash-intro__wordmark').getAttribute('src')).includes('aion-wordmark-light.webp'));row.measurements={boxes};
     });
     await run('splash-first-skip-reload',{reducedMotion:'no-preference'},async(p,_c,row)=>{
       await p.goto(base,{waitUntil:'domcontentloaded'});await p.waitForTimeout(200);assert.equal(await p.locator('html').getAttribute('data-intro'),'pending');await p.keyboard.press('Escape');await settled(p);await p.reload({waitUntil:'domcontentloaded'});assert.equal(await p.locator('html').getAttribute('data-intro'),'pending');assert.equal(await p.locator('.splash-intro').count(),1);row.measurements={session:await p.evaluate(()=>sessionStorage.getItem('aion-site-intro'))};

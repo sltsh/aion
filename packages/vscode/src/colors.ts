@@ -872,12 +872,13 @@ const STATUS_KEYS: Record<StatusName, {
 };
 
 // Light splits some accents by job. These keys draw a stroke, an icon or a marker, so they
-// take the line value; every other key keeps the text value.
+// take the line value; every other key keeps the text value. The warning icon colours and
+// `activityBarTop.foreground` are missing on purpose: VS Code also writes text in them.
 const LINE_KEYS: Partial<Record<AccentName, readonly string[]>> = {
   gold: [
     'focusBorder', 'sash.hoverBorder', 'progressBar.background', 'banner.iconForeground',
     'activityBar.foreground', 'activityBar.activeBorder', 'activityBar.dropBorder',
-    'activityBarTop.foreground', 'activityBarTop.activeBorder', 'activityBarTop.dropBorder',
+    'activityBarTop.activeBorder', 'activityBarTop.dropBorder',
     'list.activeSelectionIconForeground', 'list.focusOutline', 'list.focusAndSelectionOutline',
     'listFilterWidget.outline', 'editorBracketPairGuide.activeBackground1',
     'editorLightBulb.foreground', 'tab.activeBorderTop', 'tab.dragAndDropBorder',
@@ -895,8 +896,7 @@ const LINE_KEYS: Partial<Record<AccentName, readonly string[]>> = {
     'symbolIcon.typeParameterForeground',
   ],
   copper: [
-    'editorWarning.foreground', 'editorOverviewRuler.warningForeground', 'problemsWarningIcon.foreground',
-    'editorMarkerNavigationWarning.background', 'notificationsWarningIcon.foreground',
+    'editorOverviewRuler.warningForeground', 'editorMarkerNavigationWarning.background',
     'minimap.warningHighlight', 'editorGutter.modifiedBackground', 'minimapGutter.modifiedBackground',
     'tab.activeModifiedBorder', 'mergeEditor.conflict.unhandledFocused.border', 'testing.iconQueued',
     'debugIcon.breakpointStackframeForeground', 'extensionIcon.preReleaseForeground', 'charts.orange',

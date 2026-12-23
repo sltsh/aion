@@ -1,5 +1,6 @@
 /* The intro is dark in both schemes, and so is the page behind it until the intro is drawn. */
 :root[data-intro="pending"], :root[data-intro="pending"] body { background: var(--site-intro-ground); }
+:root[data-intro="pending"] { scrollbar-color: var(--site-intro-ground) var(--site-intro-ground); }
 :root[data-intro="pending"] #app { visibility: hidden; }
 .splash-intro { position: fixed; inset: 0; z-index: 1000; overflow: hidden; color: var(--n-text-primary); visibility: visible; }
 .splash-intro__backdrop { position: absolute; inset: 0; background: var(--n-editor); }

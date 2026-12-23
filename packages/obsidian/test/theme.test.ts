@@ -122,7 +122,9 @@ test('Light puts the bright gold under button text and the line gold in controls
   // A chosen accent has to win, so neither block applies once Obsidian has written one.
   const blocks = css.match(/^\.theme-light:not\(\[style\*="--accent-h"\]\).*\{$/gm)!;
   expect(blocks).toHaveLength(2);
-  expect(blocks[1]).toContain('button.mod-cta:not(.mod-destructive)');
+  expect(blocks[1]).toContain('button.mod-cta:not(.mod-destructive, .mod-warning)');
+  // A block cursor on a space has no label, so it stays the darker gold.
+  expect(blocks[1]).not.toContain('.cm-fat-cursor');
   expect(blocks[1]).toContain('.setting-group-filter.is-active:not(.mod-error)');
   for (const [name, color] of Object.entries({ ...fill, ...controls })) expect(css).toContain(`  ${name}: ${color};`);
 });

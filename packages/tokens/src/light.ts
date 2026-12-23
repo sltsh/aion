@@ -185,7 +185,7 @@ const lightSubtle = (name: AccentName): Oklch => {
 
 // Text contrast makes these accents too dark to read as their own hue. Strokes, icons and
 // focus rings only owe 3:1, and a fill only owes its text 4.5:1, so each gets its own value.
-// A fill can be light, so it keeps the hue the accent has on Dark. It is close to the page in
+// A fill can be light, so it stays close to the hue the accent has on Dark. It is close to the page in
 // lightness: a shape without a label takes `line` instead.
 export const LIGHT_SPLIT: Partial<Record<AccentName, { readonly lineHue: number; readonly fill: Oklch }>> = {
   copper: { lineHue: 48, fill: [0.730, 0.155, 52] },
