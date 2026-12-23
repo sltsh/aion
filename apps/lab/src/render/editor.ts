@@ -52,7 +52,7 @@ const terminalPanel = `
     <span>Ports</span>
   </div>
   <div class="panel-terminal">
-    <div class="term-line"><span class="term-prompt">${icons.prompt}</span><span class="ansi-bright-blue">aion</span> <span class="ansi-bright-yellow">git:(</span><span class="ansi-bright-red">main</span><span class="ansi-bright-yellow">)</span> npm run verify</div>
+    <div class="term-line"><span class="term-prompt">${icons.prompt}</span><span class="ansi-bright-blue">aion</span> <span class="ansi-bright-yellow">git:(</span><span class="ansi-bright-red">main</span><span class="ansi-bright-yellow">)</span> pnpm run verify</div>
     <div class="term-line t-comment">&gt; aion@0.1.0 verify — packages/tokens</div>
     <div class="term-line"><span class="ansi-bright-green">✓</span> states   <span class="term-dim">${figures.readingStates} reading states</span></div>
     <div class="term-line"><span class="ansi-bright-green">✓</span> contrast <span class="term-dim">${figures.passed} pass, ${figures.failed} fail, ${figures.exempt} exempt</span></div>

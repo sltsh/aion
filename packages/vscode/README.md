@@ -15,7 +15,7 @@ on the screen. Of the four themes compared below, two put the sidebar under the 
 two use one colour for both.
 
 **The contrast floor is a gate, not a claim.** Every colour is defined in OKLCH and
-checked against the surface it sits on. `npm run verify` exits non-zero on a colour below
+checked against the surface it sits on. `pnpm run verify` exits non-zero on a colour below
 4.5:1, and on a syntax colour that falls below it under a current line, a selection, a
 word highlight or a diff fill. CI runs that gate on every branch, so no release can carry
 a colour under the floor. Those decorated states are the part no comparison below covers.

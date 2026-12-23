@@ -58,8 +58,8 @@ links do; checkboxes, switches and the marks on tabs use a gold between the two.
 
 ## Build and release
 
-From the repository root, run `npm run build -w @sltsh/aion-obsidian` after building the
-token and CSS packages. The normal `npm run build` handles dependency order. The root
+From the repository root, run `pnpm --filter @sltsh/aion-obsidian run build` after building the
+token and CSS packages. The normal `pnpm run build` handles dependency order. The root
 test suite checks that the committed CSS matches its generator, both variants contain
 the same keys, and selected reading and focus pairs clear their contrast floors.
 

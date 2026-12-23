@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  - apps/*
+
+# Publishing from CI needs neither script; see docs/RELEASING.md.
+allowBuilds:
+  '@vscode/vsce-sign': false
+  keytar: false

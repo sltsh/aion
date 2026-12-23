@@ -20,10 +20,10 @@
     "build": "tsc -p tsconfig.build.json && node dist/build.js",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepack": "npm run build"
+    "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@sltsh/aion-tokens": "1.6.0"
+    "@sltsh/aion-tokens": "workspace:*"
   },
   "repository": {
     "type": "git",

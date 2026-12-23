@@ -79,8 +79,8 @@ uses the continuous form, because bisection needs one.
 ## The gate
 
 ```bash
-npm run verify   # every token, its surface and its ratio; non-zero on any failure
-npm run tables   # the same data as the markdown tables in DESIGN.md
+pnpm run verify   # every token, its surface and its ratio; non-zero on any failure
+pnpm run tables   # the same data as the markdown tables in DESIGN.md
 ```
 
 ## Rules it enforces

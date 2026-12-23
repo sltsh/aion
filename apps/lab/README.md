@@ -4,9 +4,9 @@ Five surfaces, one palette. The lab imports `@sltsh/aion-tokens` directly, so it
 show a colour the extension does not ship.
 
 ```
-npm run dev -w ./apps/lab       # http://localhost:8421
-npm run build -w ./apps/lab     # static output in dist/
-npm test -w ./apps/lab          # focused lab suite
+pnpm --filter ./apps/lab run dev     # http://localhost:8421
+pnpm --filter ./apps/lab run build   # static output in dist/
+pnpm --filter ./apps/lab run test    # focused lab suite
 ```
 
 ## How it works

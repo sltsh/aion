@@ -31,7 +31,7 @@ const next = () => {
 const version = next();
 try {
   writeFileSync(manifest, original.replace(`"version": "${release}"`, `"version": "${version}"`));
-  execFileSync('npx', ['vsce', 'package', '--no-dependencies', '--pre-release'], { cwd: dir, stdio: 'inherit' });
+  execFileSync('pnpm', ['exec', 'vsce', 'package', '--no-dependencies', '--pre-release'], { cwd: dir, stdio: 'inherit' });
 } finally {
   writeFileSync(manifest, original);
 }

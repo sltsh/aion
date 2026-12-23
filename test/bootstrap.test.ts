@@ -18,26 +18,26 @@ const lab = JSON.parse(readFileSync('apps/lab/package.json', 'utf8')) as {
 
 const CONSUMERS = ['packages/css', 'packages/obsidian', 'packages/terminal', 'packages/vscode', 'apps/lab', 'apps/site'];
 
-// `npm run <script> --workspaces` walks the workspaces in declaration order, which starts
-// with the CSS package. A clean checkout has no `packages/tokens/dist`, so every consumer
-// fails to resolve `@sltsh/aion-tokens` unless the token build runs first and by name.
+// `pnpm -r run build` follows the dependency graph, so it builds the token package first by
+// itself. A typecheck builds nothing: a clean checkout has no `packages/tokens/dist`, so every
+// consumer fails to resolve `@sltsh/aion-tokens` unless the token build runs first and by name.
 describe('a clean checkout', () => {
   it('builds the token package before it builds or checks a consumer', () => {
-    for (const script of ['build', 'typecheck'] as const) {
-      expect(root.scripts[script]).toMatch(/^npm run build:tokens &&/);
-    }
-    expect(root.scripts['build:tokens']).toBe('npm run build -w @sltsh/aion-tokens');
+    expect(root.scripts['build']).toMatch(/^pnpm -r /);
+    expect(root.scripts['build']).not.toMatch(/--no-sort|--parallel/);
+    expect(root.scripts['typecheck']).toMatch(/^pnpm run build:tokens &&/);
+    expect(root.scripts['build:tokens']).toBe('pnpm --filter @sltsh/aion-tokens run build');
   });
 
   it('builds the token package after an install, so a bare typecheck resolves', () => {
-    expect(root.scripts['prepare']).toBe('npm run build:tokens');
+    expect(root.scripts['prepare']).toBe('pnpm run build:tokens');
   });
 
   it('prepares generated entries before an isolated site build or typecheck', () => {
-    const prepare = 'npm run build -w @sltsh/aion-tokens && npm run build -w @sltsh/aion-css && npm run build:render -w @sltsh/aion-lab && npm run build:colors -w @sltsh/aion-obsidian';
+    const prepare = 'pnpm --filter @sltsh/aion-tokens run build && pnpm --filter @sltsh/aion-css run build && pnpm --filter @sltsh/aion-lab run build:render && pnpm --filter @sltsh/aion-obsidian run build:colors';
     expect(site.scripts['prebuild']).toBe(prepare);
     expect(site.scripts['pretypecheck']).toBe(prepare);
-    expect(site.dependencies['@sltsh/aion-obsidian']).toBe('*');
+    expect(site.dependencies['@sltsh/aion-obsidian']).toBe('workspace:*');
     expect(obsidian.scripts['build:colors']).toBe('tsc -p tsconfig.build.json');
   });
 
@@ -63,12 +63,12 @@ describe('a clean checkout', () => {
     });
   });
 
-  it('declares the token package as a dependency of every consumer', () => {
+  it('links the token package into every consumer rather than fetching a release', () => {
     for (const directory of CONSUMERS) {
       const manifest = JSON.parse(readFileSync(`${directory}/package.json`, 'utf8')) as {
         dependencies?: Record<string, string>;
       };
-      expect(manifest.dependencies?.['@sltsh/aion-tokens']).toBeDefined();
+      expect(manifest.dependencies?.['@sltsh/aion-tokens']).toBe('workspace:*');
     }
   });
 });

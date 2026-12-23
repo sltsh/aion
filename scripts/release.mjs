@@ -2,8 +2,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { releaseInPane } from './herdr-pane.mjs';
 
-const USAGE = 'usage: npm run release -- <patch|minor|major|X.Y.Z> [--no-push] [--here]\n'
-  + '       npm run release -- watch X.Y.Z [--here]';
+const USAGE = 'usage: pnpm run release <patch|minor|major|X.Y.Z> [--no-push] [--here]\n'
+  + '       pnpm run release watch X.Y.Z [--here]';
 const GATES = ['build', 'typecheck', 'verify', 'test', 'sync:design'];
 // A change here means the native acceptance in PLAN.md no longer covers what ships.
 const THEME_OUTPUTS = ['theme.css', 'packages/vscode/themes'];
@@ -86,7 +86,7 @@ const unreleased = changelog.match(/^## Unreleased\n([\s\S]*?)(?=^## )/m);
 if (!unreleased) stop('CHANGELOG.md has no "## Unreleased" heading above a released version');
 if (unreleased[1].trim() === '') stop('the Unreleased section of CHANGELOG.md is empty; describe the change first');
 
-const touched = ['CHANGELOG.md', 'manifest.json', 'package-lock.json'];
+const touched = ['CHANGELOG.md', 'manifest.json'];
 // The tree was clean when the release began, so every tracked change is the release's own.
 const restore = () => execFileSync('git', ['checkout', '--', '.']);
 
@@ -96,17 +96,13 @@ for (const entry of readdirSync('packages', { withFileTypes: true })) {
   const path = `packages/${entry.name}/package.json`;
   const manifest = readJson(path);
   manifest.version = version;
-  for (const name of Object.keys(manifest.dependencies ?? {})) {
-    if (name.startsWith('@sltsh/aion-') && manifest.dependencies[name] !== '*') manifest.dependencies[name] = version;
-  }
   writeJson(path, manifest);
   touched.push(path);
 }
 writeJson('manifest.json', { ...readJson('manifest.json'), version });
 
-const gatesPass = run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'])
-  && run('node', ['scripts/check-version.mjs', tag])
-  && GATES.every((gate) => !interrupted && run('npm', ['run', gate]));
+const gatesPass = run('node', ['scripts/check-version.mjs', tag])
+  && GATES.every((gate) => !interrupted && run('pnpm', ['run', gate]));
 if (!gatesPass || interrupted) {
   restore();
   stop(`${interrupted ? 'interrupted' : 'a gate failed'}; the version files are restored`);
@@ -141,7 +137,7 @@ if (!run('git', ['push', '--set-upstream', 'origin', `HEAD:refs/heads/${branch}`
   stop('the push was rejected; the release commit is undone');
 }
 report(`PUSHED ${branch} at ${sha.slice(0, 7)}. Merging its pull request into main publishes ${version}.`);
-console.log(`Then watch publishing with: npm run release -- watch ${tag}`);
+console.log(`Then watch publishing with: pnpm run release watch ${tag}`);
 
 // CI creates the tag once the gates pass on main, a few minutes after the merge.
 async function taggedCommit() {

@@ -76,8 +76,8 @@ versions remain immutable, so corrections require a new release.
 Build and install the current extension locally:
 
 ```bash
-npm ci
-npm run pack:dev
+pnpm install
+pnpm run pack:dev
 ```
 
 In VS Code, choose **Extensions: Install from VSIX**, select the package generated under
@@ -86,7 +86,7 @@ In VS Code, choose **Extensions: Install from VSIX**, select the package generat
 To inspect or tune the scheme in the lab:
 
 ```bash
-npm run dev -w ./apps/lab
+pnpm --filter ./apps/lab run dev
 ```
 
 ## Validation and acceptance
@@ -95,11 +95,11 @@ The emitted colours, contrast floors, composited reading states, generated theme
 and package exports are covered by the repository gates:
 
 ```bash
-npm run build
-npm run verify
-npm test
-npm run typecheck
-npm run sync:design
+pnpm run build
+pnpm run verify
+pnpm test
+pnpm run typecheck
+pnpm run sync:design
 ```
 
 Those checks validate the calculated and browser-previewed palette. The packaged Light

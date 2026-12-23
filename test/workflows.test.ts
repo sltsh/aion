@@ -199,27 +199,27 @@ describe('npm publication', () => {
   });
 
   it.each([
-    { mode: 'missing', expected: ['publish -w ./packages/tokens --tag latest', 'publish -w ./packages/css --tag latest'], success: true },
-    { mode: 'tokens-exist', expected: ['publish -w ./packages/css --tag latest'], success: true },
+    { mode: 'missing', expected: ['--filter ./packages/tokens publish --tag latest --no-git-checks', '--filter ./packages/css publish --tag latest --no-git-checks'], success: true },
+    { mode: 'tokens-exist', expected: ['--filter ./packages/css publish --tag latest --no-git-checks'], success: true },
     { mode: 'registry-error', expected: [], success: false },
-    { mode: 'publish-error', expected: ['publish -w ./packages/tokens --tag latest'], success: false },
+    { mode: 'publish-error', expected: ['--filter ./packages/tokens publish --tag latest --no-git-checks'], success: false },
   ])('handles $mode without publishing unintended packages', ({ mode, expected, success }) => {
     const directory = mkdtempSync(join(tmpdir(), 'aion-npm-step-'));
     try {
-      const executable = join(directory, 'npm');
+      const executable = join(directory, 'pnpm');
       const log = join(directory, 'calls');
       writeFileSync(log, '');
       writeFileSync(executable, `#!/bin/bash
 if [ "$1" = view ]; then
   if [ "$MODE" = registry-error ]; then
-    echo '{"error":{"code":"E503"}}'
+    echo '{"error":{"code":"ERR_PNPM_FETCH_503"}}'
     exit 1
   fi
   if [ "$MODE" = tokens-exist ] && [[ "$2" == *aion-tokens* ]]; then
     echo '"0.3.0"'
     exit 0
   fi
-  echo '{"error":{"code":"E404"}}'
+  echo '{"error":{"code":"ERR_PNPM_PACKAGE_NOT_FOUND"}}'
   exit 1
 fi
 printf '%s\\n' "$*" >> "$CALLS"
