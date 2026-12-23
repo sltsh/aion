@@ -33,15 +33,11 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: '24'
-          cache: npm
-
-      - name: Use npm with trusted publishing support
-        run: npm install --global npm@11.17.0
-
-      - run: npm ci
+          runtime: node@24
+          cache: true
+          require-lockfile: true
 
       - name: The tag and every package agree on the version
         run: node scripts/check-version.mjs "$TAG"
@@ -56,19 +52,19 @@ jobs:
           fi
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Contrast gate
-        run: npm run verify
+        run: pnpm run verify
 
       - name: Test
-        run: npm test
+        run: pnpm test
 
       - name: Sync DESIGN.md
-        run: npm run sync:design
+        run: pnpm run sync:design
 
       - name: Generated files match the tag
         run: |
@@ -80,10 +76,10 @@ jobs:
           fi
 
       - name: Package the extension
-        run: npm run package -w ./packages/vscode -- ${{ steps.channel.outputs.flag }}
+        run: pnpm --filter ./packages/vscode run package ${{ steps.channel.outputs.flag }}
 
       - name: Prepare the release assets
-        run: npm run assets --workspaces --if-present
+        run: pnpm -r run assets
 
       - name: List the release assets
         id: assets
@@ -105,8 +101,8 @@ jobs:
 
       - name: Check npm packages
         run: |
-          npm publish -w @sltsh/aion-tokens --dry-run
-          npm publish -w @sltsh/aion-css --dry-run
+          pnpm --filter @sltsh/aion-tokens publish --dry-run --no-git-checks
+          pnpm --filter @sltsh/aion-css publish --dry-run --no-git-checks
 
       - name: Publish npm packages
         if: ${{ !inputs.dry_run }}
@@ -118,10 +114,10 @@ jobs:
           for package in tokens css; do
             name=$(node -p "require('./packages/$package/package.json').name")
             version=$(node -p "require('./packages/$package/package.json').version")
-            if npm view "$name@$version" version --json --registry=https://registry.npmjs.org/ > "$result"; then
+            if pnpm view "$name@$version" version --json --registry=https://registry.npmjs.org/ > "$result"; then
               echo "$name@$version is already published; skipping."
-            elif jq -e '.error.code == "E404"' "$result" > /dev/null; then
-              npm publish -w "./packages/$package" --tag latest
+            elif jq -e '.error.code == "ERR_PNPM_PACKAGE_NOT_FOUND"' "$result" > /dev/null; then
+              pnpm --filter "./packages/$package" publish --tag latest --no-git-checks
             else
               cat "$result"
               exit 1
@@ -133,14 +129,14 @@ jobs:
         working-directory: packages/vscode
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx vsce publish --no-dependencies --skip-duplicate --packagePath aion-*.vsix
+        run: pnpm exec vsce publish --no-dependencies --skip-duplicate --packagePath aion-*.vsix
 
       - name: Publish to Open VSX
         if: ${{ !inputs.dry_run }}
         working-directory: packages/vscode
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: npx ovsx publish --skip-duplicate --packagePath aion-*.vsix
+        run: pnpm exec ovsx publish --skip-duplicate --packagePath aion-*.vsix
 
       # Obsidian downloads the bare manifest.json and theme.css from the release whose tag
       # equals the manifest version, so they ship unzipped beside the bundle.

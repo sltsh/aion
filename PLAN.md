@@ -15,7 +15,7 @@ case and its selection foreground.
 | Task | State | Where |
 |---|---|---|
 | 1. `packages/tokens` — the colour core | **done** | `packages/tokens/test` |
-| 2. The contrast report | **done** | `npm run verify` |
+| 2. The contrast report | **done** | `pnpm run verify` |
 | 3. `packages/vscode` | **done** | `packages/vscode/test/theme.test.ts` |
 | 4. `packages/terminal` | **done** | `packages/terminal/test` |
 | 5. `packages/css` | **done** | `packages/css/test` |
@@ -31,11 +31,11 @@ stale one in a document is a defect this repository has already shipped twice. R
 commands:
 
 ```
-npm run build      every package emits its artefact
-npm test           every workspace, plus the release and bootstrap tests at the root
-npm run typecheck   strict, noUncheckedIndexedAccess, noUnusedLocals
-npm run verify     the contrast gate; the last line prints the counts
-npm run sync:design  regenerates every generated table from the emitter
+pnpm run build        every package emits its artefact
+pnpm test             every workspace, plus the release and bootstrap tests at the root
+pnpm run typecheck    strict, noUncheckedIndexedAccess, noUnusedLocals
+pnpm run verify       the contrast gate; the last line prints the counts
+pnpm run sync:design  regenerates every generated table from the emitter
 ```
 
 Green here means the calculation passes. It is not evidence that a native editor renders
@@ -118,7 +118,8 @@ package release.
 
 ```
 aion/
-  package.json            # npm workspaces root
+  package.json            # workspace root; pins the pnpm version
+  pnpm-workspace.yaml     # the workspaces, and which install scripts may run
   DESIGN.md  PLAN.md  README.md  LICENSE  CHANGELOG.md
   manifest.json  theme.css  screenshot.png   # Obsidian reads these from the root
   docs/
@@ -149,8 +150,8 @@ aion/
     site/                 # the public site at https://aion.slt.sh
 ```
 
-TypeScript, `culori` (test only), `vitest`, `vite`. npm workspaces, because this machine
-has npm 11 and no pnpm.
+TypeScript, `culori` (test only), `vitest`, `vite`. pnpm workspaces since 2026-12-23; the dated
+records below name the npm commands that were run at the time.
 
 ---
 
@@ -175,8 +176,8 @@ assertion is what stops the lab advertising a theme the extension does not ship.
 
 ## Task 2 — the contrast report — done
 
-`npm run verify` prints every check, its hex, its surface and its ratio, and exits
-non-zero on any failure. `npm run sync:design` writes every generated table in
+`pnpm run verify` prints every check, its hex, its surface and its ratio, and exits
+non-zero on any failure. `pnpm run sync:design` writes every generated table in
 `DESIGN.md` and the rival tables in both READMEs from the same data, so no hex and no
 ratio in any of those documents is typed by hand. The command prints how many it wrote.
 
@@ -209,7 +210,7 @@ dark theme. The light palette is covered by the same emitted-colour and composit
 calculations. Native light-editor rendering was checked and approved in VS Code on
 2026-09-12 after the final palette, diff, minimap and inline Git blame adjustments.
 
-`npx vsce package --no-dependencies` succeeds and carries the listing icon.
+`pnpm exec vsce package --no-dependencies` succeeds and carries the listing icon.
 
 ## Task 4 — `packages/terminal` — done
 
@@ -575,7 +576,7 @@ reading states in §3.1 of `DESIGN.md`, not every state a renderer can produce.
 
 ## Definition of done for the whole plan
 
-- `npm run verify` exits 0. **Met.**
+- `pnpm run verify` exits 0. **Met.**
 - Every test passes, including the snapshots. **Met.**
 - The `.vsix` installs and both themes render correctly in VS Code. **Met.** Aion was
   checked on 2026-09-05; both themes and the final inline-blame adjustment were checked

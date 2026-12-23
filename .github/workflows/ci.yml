@@ -26,32 +26,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-
-      - run: npm ci
+          runtime: node@${{ matrix.node }}
+          cache: true
+          require-lockfile: true
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Contrast gate
-        run: npm run verify
+        run: pnpm run verify
 
       - name: Test
-        run: npm test
+        run: pnpm test
 
       - name: Sync DESIGN.md
-        run: npm run sync:design
+        run: pnpm run sync:design
 
       - name: Generated files match the commit
         run: |
           if [ -n "$(git status --porcelain)" ]; then
-            echo "::error::A build or sync changed a tracked file. Run 'npm run build && npm run sync:design' and commit the result."
+            echo "::error::A build or sync changed a tracked file. Run 'pnpm run build && pnpm run sync:design' and commit the result."
             git status --porcelain
             git --no-pager diff
             exit 1
@@ -59,7 +58,7 @@ jobs:
 
       - name: Package the extension
         if: matrix.node == '24'
-        run: npm run package -w ./packages/vscode
+        run: pnpm --filter ./packages/vscode run package
 
       - uses: actions/upload-artifact@v4
         if: matrix.node == '24'

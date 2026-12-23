@@ -120,7 +120,7 @@ the default foreground as the background, clears the floor in both directions.
 
 **Badges.** Test runners and linters print status as black text on a colour, `SGR 30` on
 `SGR 41` to `46`. Slot 0 clears 4.5:1 on all twelve chromatic slots, and the gate holds it
-there. Two forms of the badge cannot be held by any palette, and `npm run verify` lists
+there. Two forms of the badge cannot be held by any palette, and `pnpm run verify` lists
 them as information:
 
 - **Bold badges.** VS Code draws bold text in the bright slot by default

@@ -11,8 +11,8 @@ trap 'rm -rf "$TMP"' EXIT
 
 [ -n "$(fc-list "Monaspace Neon")" ] || { echo "Monaspace Neon is not installed" >&2; exit 1; }
 
-npm run build -w packages/vscode --prefix "$ROOT" >/dev/null
-(cd "$ROOT/packages/vscode" && npx --no-install vsce package --no-dependencies -o "$TMP/aion.vsix" >/dev/null)
+pnpm --dir "$ROOT" --filter ./packages/vscode run build >/dev/null
+(cd "$ROOT/packages/vscode" && pnpm exec vsce package --no-dependencies -o "$TMP/aion.vsix" >/dev/null)
 
 # The demo is committed at its baseline, then moved to its working state, so the Explorer and
 # the gutter carry real git decorations: two modified files and one untracked.

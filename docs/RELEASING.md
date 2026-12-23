@@ -31,13 +31,13 @@ The workflow expects the `marketplace` GitHub environment to provide `VSCE_PAT` 
 `OVSX_PAT`; npm publishing uses GitHub Actions OIDC rather than a repository token. Never
 put credentials or account-specific setup details in this document.
 
-Do not approve the `keytar` or `@vscode/vsce-sign` install scripts to work around a local
-failure. CI publishing needs neither.
+Do not approve the `keytar` or `@vscode/vsce-sign` install scripts, which
+`pnpm-workspace.yaml` denies, to work around a local failure. CI publishing needs neither.
 
 The GitHub release carries whatever each package lists in `aion.releaseAssets` in its
-`package.json`, relative to the package. `npm run assets --workspaces --if-present` builds
-them first, and `scripts/release-assets.mjs` fails the run before anything is published if
-a listed file is missing.
+`package.json`, relative to the package. `pnpm -r run assets` builds them first, and
+`scripts/release-assets.mjs` fails the run before anything is published if a listed file is
+missing.
 
 The workflow publishes only these two npm packages, in dependency order. Terminal
 remains a file download and VS Code remains a marketplace extension. Existing npm
@@ -50,25 +50,27 @@ Release from the feature branch once its work is committed and its `## Unrelease
 `CHANGELOG.md` describes it:
 
 ```sh
-npm run release -- patch        # or minor, major, or an exact X.Y.Z
+pnpm run release patch        # or minor, major, or an exact X.Y.Z
 ```
 
 `scripts/release.mjs` is the whole procedure. It stops, changing nothing, if the branch is
 `main` or detached, the tree is dirty, `origin/main` is not an ancestor of the branch,
 `vX.Y.Z` or `X.Y.Z` already exists, or `## Unreleased` is empty. It then moves the
-changelog heading, sets the version in every `packages/*/package.json`, the exact
-`@sltsh/aion-*` dependencies and `manifest.json`, refreshes the lockfile, and runs
-`check-version`, build, typecheck, verify, test and `sync:design`. A failing gate, or a gate
-that changes a file the release does not own, restores the tree and stops. Otherwise it
+changelog heading, sets the version in every `packages/*/package.json` and `manifest.json`,
+and runs `check-version`, build, typecheck, verify, test and `sync:design`. A failing gate, or
+a gate that changes a file the release does not own, restores the tree and stops. Otherwise it
 commits `Release Aion X.Y.Z` and pushes the feature branch, or undoes the commit if the push
 is rejected. `--no-push` stops after the local commit.
+
+Packages depend on each other as `workspace:*`, so a version bump touches neither those
+dependencies nor `pnpm-lock.yaml`. pnpm writes the exact version into what it publishes.
 
 `PUSHED` means the branch is on GitHub; nothing is published. **Merging its pull request
 publishes the version**, with any of GitHub's three merge methods. A squash leaves one line
 under "Commits" in the release notes, so prefer a merge commit. A fix that lands on the branch
 after the release commit belongs in the `## X.Y.Z` section.
 
-Follow the merge with `npm run release -- watch X.Y.Z`, which waits for the tag and ends on
+Follow the merge with `pnpm run release watch X.Y.Z`, which waits for the tag and ends on
 `PUBLISHED` or names the failing run. When something fails:
 
 - CI on `main`: nothing is tagged. Fix `main`, and the next push releases the version.
@@ -89,9 +91,10 @@ script prints a notice when they changed since the previous tag. Rechecking them
 applications, and a new community screenshot for a visual change, belongs to the feature
 branch, before the release.
 
-`scripts/check-version.mjs` compares the tag against every package and the Obsidian
-manifest. `scripts/release-notes.mjs` takes the changelog section and appends the commits
-since the previous tag, grouped by the verb that opens each subject line.
+`scripts/check-version.mjs` compares the tag against every package and the Obsidian manifest,
+and stops on an Aion dependency that is not `workspace:*`. `scripts/release-notes.mjs` takes
+the changelog section and appends the commits since the previous tag, grouped by the verb that
+opens each subject line.
 
 ## The channel
 
@@ -106,7 +109,7 @@ it was built. Do not add `--pre-release` to a publish command.
 ## A rehearsal
 
 Run the workflow by hand from the Actions tab with `dry_run` left on. It runs every gate,
-packages the extension, checks both npm packages with `npm publish --dry-run`, and writes
+packages the extension, checks both npm packages with `pnpm publish --dry-run`, and writes
 the notes. It skips all publishing and GitHub release creation, then uploads the VSIX, the
 Obsidian files, their zip and the notes as an artifact. Use a new tag whose checkout
 includes this workflow; rerunning an old tag uses the old workflow and source.

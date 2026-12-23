@@ -20,5 +20,5 @@ centred on a 256px square of the Dark editor colour `#11151c`, the ground of
 `aion-lockup-horizontal-on-dark.png`. An extension has one icon for every theme, and the pale
 structure disappears on a light page without that ground.
 
-`palette-dark.svg` and `palette-light.svg` are not artwork: `npm run sync:design` writes
+`palette-dark.svg` and `palette-light.svg` are not artwork: `pnpm run sync:design` writes
 them from the token package, and a test fails if either drifts from the emitter.

@@ -43,7 +43,7 @@ export function docsSurface(): string {
           Every other package reads that one module.</p>
 
         <p>A colour in Aion is a triple of lightness, chroma and hue. The emitter turns that
-          triple into sRGB for each target, and <code>npm run verify</code> decides whether
+          triple into sRGB for each target, and <code>pnpm run verify</code> decides whether
           the result is allowed to ship. A value that fails the gate is not a style
           question; it does not build.</p>
 
@@ -85,7 +85,7 @@ export function docsSurface(): string {
         <ol class="prose-list">
           <li>Add the OKLCH triple to <code>packages/tokens/src/palette.ts</code>.</li>
           <li>Pair the foreground with its own background in a test.</li>
-          <li>Run <code>npm run verify</code>, then <code>npm run sync:design</code>.</li>
+          <li>Run <code>pnpm run verify</code>, then <code>pnpm run sync:design</code>.</li>
         </ol>
 
         <p class="prose-foot">Next: <a href="#">Contrast ${icons.chevron}</a></p>

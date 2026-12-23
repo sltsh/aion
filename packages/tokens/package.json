@@ -19,13 +19,12 @@
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "verify": "npm run build && node dist/verify.js",
-    "tables": "npm run build && node dist/verify.js --markdown",
-    "prepack": "npm run build"
+    "verify": "pnpm run build && node dist/verify.js",
+    "tables": "pnpm run build && node dist/verify.js --markdown",
+    "prepack": "pnpm run build"
   },
   "devDependencies": {
     "@types/culori": "^4.0.1",
-    "@types/node": "^26.4.1",
     "culori": "^4.0.1"
   },
   "repository": {

@@ -5,19 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "npm run build -w @sltsh/aion-tokens && npm run build -w @sltsh/aion-css && npm run build:render -w @sltsh/aion-lab && npm run build:colors -w @sltsh/aion-obsidian",
+    "prebuild": "pnpm --filter @sltsh/aion-tokens run build && pnpm --filter @sltsh/aion-css run build && pnpm --filter @sltsh/aion-lab run build:render && pnpm --filter @sltsh/aion-obsidian run build:colors",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "pretypecheck": "npm run build -w @sltsh/aion-tokens && npm run build -w @sltsh/aion-css && npm run build:render -w @sltsh/aion-lab && npm run build:colors -w @sltsh/aion-obsidian",
+    "pretypecheck": "pnpm --filter @sltsh/aion-tokens run build && pnpm --filter @sltsh/aion-css run build && pnpm --filter @sltsh/aion-lab run build:render && pnpm --filter @sltsh/aion-obsidian run build:colors",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@shikijs/langs": "4.8.2",
-    "@sltsh/aion-css": "*",
-    "@sltsh/aion-lab": "*",
-    "@sltsh/aion-obsidian": "*",
-    "@sltsh/aion-tokens": "*",
+    "@sltsh/aion-css": "workspace:*",
+    "@sltsh/aion-lab": "workspace:*",
+    "@sltsh/aion-obsidian": "workspace:*",
+    "@sltsh/aion-tokens": "workspace:*",
     "shiki": "4.8.2"
   }
 }

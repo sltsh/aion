@@ -24,13 +24,13 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && npm run build:render",
+    "build": "vite build && pnpm run build:render",
     "build:render": "tsc -p tsconfig.render.json && mkdir -p dist/render && cp src/render/editor.css dist/render/editor.css",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@sltsh/aion-tokens": "*"
+    "@sltsh/aion-tokens": "workspace:*"
   }
 }
