@@ -2,7 +2,7 @@
   "name": "aion-theme",
   "displayName": "Aion Theme",
   "description": "Your code is the deepest thing on the screen. A dark and light theme with familiar syntax colours, readable comments, gold accents and no italics.",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "type": "module",
   "publisher": "sltsh",

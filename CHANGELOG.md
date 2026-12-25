@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.6.1
+
 ### Changed
 
 - Contributing: the repository uses pnpm instead of npm. Run `pnpm install`, then the same scripts
