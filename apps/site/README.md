@@ -43,11 +43,16 @@ the seam recolours it on the way across. Both layers always show the same positi
 the two takes focus at a time. `src/scroll.ts` turns on smooth scrolling for one jump, when a link
 on the page is pressed, so the Tab key and the back button still move at once.
 
-`src/render/scenes.ts` holds one picture per app: a capture of the app running Aion, or a drawing
-where no capture was possible. Each app is one panel: its name, its button, then its window, on the
-same plain ground. Panels beside each other share their rows, so their windows start on one line.
-The app's accent stays on its button. `src/pictures.ts` loads a capture's other scheme once the
-capture is in view, so the switch has it ready. `src/styles/pictures.css` is the only sheet that may round a
+`src/apps.ts` lists the apps with their steps, and `src/render/install.ts` writes every one into the
+page. The heading of the install section names one app; `src/picker.ts` turns it into a button that
+swaps the panel for a list of all of them, with a search field. Choosing an app shows its steps and
+puts it in the address, so `/#ghostty` opens on Ghostty. Without JavaScript there is no list, and
+every app's steps stand one under another.
+
+`src/render/scenes.ts` holds the pictures beside the steps: captures of VS Code, Obsidian, T3 Code
+and Ovis running Aion, and drawings that apps of one kind share. An accent stays on the button.
+`src/pictures.ts` loads a capture's other scheme once the capture is in view, so the switch has it
+ready. `src/styles/pictures.css` is the only sheet that may round a
 corner or cast a shadow, because it shows other software as it looks.
 
 The site reads emitted CSS tokens, lab palette variables and Obsidian exports, and no source file
@@ -63,7 +68,7 @@ Archivo and Monaspace Neon are bundled WOFF2 assets. Archivo's Latin variable su
 weight 100–900 and width 62–125%; verify actual glyph rendering when replacing it.
 Wordmarks live in `public`, with original artwork in `assets`. The inline SLT mark stays dark
 in both hero layers. `public/aion-vscode*.webp` are the root `screenshots/vscode-*.png`, made
-smaller for the VS Code tile. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` and
+smaller for the VS Code picture. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` and
 `aion-ovis-phone*` are captures of the running apps at twice their size, dark and light: Obsidian
 1.16.2 and T3 Code 0.1.17 with made-up projects and no accounts, and the public Ovis demo, each with
 the theme file from this repository. Take them again when a theme changes. The terminal, the Open VSX
@@ -74,10 +79,10 @@ and wordmark are reserved brand assets and not covered by this repository's MIT 
 redraw or recolour them.
 
 The Vite plugin serves the files listed in `packages/terminal/ports.json` during development and
-emits identical bytes under `/downloads/`. An app with a tile links its file there; every other app
-is a row in the list below the tiles, which needs no change here when a port is added. The line above
-the tiles names some of those apps and links to the list, because the tiles are several
-screens tall.
+emits identical bytes under `/downloads/`. An app in `src/apps.ts` names its entry there and gets its
+downloads and its guide from it. A port without an app still shows up in the list with both, so a new
+one needs no change here until its steps are written. Every command the site offers to copy has to
+stand in a README too, and a test looks for it.
 `released` selects published installation copy or local-build instructions; tests cover both.
 The public theme follows the system until a visitor chooses a scheme, then shares that choice
 between pages and tabs. Clipboard controls enhance selectable installation commands.
@@ -110,6 +115,8 @@ drawn code, and the seam's handle covers no control and is gone at phone widths.
 - `splash-*`, `intro-*`: skipping, replay on reload and not on back or forward, a blocked client,
   and dropped frames. Only Firefox asserts the frames; its headless compositor drops 4 to 6.
 - `resize-*`: a resize or a late font starts no motion and moves nothing afterwards.
+- `picker-*`: the list of apps, its search, the keyboard, a link to one app and a search that finds
+  nothing.
 - `keyboard-*`, `no-js-*`, `forced-colours`, `copy`, `links-and-downloads`, `pointer-feedback`,
   `old-palette-address`, `touch-scroll`.
 

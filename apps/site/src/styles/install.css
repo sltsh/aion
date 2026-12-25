@@ -1,21 +1,22 @@
 .install { padding: 144px var(--site-gutter) 0; scroll-margin-top: -72px; }
-.install h2 { padding-bottom: 20px; }
-/* The apps without a picture come after seven tall panels, so they are named before them too. */
-.also { max-width: 60ch; padding-bottom: 52px; font-size: 18px; line-height: 1.5; color: var(--n-text-secondary); }
-.also a { text-decoration-color: var(--n-border); text-underline-offset: 4px; }
-/* The panels measure themselves in cqi, so a picture can be as tall as the window in it needs. */
-.apps { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; }
-/*
- * One panel per app: its name, its button and its window stand on the same ground, name first, so
- * there is never a question of which picture a name belongs to. The two rows are shared with the
- * panel beside it, so neighbouring windows start and end on one line.
- * The ground is a plain step away from both the page and the windows. An app's own colour stays on
- * its button, where it cannot be taken for a part of the app.
- */
-.app { --site-mat: 40px; grid-column: span 6; grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 32px; padding: 36px var(--site-mat) var(--site-mat); overflow: hidden; background: var(--n-input); }
-.app-vscode, .app-openvsx { grid-column: span 7; }
-.app-obsidian, .app-terminal { grid-column: span 5; }
-.app-css { grid-column: 1 / -1; }
+/* The heading is the control: it names the app, and pressing the name opens the list. */
+.install h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .28em; padding-bottom: 40px; }
+.install h2 .theme-image { align-self: center; }
+.pick { display: inline-flex; align-items: center; gap: .3em; max-width: 100%; padding: .16em .32em .2em .36em; background: var(--n-input); box-shadow: inset 0 0 0 1px var(--n-border); color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
+.pick b { font-weight: inherit; }
+.pick .icon { width: .52em; height: .52em; color: var(--a-gold-line); stroke-width: 2.6; }
+.pick[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.pick-all { display: none; }
+
+/* The list and the steps take turns in one place, on the same ground. */
+.stage, .picker { min-height: clamp(560px, 40vw, 720px); padding: 40px; background: var(--n-input); }
+.stage { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; overflow: hidden; }
+.stage-steps { min-width: 0; }
+.stage-view { position: relative; min-width: 0; }
+.stage-view > div { position: absolute; inset: 0; }
+.stage-view > div:not([data-on], [data-leaving]), .how:not([data-on]), .how h3 { display: none; }
+.stage-view > [data-arriving] { z-index: 1; }
+
 [data-hue="blue"] { --site-fill: var(--a-blue-fill); --site-on: var(--a-blue-on-fill); }
 [data-hue="violet"] { --site-fill: var(--a-violet-fill); --site-on: var(--a-violet-on-fill); }
 [data-hue="green"] { --site-fill: var(--a-green-fill); --site-on: var(--a-green-on-fill); }
@@ -24,40 +25,100 @@
 [data-hue="teal"] { --site-fill: var(--a-teal-fill); --site-on: var(--a-teal-on-fill); }
 [data-hue="copper"] { --site-fill: var(--a-copper-fill); --site-on: var(--a-copper-on-fill); }
 
+/* A link to one app stops at the heading above its steps. */
+.how { display: grid; align-content: start; gap: 24px; min-width: 0; scroll-margin-top: 210px; }
+.how-get { display: flex; flex-wrap: wrap; gap: 12px; }
+.how .cut-button { min-height: 48px; padding: 0 20px; font-size: 16px; }
+.how .cut-button::after { inset: auto 20px 10px; }
+.how .is-second { background: var(--n-hover); color: var(--n-text-primary); }
+.how ol { display: grid; gap: 22px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.how li { min-width: 0; font-size: 17px; line-height: 1.5; }
+.step { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.step p { max-width: 48ch; text-wrap: pretty; }
+.how pre { margin: 8px 0 0; padding: 14px 16px; overflow-x: auto; background: var(--n-editor); border: 0; font: 400 14px/1.7 var(--site-mono); scrollbar-width: thin; }
+.how pre:focus-visible { outline-offset: 0; }
+.how-more, .missing p, .picker-none p { font-size: 16px; color: var(--n-text-secondary); }
+.how-more a, .missing a, .picker-none a { text-decoration-color: var(--n-border); text-underline-offset: 4px; }
 
-.app-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 20px 24px; }
-.app h3 { grid-column: 1 / -1; font-size: clamp(28px, 3vw, 54px); font-weight: 800; font-stretch: var(--site-wide); line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
-.app-head p { align-self: center; max-width: 46ch; font-size: 15px; line-height: 1.45; color: var(--n-text-secondary); }
-.app-head p a { white-space: nowrap; text-decoration-color: var(--n-border); text-underline-offset: 4px; }
-.app .cut-button { align-self: start; justify-self: start; min-height: 46px; padding: 0 20px; font-size: 16px; }
-.app .cut-button::after { inset: auto 20px 10px; }
+/* Both labels share a cell, so the button keeps its width while it confirms. */
+.copy { display: grid; flex: none; min-height: 44px; margin-bottom: -8px; font: 600 15px/1 var(--site-sans); color: var(--n-text-secondary); }
+.copy:disabled { display: none; }
+.copy span { grid-area: 1 / 1; justify-self: end; display: inline-flex; align-items: center; gap: 7px; }
+.copy .icon { width: 15px; height: 15px; }
+.copy-done, .copy[data-copied] .copy-label { visibility: hidden; }
+.copy[data-copied] .copy-done { visibility: visible; }
 
-/* The apps without a picture: a plain list, so the panels above stay the first thing to choose from. */
-.more-title { margin-top: 88px; scroll-margin-top: 96px; font-size: clamp(22px, 2vw, 30px); font-weight: 800; font-stretch: var(--site-wide); line-height: 1.1; letter-spacing: -.02em; }
-.more-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; margin-top: 28px; }
-.more-apps li { padding: 20px 0 22px; border-top: 1px solid var(--n-divider); }
-.more-apps b { font-weight: 700; }
-.more-apps p { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; font-size: 15px; color: var(--n-text-secondary); }
-/* Tall enough for a thumb without pushing the rows apart. */
-.more-apps a { padding: 6px 0; text-decoration-color: var(--n-border); text-underline-offset: 4px; }
+.picker-field { position: relative; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--n-border); }
+.picker-field .icon { width: 24px; height: 24px; color: var(--n-text-secondary); }
+.picker-field input { width: 100%; min-width: 0; height: 64px; padding: 0; background: none; border: 0; border-radius: 0; outline: 0; color: inherit; font: 600 24px/1 var(--site-sans); caret-color: var(--a-gold-line); }
+.picker-field input::placeholder { color: var(--n-text-secondary); font-weight: 400; opacity: 1; }
+.picker-field:focus-within { border-color: var(--a-gold-line); box-shadow: inset 0 -1px 0 var(--a-gold-line); }
+.picker-kind { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 32px; padding: 14px 0; border-top: 1px solid var(--n-divider); }
+.picker-field + .picker-kind { border-top: 0; }
+.picker-kind p { padding-top: 11px; font-size: 16px; line-height: 26px; color: var(--n-text-secondary); }
+.picker-kind ul { display: flex; flex-wrap: wrap; gap: 0 32px; }
+.picker-kind a { position: relative; display: flex; align-items: center; min-height: 48px; font-size: 22px; font-weight: 700; font-stretch: var(--site-wide); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.picker-kind a:focus-visible { outline-offset: 0; }
+/* Gold marks the app on show, or while someone types, the one the Enter key takes. */
+.picker-kind a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--a-gold-line); transform: scaleX(0); transform-origin: left; }
+.picker-kind a[aria-current]::after, .picker-kind a[data-best]::after { transform: none; }
+.picker:has([data-best]) a[aria-current]:not([data-best])::after { transform: scaleX(0); }
+.picker-none { padding-top: 32px; }
+.picker-none b { display: block; font-size: 24px; font-weight: 800; font-stretch: var(--site-wide); line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.picker-none p { max-width: 62ch; margin-top: 14px; font-size: 18px; text-wrap: pretty; }
 
-@media (hover: hover) { .also a:hover, .more-apps a:hover { color: var(--n-text-primary); text-decoration-color: var(--a-gold-line); } }
-@media (hover: hover) { .app-head p a:hover { text-decoration-color: var(--a-gold-line); } }
-@media (max-width: 1100px) {
-  .apps { gap: 24px; }
-  .app, .app-vscode, .app-obsidian, .app-terminal, .app-openvsx { --site-mat: 28px; grid-column: span 6; row-gap: 24px; padding-top: 28px; }
-  .app-css { grid-column: 1 / -1; }
+/* On the columns of the panel above. */
+.missing { display: grid; grid-template-columns: 5fr 7fr; gap: 12px 48px; padding: 36px 40px 0; }
+.missing h3 { font-size: 24px; font-weight: 800; font-stretch: var(--site-wide); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.missing p { max-width: 62ch; text-wrap: balance; }
+/* The list gives the same advice when it finds nothing. */
+.install:has(.picker-none:not([hidden])) .missing { display: none; }
+
+@keyframes panel-in { from { clip-path: polygon(0 0, 0 0, -45% 100%, -45% 100%); } to { clip-path: polygon(0 0, 145% 0, 100% 100%, -45% 100%); } }
+/* Behind a diagonal edge, the way the hero changes scheme. The margin leaves room for the shadow of a window. */
+@keyframes picture-in { from { clip-path: polygon(-60px -60px, -60px -60px, -60px calc(100% + 60px), -60px calc(100% + 60px)); } to { clip-path: polygon(-60px -60px, calc(145% + 60px) -60px, calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .picker { animation: panel-in calc(var(--site-scene) / 2) var(--site-ease); }
+  .stage-view > [data-arriving] { animation: picture-in var(--site-scene) var(--site-ease); }
+  .pick .icon, .picker-kind a::after { transition: transform var(--site-feedback) var(--site-ease); }
 }
-@media (max-width: 900px) {
-  .app { --site-mat: 20px; padding-top: 24px; }
-  .app h3 { font-size: clamp(26px, 7.2vw, 34px); }
-  .app-head { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (hover: hover) {
+  .pick:hover, .how .is-second:hover { background: var(--n-hover); }
+  .copy:hover { color: var(--n-text-primary); }
+  .picker-kind a:hover::after { transform: none; }
+  .how-more a:hover, .missing a:hover, .picker-none a:hover { color: var(--n-text-primary); text-decoration-color: var(--a-gold-line); }
+}
+/* No list without a client to work it: every app's steps stand one under another. */
+@media (scripting: none) {
+  .pick, .install .stage-view { display: none; }
+  .pick-all { display: inline; }
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .stage-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 64px 48px; }
+  .install .how { display: grid; scroll-margin-top: 24px; }
+  .install .how h3 { display: block; font-size: 24px; font-weight: 800; font-stretch: var(--site-wide); line-height: 1.2; }
+}
+@media (max-width: 1100px) {
+  .stage, .picker { min-height: 0; padding: 28px; }
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 420px; gap: 32px; }
+  .picker-kind { grid-template-columns: 180px minmax(0, 1fr); }
+  .missing { padding: 28px 28px 0; }
 }
 @media (max-width: 760px) {
   .install { padding-top: 96px; scroll-margin-top: -48px; }
-  .install h2 { padding-bottom: 16px; }
-  .also { padding-bottom: 36px; font-size: 17px; }
-  .apps { gap: 20px; grid-template-columns: minmax(0, 1fr); }
-  .install .app { grid-column: auto; }
-  .more-title { margin-top: 64px; }
+  .install h2 { padding-bottom: 28px; }
+  .stage, .picker { padding: 20px; }
+  .stage { grid-template-rows: auto 340px; }
+  .picker { padding-top: 8px; }
+  .picker-field { gap: 12px; }
+  .picker-field input { height: 56px; font-size: 20px; }
+  .picker-kind { grid-template-columns: minmax(0, 1fr); padding: 14px 0 8px; }
+  .picker-kind p { padding: 0; font-size: 15px; line-height: 20px; }
+  .picker-kind ul { gap: 0 18px; }
+  .picker-kind a { min-height: 44px; font-size: 17px; }
+  .picker-none p { font-size: 17px; }
+  .missing { grid-template-columns: minmax(0, 1fr); padding: 28px 20px 0; }
+}
+@media (max-width: 360px) {
+  .how .cut-button { padding: 0 14px; }
+  .how .cut-button::after { inset-inline: 14px; }
 }

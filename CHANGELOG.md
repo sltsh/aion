@@ -18,7 +18,10 @@ the versions follow Semantic Versioning.
 
 ### Changed
 
-- Site: the install section names the further terminals before the pictures and links to their list.
+- Site: the install section shows one app at a time. Press its name in the heading to search every app
+  Aion supports, then copy the steps or download the files. Each app has its own link, such as
+  `https://aion.slt.sh/#ghostty`.
+- Site: a search for an app Aion has no theme for says so and names the shared formats to try.
 - Porting guide: the terminal section gives the text, caret and selection colours Aion's own terminal
   files use. It used to ask for a brighter default text.
 - Site: the Windows Terminal download is named `aion-windows-terminal.json`. The old address,

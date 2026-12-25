@@ -485,6 +485,10 @@ Open work, in the order it unblocks the rest:
       on every match but the current one) read faint in the 1.2.0 check. Not pressing: it
       sits at three quarters of the selection, so a louder one needs the selection raised
       with it or an exception to that rule.
+- [ ] **Ask for a port from the site.** The install section already says when Aion has no theme for an
+      app. Let the visitor send that name in. The site is static, so the smallest version is a link
+      that opens a GitHub issue with the name filled in; a form that needs no GitHub account needs a
+      service to receive it.
 
 ## Order and parallelism
 
@@ -755,15 +759,19 @@ file clears the field's undo history. On about 2,000 real source files the guess
 
 ## App themes on the site — 2026-12-25
 
-The apps without a picture stand under seven tall panels, about three screens down on a desktop and
-five on a phone, so nothing near the heading said that Ghostty or kitty was covered. A line under the
-heading now names five of them and links to the list, and the list is titled "More terminals and
-tools". The page metadata names the new terminals too.
+The section had seven tall panels and a list below them, so nothing near the heading said that Ghostty
+or kitty was covered. Of three designs, the owner chose one panel with the app's name in the heading as
+the control, and asked for a better list than the browser's own. The list takes the panel's place, all
+23 entries grouped by kind, with a search field. A search that finds nothing points to Base16, Base24,
+`.tmTheme` and the porting guide.
 
-**Browser:** the 27 cases for pages, links, downloads, the keyboard, the bar, pictures, no JavaScript
-and forced colours passed in Chromium 153, Firefox 155 and WebKit 26.6. The editor, switch, intro and
-resize cases were not run, because nothing they cover changed. The section was also looked at in both
-schemes at 1440 and 390px. Owner visual approval is not recorded.
+App icons were looked at and left out. Simple Icons has a usable one for twelve of the 23. It has none
+for VS Code or Windows Terminal, its "Delta" is the airline, and its kitty icon is GPL-3.0. Microsoft's
+brand page rules out the VS Code icon for promoting another product.
+
+**Browser:** every case passed, 73 in Chromium 153 and 71 each in Firefox 155 and WebKit 26.6. All 23
+entries were also opened at six widths from 1920 to 320px in Chromium, with nothing cut off. No real
+phone was used. Owner visual approval is not recorded.
 
 The Tinty steps in `packages/terminal/README.md` were run with Tinty 0.35.0 for Base16 and Base24 in
 both schemes, and it refused a scheme that does not exist.

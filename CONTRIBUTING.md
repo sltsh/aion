@@ -58,7 +58,9 @@ An app that takes a theme file is one entry in `packages/terminal/src/ports.ts`:
    give that app a broken file too, to see that it complains.
 4. Add a heading with the port's name and its steps to `packages/terminal/README.md`. For a
    terminal, add a reader to `test/terminals.test.ts`.
-5. Run `pnpm run build` and `pnpm run sync:design`, and commit what they write.
+5. Add the app and those steps to `apps/site/src/apps.ts`. Without that the site still lists the port,
+   with its downloads and a link to the guide.
+6. Run `pnpm run build` and `pnpm run sync:design`, and commit what they write.
 
 The download on the site, the file on the GitHub release and the tables in the READMEs follow from
 the entry. A palette change needs no step here: the build rewrites every port, and CI fails when a

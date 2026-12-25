@@ -161,7 +161,7 @@ describe('the page', () => {
   for (const released of [true, false]) it(`leads through its sections in order, released=${released}`, () => {
     const html = landing({ released });
     expect([...html.matchAll(/<h[12]\b[^>]*>(.*?)<\/h[12]>/gs)].map((match) => spoken(match[1]!))).toEqual([
-      CONTENT.hero.headline.join(' '), CONTENT.palette.title, CONTENT.install.title, CONTENT.why.title, CONTENT.how.title, CONTENT.close.title,
+      CONTENT.hero.headline.join(' '), CONTENT.palette.title, `${CONTENT.install.title} ${CONTENT.install.every}VS Code`, CONTENT.why.title, CONTENT.how.title, CONTENT.close.title,
     ]);
     for (const id of [...SHELL.nav.map((link) => link.id), 'why']) expect(html.match(new RegExp(` id="${id}"`, 'g')), id).toHaveLength(1);
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]); expect(new Set(ids).size).toBe(ids.length);
@@ -189,7 +189,7 @@ describe('the page', () => {
       expect(links.map((match) => [match[1], spoken(match[2]!)])).toEqual(SHELL.nav.map(({ id, label }) => [id, label]));
       expect(links[0]![2]).toContain('word-logo'); expect(part.match(/class="theme-image/g)).toHaveLength(1);
     }
-    expect(landing(FLAGS)).toMatch(/<h2 id="install-title">One <span class="theme-image word-logo">/);
+    expect(landing(FLAGS)).toMatch(/<h2 id="install-title"><span class="theme-image word-logo">/);
   });
   it('offers the scheme switch in the header and the bar, once the client can work it', () => {
     expect(renderFooter()).not.toContain('scheme-toggle'); for (const part of [renderHeader('live'), renderBar()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="[^"]+" hidden>/g)).toHaveLength(1);

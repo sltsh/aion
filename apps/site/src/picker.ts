@@ -1,0 +1,104 @@
+import { CONTENT } from './content.js';
+
+export interface PickerEnv {
+  readonly reducedMotion: MediaQueryList;
+  readonly announce: (message: string) => void;
+  /** Whether the visitor came by a link. After a reload the browser puts the page back where it was. */
+  readonly arriving: boolean;
+}
+
+const plain = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** How well a name answers what was typed: 0 is best, and undefined is no answer. */
+export const rank = (name: string, words: string, typed: string): number | undefined => {
+  const full = plain(name), wanted = plain(typed);
+  if (!wanted) return 0;
+  // "VS Code" is also found as "vscode", and "T3Code" as "t3 code".
+  if (full.startsWith(wanted) || full.replaceAll(' ', '').startsWith(wanted.replaceAll(' ', ''))) return 0;
+  if (` ${full}`.includes(` ${wanted}`)) return 1;
+  if (full.includes(wanted)) return 2;
+  return ` ${plain(words)}`.includes(` ${wanted}`) ? 3 : undefined;
+};
+
+/** The heading of the install section opens the list of apps, and the list decides which steps and picture show. */
+export function mountPicker(doc: Document, { reducedMotion, announce, arriving }: PickerEnv): () => void {
+  const view = doc.defaultView!, lifetime = new AbortController(), { signal } = lifetime;
+  const find = <T extends HTMLElement>(selector: string): T => doc.querySelector<T>(selector)!;
+  const section = find('[data-install]'), button = find<HTMLButtonElement>('[data-pick]'), name = find('[data-pick-name]');
+  const panel = find('[data-picker]'), field = find<HTMLInputElement>('[data-picker-field]'), none = find('[data-picker-none]'), stage = find('[data-stage]');
+  const links = [...panel.querySelectorAll<HTMLAnchorElement>('a[data-app]')], kinds = [...panel.querySelectorAll<HTMLElement>('.picker-kind')];
+  const pictures = [...stage.querySelectorAll<HTMLElement>('[data-shows]')];
+  const scroll = (): void => section.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+
+  const filter = (): void => {
+    const typed = field.value.trim();
+    let best: { link: HTMLElement; score: number } | undefined, count = 0;
+    for (const link of links) {
+      const score = rank(link.textContent!, link.dataset['words'] ?? '', typed);
+      link.parentElement!.hidden = score === undefined; link.removeAttribute('data-best');
+      if (score === undefined) continue;
+      count += 1; if (!best || score < best.score) best = { link, score };
+    }
+    for (const kind of kinds) kind.hidden = !kind.querySelector('li:not([hidden])');
+    if (typed) best?.link.setAttribute('data-best', '');
+    const missing = CONTENT.install.none.replace('*', () => typed);
+    none.hidden = count > 0; none.querySelector('b')!.textContent = missing;
+    if (typed) announce(count ? CONTENT.install.matches(count) : missing);
+  };
+  const toggle = (open: boolean): void => {
+    button.setAttribute('aria-expanded', String(open)); panel.hidden = !open; stage.hidden = open;
+    field.value = ''; filter();
+  };
+  const settle = (): void => { for (const picture of pictures) { picture.removeAttribute('data-leaving'); picture.removeAttribute('data-arriving'); } };
+  const show = (id: string): void => {
+    const link = links.find((one) => one.dataset['app'] === id)!, how = doc.getElementById(id)!;
+    name.textContent = link.textContent;
+    for (const one of links) if (one === link) one.setAttribute('aria-current', 'true'); else one.removeAttribute('aria-current');
+    for (const one of stage.querySelectorAll<HTMLElement>('.how')) one.toggleAttribute('data-on', one === how);
+    const from = pictures.find((one) => one.hasAttribute('data-on'))!, to = pictures.find((one) => one.dataset['shows'] === how.dataset['picture'])!;
+    if (from === to) return;
+    settle(); from.removeAttribute('data-on'); to.setAttribute('data-on', '');
+    // The last picture stays underneath until the new one covers it.
+    if (!reducedMotion.matches) { from.setAttribute('data-leaving', ''); to.setAttribute('data-arriving', ''); to.addEventListener('animationend', settle, { once: true, signal }); }
+  };
+  const choose = (id: string): void => {
+    toggle(false); show(id);
+    view.history.replaceState(view.history.state, '', `#${id}`);
+    button.focus({ preventScroll: true });
+  };
+  /** The address names an app: from a link on another site, or from one further down this page. */
+  const follow = (): boolean => {
+    const id = view.location.hash.slice(1);
+    if (!links.some((link) => link.dataset['app'] === id)) return false;
+    toggle(false); show(id); return true;
+  };
+
+  button.addEventListener('click', () => {
+    const open = panel.hidden; toggle(open);
+    if (!open) return;
+    // On a touch screen the focus would bring up the keyboard over the list.
+    if (view.matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true });
+    if (panel.getBoundingClientRect().bottom > view.innerHeight) scroll();
+  }, { signal });
+  field.addEventListener('input', filter, { signal });
+  panel.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); choose(link.hash.slice(1));
+  }, { signal });
+  section.addEventListener('keydown', (event) => {
+    if (panel.hidden || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+    if (event.key === 'Escape') { event.preventDefault(); toggle(false); button.focus({ preventScroll: true }); return; }
+    if (!panel.contains(event.target as Node)) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const stops = [field, ...links.filter((link) => !link.parentElement!.hidden)], at = stops.indexOf(doc.activeElement as HTMLInputElement);
+      event.preventDefault(); stops[Math.min(stops.length - 1, Math.max(0, at + (event.key === 'ArrowDown' ? 1 : -1)))]!.focus();
+    } else if (event.target === field) {
+      const best = links.find((link) => link.hasAttribute('data-best'));
+      if (event.key === 'Enter' && best) { event.preventDefault(); choose(best.dataset['app']!); }
+    } else if (event.key.length === 1 && event.key !== ' ') field.focus();
+  }, { signal });
+  view.addEventListener('hashchange', () => { if (follow()) { announce(`${CONTENT.install.title} ${name.textContent}`); scroll(); } }, { signal });
+  button.disabled = false;
+  if (follow() && arriving) section.scrollIntoView({ behavior: 'instant' });
+  return () => lifetime.abort();
+}
