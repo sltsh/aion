@@ -11,6 +11,8 @@ There are no italics.
 **[Try it on your own code](https://aion.slt.sh)** before you install it. Paste a file into the
 live editor to see it in both themes. The code stays in your browser.
 
+![Aion in VS Code: a TypeScript file in the editor, the Explorer on the left and a passing test run in the terminal panel](https://raw.githubusercontent.com/sltsh/aion/main/screenshots/vscode-dark.png)
+
 ## Works in your editor
 
 | App | How to get Aion |
@@ -65,7 +67,9 @@ washes and integrated-terminal colours, and the light palette is solved separate
 light editor and panel. The [Aion Light guide](https://github.com/sltsh/aion/blob/main/docs/LIGHT.md)
 covers its design and availability.
 
-These are the main colours of the dark theme. The site lists
+![Aion Light in VS Code: a TypeScript file in the editor, the Explorer on the left and a passing test run in the terminal panel](https://raw.githubusercontent.com/sltsh/aion/main/screenshots/vscode-light.png)
+
+The table shows the main colours of the dark theme. The site lists
 [every colour in both](https://aion.slt.sh/#palette).
 
 | | Hex | | | Hex |
