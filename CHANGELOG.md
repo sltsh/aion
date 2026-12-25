@@ -15,11 +15,17 @@ the versions follow Semantic Versioning.
   saturated, because the darker background asks for it.
 - Aion Light: the new colours apply in VS Code, Obsidian, T3 Code, Ovis, CSS and the site, and the
   Light screenshots are retaken.
-- Obsidian: headings and emphasis inside a callout now clear 4.5:1 in Light as well as Dark.
+- Obsidian: a test now holds headings and emphasis inside a callout to 4.5:1 in Light as well as Dark.
+- Site: phones no longer show the handle on the hero's seam. The scheme switch still moves it.
+- Site: on touch screens the intro says "Tap to skip".
 
 ### Added
 
 - Tokens: `LIGHT_CHROMA_CEILING` and `LIGHT_ACCENT_DEPTH`.
+
+### Fixed
+
+- Site: a tap that skips the intro no longer lands in the editor and opens the phone's keyboard.
 
 ## 1.6.1
 

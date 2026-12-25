@@ -80,7 +80,6 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     const actions = base.querySelector<HTMLElement>('.hero-actions');
     const editorTop = editor ? editor.getBoundingClientRect().top - box.top : undefined;
     handleY = editorTop === undefined ? height * 0.6
-      : width <= 600 ? editorTop + 26
       : actions ? (actions.getBoundingClientRect().bottom - box.top + editorTop) / 2 : editorTop - 30;
     handleY = Math.max(60, Math.min(height - 30, handleY));
     svg?.setAttribute('width', String(width)); svg?.setAttribute('height', String(height)); paint();
@@ -156,7 +155,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     const band = target?.closest?.('textarea') ? TEXT_BAND : undefined;
     const box = root.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
     const onTab = Boolean(target?.closest?.('[data-hero-handle]'));
-    if ((width <= 600 && !onTab) || !inGrabBand({ x, y, onTab, pointerType: event.pointerType }, p, width, height, band)) return;
+    if (width <= 600 || !inGrabBand({ x, y, onTab, pointerType: event.pointerType }, p, width, height, band)) return;
     event.preventDefault(); interacted = true; stop();
     drag = { id: event.pointerId, offset: x - (seamGeometry(p, width, height).top - y), samples: [[env.now(), p]] };
     root.setPointerCapture(event.pointerId); root.classList.add('hero-dragging');

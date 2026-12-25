@@ -50,5 +50,6 @@
   .hero-copy { position: relative; top: auto; padding-top: 24px; }
   .hero-headline { font-size: clamp(26px, 8.4vw, 44px); }
   .hero-actions { flex-direction: column; gap: 6px; }
-  .hero-handle span { padding: 14px; }
+  /* A phone is too narrow to keep the handle on the seam, so there only the switch moves it. */
+  .js .hero-handle { display: none; }
 }

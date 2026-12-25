@@ -16,7 +16,7 @@ export const SHELL = {
 
 export const CONTENT = {
   copy: { label: 'Copy', copied: 'Copied', success: 'Copied to clipboard', failed: 'Could not copy. Select and copy the text instead.' },
-  intro: { label: 'Aion syntax colours', wordmark: 'Aion', skip: 'Any key skips' },
+  intro: { label: 'Aion syntax colours', wordmark: 'Aion', skip: 'Any key skips', skipTouch: 'Tap to skip' },
   hero: {
     headline: ['Your code is', 'the deepest thing', 'on the screen.'],
     sub: 'Aion is a free dark and light theme for your editor, terminal and notes.',
