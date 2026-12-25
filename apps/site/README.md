@@ -38,6 +38,8 @@ other tabs. `src/toggle.ts` picks the motion of the switch: the seam crosses the
 on screen, otherwise the page wipes. Once across, the seam comes back from the opposite edge while the
 page below the hero wipes. The switch takes its colours from the hero layer it is in, so
 the seam recolours it on the way across. Both layers always show the same position of its thumb.
+Up to 600px wide there is no seam: the other scheme keeps the top right corner, around the switch, and
+the page always wipes. The wipe has the slope of the corner and ends there.
 
 `src/bar.ts` shows a thin fixed copy of the header once the header has scrolled away. Only one of
 the two takes focus at a time. `src/scroll.ts` turns on smooth scrolling for one jump, when a link
@@ -115,6 +117,8 @@ drawn code, and the seam's handle covers no control and is gone at phone widths.
 
 - `editor-*`: the files, pasted code and its language, typing in 3000 lines, selecting beside the
   seam, a blocked highlighter, and that pasted code causes no request and never runs as markup.
+- `corner-*`: on a phone the other scheme holds the corner with the switch, stays clear of the content,
+  and keeps its place through a change of scheme.
 - `switch-*`, `throw-*`: the scheme switch, its reversal, storage across tabs, the keyboard
   and the drag.
 - `splash-*`, `intro-*`: skipping, replay on reload and not on back or forward, a blocked client,

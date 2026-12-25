@@ -24,6 +24,9 @@ the versions follow Semantic Versioning.
   `https://aion.slt.sh/#ghostty`.
 - Site: a row of whole windows, Obsidian, T3 Code and Ovis, stands above the install section. Press one
   to get its steps.
+- Site: phones show one theme in the hero, with the other in the corner around the theme switch. The
+  switch changes the page in one movement. It used to cross the screen twice and could leave most of
+  the code in the other theme.
 - Site: a visitor whose app is missing can request a port. The link opens a GitHub issue, with the name
   filled in after a search.
 - Porting guide: the terminal section gives the text, caret and selection colours Aion's own terminal

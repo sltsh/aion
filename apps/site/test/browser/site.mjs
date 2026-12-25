@@ -188,7 +188,7 @@ async function engineRun(name) {
         return { apart: pairs.map((s) => { const a = box(near.querySelector(s)), b = box(far.querySelector(s)); return { s, delta: Math.max(...a.map((value, i) => Math.abs(value - b[i]))) }; }).filter((pair) => pair.delta >= 1), weight: headline.fontWeight, stretch: headline.fontStretch, size: box(hero), clip: getComputedStyle(far).clipPath, handle, controls, farIds: far.querySelectorAll('[id], a, button').length };
       });
       assert.deepEqual(hero.apart, [], 'the two layers do not line up'); assert.equal(hero.weight, '800'); assert.equal(hero.stretch, '125%'); assert.equal(hero.farIds, 0);
-      assert.ok(Math.abs(Number([...hero.clip.matchAll(/(-?[\d.]+)px/g)].at(-1)[1]) - hero.size[3]) < .02, 'clip height differs from the hero');
+      if (width > 600) assert.ok(Math.abs(Number([...hero.clip.matchAll(/(-?[\d.]+)px/g)].at(-1)[1]) - hero.size[3]) < .02, 'clip height differs from the hero');
       assert.equal(hero.handle[2] > 0, width > 600, 'the seam handle belongs to screens wider than a phone');
       assert.ok(hero.handle[0] >= 0 && hero.handle[0] + hero.handle[2] <= width + 1, `seam handle leaves the page ${hero.handle}`);
       const covered = hero.controls.filter(({ box: [x, y, w, h] }) => { const [hx, hy, hw, hh] = hero.handle; return hx < x + w - 1 && hx + hw > x + 1 && hy < y + h - 1 && hy + hh > y + 1; });
@@ -290,6 +290,21 @@ async function engineRun(name) {
       const names = await p.locator('[data-picker] a[data-app]').evaluateAll((all) => all.map((link) => link.textContent)), heads = await p.evaluate((all) => { const title = document.querySelector('#install-title'), name = title.querySelector('[data-pick-name]'), pick = title.querySelector('.pick'), text = document.createRange(); return all.map((app) => { name.textContent = app; text.selectNodeContents(name); const box = pick.getBoundingClientRect(), icon = pick.querySelector('.icon').getBoundingClientRect(); return { app, height: Math.round(title.getBoundingClientRect().height), lines: text.getClientRects().length, tall: box.height, over: Math.round(Math.max(box.right, icon.right) - title.getBoundingClientRect().right), clash: text.getBoundingClientRect().right > icon.left }; }); }, names);
       row.measurements = { heads }; assert.ok(names.length > 20); assert.equal(new Set(heads.map(({ height }) => height)).size, 1, 'the heading changes height with the app');
       for (const { app, lines, over, clash, tall } of heads) { assert.equal(lines, 1, `${app} wraps`); assert.ok(over <= 0, `${app} is ${over}px too wide`); assert.ok(!clash, `${app} runs into the arrow`); if (width <= 600) assert.ok(tall >= 44, `${app} is ${tall}px high`); }
+    });
+    // A phone keeps the other scheme in one corner, and the switch takes the page there in one movement.
+    for (const width of [600, 430, 390, 360, 320]) await run(`corner-${width}`, { reducedMotion: 'no-preference', viewport: { width, height: 760 }, hasTouch: true }, async (p, _c, row, capture) => {
+      await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(900);
+      const look = () => p.evaluate(() => {
+        const far = document.querySelector('[data-hero-far]'), hero = document.querySelector('[data-hero]').getBoundingClientRect(), from = Number(document.querySelector('[data-hero-seam]').getAttribute('x1'));
+        const inside = (selector) => { const r = document.querySelector(`[data-hero-base] ${selector}`).getBoundingClientRect(); return { all: r.left - hero.left - (r.bottom - hero.top) >= from, none: r.right - hero.left - (r.top - hero.top) <= from }; };
+        return { from, clip: getComputedStyle(far).clipPath, near: document.querySelector('[data-hero-base]').dataset.theme, far: far.dataset.theme, page: document.documentElement.dataset.theme, switch: inside('.scheme-toggle').all, clear: ['.site-nav a:first-child', '.hero-sub', '.hero-primary', '.hero-editor'].filter((s) => !inside(s).none) };
+      });
+      const before = await look(); await capture(`${row.id}-dark`); assert.equal(before.switch, true, 'the switch is not in the corner'); assert.deepEqual(before.clear, [], 'the corner cuts into the content'); assert.deepEqual([before.near, before.far, before.page], ['dark', 'light', 'dark']);
+      await p.evaluate(() => { window.corners = []; const step = () => { window.corners.push(document.querySelector('[data-hero-far]').style.clipPath); if (window.corners.length < 90) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+      await p.locator('header [data-scheme-toggle]').tap(); await p.waitForFunction(() => window.corners.length === 90 && !document.documentElement.hasAttribute('data-theme-transition'));
+      const after = await look(); await capture(`${row.id}-light`); assert.equal(await p.evaluate(() => new Set(window.corners).size), 1, 'the corner moved'); assert.equal(after.clip, before.clip); assert.deepEqual([after.near, after.far, after.page], ['light', 'dark', 'light']); await consistent(p, 'light');
+      await p.reload(); await settled(p); for (let i = 0; i < 8 && !await p.evaluate(() => document.activeElement.matches('header [data-scheme-toggle]')); i += 1) await p.keyboard.press('Tab');
+      assert.notEqual(await p.evaluate(() => getComputedStyle(document.querySelector('[data-hero-far] .scheme-toggle')).outlineStyle), 'none', 'the corner hides the focus ring'); row.measurements = { before, after };
     });
     await run('picker-wipe', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
       await seen(p); await p.goto(`${base}/#install`); await settled(p); const layers = () => p.locator('[data-shows]').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => e.dataset.shows));

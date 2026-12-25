@@ -785,3 +785,10 @@ from it: choosing an app from the lower part of the list left the heading and th
 screen on a phone; with a script that failed to load, only the steps for VS Code could be read; the site
 tests rejected a port without steps, which the contributing guide allows; and the Shiki steps spoke of
 a release after 1.7.0 as if it were out. Those steps work once that release is on npm.
+
+**Owner check on a phone, same day:** two changes. The heading "Aion for [app]" wrapped for most names on
+a phone; it is now one line for every app at every width. The theme switch flickered in the hero: the
+seam crossed the screen and came back, and further down the hero most of the code ended in the theme
+that was not chosen. A phone now shows one theme with the other in the top right corner, around the
+switch, and the page wipes once. Recorded in emulated Chromium and WebKit only; the owner's phone has
+not confirmed it yet.

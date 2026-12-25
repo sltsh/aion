@@ -33,7 +33,7 @@ Neutral third person (owner, 2026-12-22). Short and plain.
 
 ## Commitments (owner, 2026-12-22)
 
-- Keep the splash intro and the split VS Code hero.
+- Keep the splash intro and the split VS Code hero. On a phone only a corner shows the other theme (owner, 2026-12-25).
 - Drop the wall of measured claims.
 - The palette must not live on a separate page that is hard to find.
 
