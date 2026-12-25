@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.8.0
+
 ### Added
 
 - Theme files for Ghostty, kitty, Alacritty, WezTerm, iTerm2, bat, delta, Sublime Text, Base16 and

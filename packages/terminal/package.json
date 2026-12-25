@@ -1,6 +1,6 @@
 {
   "name": "@sltsh/aion-terminal",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "Aion for terminals and other apps that take a theme file, generated from one registry.",
   "license": "MIT",

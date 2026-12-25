@@ -1,6 +1,6 @@
 {
   "name": "@sltsh/aion-css",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "The Aion colour theme for your own site: dark and light CSS custom properties, a Tailwind v4 @theme block and Shiki themes.",
   "license": "MIT",
   "type": "module",
