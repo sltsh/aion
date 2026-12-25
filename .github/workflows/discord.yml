@@ -1,11 +1,12 @@
 # Posts repository activity to Discord through the DISCORD_WEBHOOK secret, a
-# credential that must never appear in a file. The job reads only the event
-# payload and never checks out code, which keeps pull_request_target safe. release.yml posts
-# its own result: a run that ci.yml starts with the workflow token raises no event here.
+# credential that must never appear in a file. GitHub blocks pull_request_target in public
+# repositories, so this uses pull_request: a pull request from a fork or Dependabot gets no
+# secret and posts nothing. release.yml posts its own result: a run that ci.yml starts with
+# the workflow token raises no event here.
 name: Discord
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
   issues:
     types: [opened, reopened]
@@ -39,7 +40,7 @@ jobs:
           def clip($n): if length > $n then .[0:$n - 1] + "…" else . end;
           def firstline: (. // "") | split("\n")[0];
           .repository.full_name as $repo
-          | (if $event == "pull_request_target" then
+          | (if $event == "pull_request" then
               .pull_request as $pr
               | {title: "\($repo): PR #\($pr.number) \(.action): \($pr.title)", url: $pr.html_url, color: 3447003,
                  description: (($pr.body // "") | clip(300)),
