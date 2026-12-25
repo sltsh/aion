@@ -100,10 +100,9 @@ where an extension asks for the hue by name, and ANSI slot 13.
 
 ## Matching terminal
 
-Windows Terminal can use the dark theme's sixteen ANSI colours too, through a
-[fragment extension](https://github.com/sltsh/aion/blob/main/packages/terminal/README.md) that needs
-no settings edit. Aion Light has its own ANSI set for the integrated terminal, measured on its
-light panel. The Windows Terminal version is dark only.
+Ghostty, kitty, Alacritty, WezTerm, iTerm2 and Windows Terminal can use the same sixteen ANSI
+colours, in Aion and in Aion Light. [Download the file for your
+terminal](https://github.com/sltsh/aion/blob/main/packages/terminal/README.md).
 
 ## What the contrast floor covers
 

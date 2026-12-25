@@ -10,11 +10,21 @@
       "default": "./dist/variables.js"
     },
     "./aion.css": "./css/aion.css",
-    "./aion.theme.css": "./css/aion.theme.css"
+    "./aion.theme.css": "./css/aion.theme.css",
+    "./shiki/aion.json": {
+      "types": "./shiki.d.ts",
+      "default": "./shiki/aion.json"
+    },
+    "./shiki/aion-light.json": {
+      "types": "./shiki.d.ts",
+      "default": "./shiki/aion-light.json"
+    }
   },
   "files": [
     "css",
-    "dist"
+    "dist",
+    "shiki",
+    "shiki.d.ts"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node dist/build.js",
@@ -24,6 +34,9 @@
   },
   "dependencies": {
     "@sltsh/aion-tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "shiki": "4.8.2"
   },
   "repository": {
     "type": "git",
@@ -45,7 +58,9 @@
     "design tokens",
     "dark theme",
     "light theme",
-    "oklch"
+    "oklch",
+    "shiki",
+    "shiki-theme"
   ],
   "homepage": "https://aion.slt.sh"
 }

@@ -978,6 +978,11 @@ draws.
 Windows Terminal ships two ways: a JSON fragment extension, and a `settings.json`
 snippet in the README.
 
+Every other app that takes a theme file is an entry in `packages/terminal/src/ports.ts`. An
+entry holds the generator for each file and the pairs of colours the app paints on each other.
+The build, the tests, the release, the site and the tables of downloads all read that list, so a
+palette change reaches every port in the build that makes it. A port ships both schemes.
+
 ## 11. Light ramp — independent light scheme
 
 The light theme is **tuned separately, not mirrored.** A mirrored ramp does not work:
@@ -1093,7 +1098,7 @@ Consumers use the semantic layer. Changing what "keyword" means is one line.
 
 ## 13. Scope of v1
 
-**In.** Colour. VS Code, Windows Terminal, a CSS layer with custom properties and a
+**In.** Colour. VS Code, Windows Terminal and the other apps in `packages/terminal`, a CSS layer with custom properties and a
 Tailwind v4 `@theme inline` block, the lab, and the public site. §3 counts what the theme sets.
 
 **Out.** Typography, spacing, radius, elevation and motion as shipped tokens. JetBrains

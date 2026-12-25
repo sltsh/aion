@@ -1,0 +1,272 @@
+[
+  {
+    "id": "windows-terminal",
+    "name": "Windows Terminal",
+    "guide": "windows-terminal",
+    "checked": "Windows Terminal, dark only",
+    "files": [
+      {
+        "path": "packages/terminal/fragments/aion.json",
+        "download": "aion-windows-terminal.json",
+        "formerly": "aion.json",
+        "schemes": [
+          "dark",
+          "light"
+        ]
+      },
+      {
+        "path": "packages/terminal/snippets/settings.json",
+        "schemes": [
+          "dark",
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ghostty",
+    "name": "Ghostty",
+    "guide": "ghostty",
+    "checked": "Ghostty 1.4.0",
+    "files": [
+      {
+        "path": "packages/terminal/ghostty/aion",
+        "download": "aion-ghostty",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/terminal/ghostty/aion-light",
+        "download": "aion-light-ghostty",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kitty",
+    "name": "kitty",
+    "guide": "kitty",
+    "checked": "kitty 0.51.1",
+    "files": [
+      {
+        "path": "packages/terminal/kitty/aion.conf",
+        "download": "aion-kitty.conf",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/terminal/kitty/aion-light.conf",
+        "download": "aion-light-kitty.conf",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alacritty",
+    "name": "Alacritty",
+    "guide": "alacritty",
+    "checked": "Alacritty 0.13.2",
+    "files": [
+      {
+        "path": "packages/terminal/alacritty/aion.toml",
+        "download": "aion-alacritty.toml",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/terminal/alacritty/aion-light.toml",
+        "download": "aion-light-alacritty.toml",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wezterm",
+    "name": "WezTerm",
+    "guide": "wezterm",
+    "checked": "WezTerm 20240203",
+    "files": [
+      {
+        "path": "packages/terminal/wezterm/aion.toml",
+        "download": "aion-wezterm.toml",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/terminal/wezterm/aion-light.toml",
+        "download": "aion-light-wezterm.toml",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iterm2",
+    "name": "iTerm2",
+    "guide": "iterm2",
+    "checked": "Not opened in iTerm2 yet",
+    "files": [
+      {
+        "path": "packages/terminal/iterm2/aion.itermcolors",
+        "download": "aion.itermcolors",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/terminal/iterm2/aion-light.itermcolors",
+        "download": "aion-light.itermcolors",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "herdr",
+    "name": "Herdr",
+    "guide": "herdr",
+    "checked": "Herdr 0.9.5",
+    "files": [
+      {
+        "path": "packages/terminal/herdr/aion.toml",
+        "download": "aion-herdr.toml",
+        "schemes": [
+          "dark",
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ovis",
+    "name": "Ovis",
+    "guide": "ovis",
+    "checked": "The Ovis demo",
+    "files": [
+      {
+        "path": "packages/terminal/ovis/aion.json",
+        "download": "aion-ovis.json",
+        "schemes": [
+          "dark",
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t3code",
+    "name": "T3 Code",
+    "guide": "t3-code",
+    "checked": "T3 Code 0.1.17",
+    "files": [
+      {
+        "path": "packages/terminal/t3code/aion.json",
+        "download": "aion-t3code.json",
+        "schemes": [
+          "dark",
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tmtheme",
+    "name": "bat, delta and Sublime Text",
+    "guide": "bat-delta-and-sublime-text",
+    "checked": "bat 0.27.0, delta 0.25.0",
+    "files": [
+      {
+        "path": "packages/terminal/tmtheme/aion.tmTheme",
+        "download": "aion.tmTheme",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/terminal/tmtheme/aion-light.tmTheme",
+        "download": "aion-light.tmTheme",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "base16",
+    "name": "Base16",
+    "guide": "base16-and-base24",
+    "checked": "Tinty 0.35.0",
+    "files": [
+      {
+        "path": "packages/terminal/base16/aion.yaml",
+        "download": "aion-base16.yaml",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/terminal/base16/aion-light.yaml",
+        "download": "aion-light-base16.yaml",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "base24",
+    "name": "Base24",
+    "guide": "base16-and-base24",
+    "checked": "Tinty 0.35.0",
+    "files": [
+      {
+        "path": "packages/terminal/base24/aion.yaml",
+        "download": "aion-base24.yaml",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/terminal/base24/aion-light.yaml",
+        "download": "aion-light-base24.yaml",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shiki",
+    "name": "Shiki",
+    "guide": "shiki",
+    "checked": "Shiki 4.8.2",
+    "files": [
+      {
+        "path": "packages/css/shiki/aion.json",
+        "npm": "@sltsh/aion-css/shiki/aion.json",
+        "schemes": [
+          "dark"
+        ]
+      },
+      {
+        "path": "packages/css/shiki/aion-light.json",
+        "npm": "@sltsh/aion-css/shiki/aion-light.json",
+        "schemes": [
+          "light"
+        ]
+      }
+    ]
+  }
+]

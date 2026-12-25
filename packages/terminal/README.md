@@ -1,28 +1,51 @@
-# Aion for Windows Terminal, Herdr, Ovis and T3 Code
+# Aion for terminals and other apps
 
-Take Aion beyond the editor. Jump to [Herdr](#herdr), [Ovis](#ovis) or [T3 Code](#t3-code), or start
-here for Windows Terminal.
+Theme files for apps that have no extension store of their own. Pick your app, download its file
+and follow its steps. Every file is generated from the same tokens as the VS Code theme, so a
+colour that changes there changes here in the same commit.
 
-The Windows Terminal scheme comes as a fragment extension or a settings snippet. Both carry the
-same sixteen ANSI slots as Aion in the VS Code integrated terminal, so a shell looks the same in
+| App | Theme file | Loaded in |
+|---|---|---|
+| [Windows Terminal](#windows-terminal) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-windows-terminal.json) | Windows Terminal, dark only |
+| [Ghostty](#ghostty) | [Aion](https://aion.slt.sh/downloads/aion-ghostty) · [Aion Light](https://aion.slt.sh/downloads/aion-light-ghostty) | Ghostty 1.4.0 |
+| [kitty](#kitty) | [Aion](https://aion.slt.sh/downloads/aion-kitty.conf) · [Aion Light](https://aion.slt.sh/downloads/aion-light-kitty.conf) | kitty 0.51.1 |
+| [Alacritty](#alacritty) | [Aion](https://aion.slt.sh/downloads/aion-alacritty.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-alacritty.toml) | Alacritty 0.13.2 |
+| [WezTerm](#wezterm) | [Aion](https://aion.slt.sh/downloads/aion-wezterm.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-wezterm.toml) | WezTerm 20240203 |
+| [iTerm2](#iterm2) | [Aion](https://aion.slt.sh/downloads/aion.itermcolors) · [Aion Light](https://aion.slt.sh/downloads/aion-light.itermcolors) | Not opened in iTerm2 yet |
+| [Herdr](#herdr) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-herdr.toml) | Herdr 0.9.5 |
+| [Ovis](#ovis) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-ovis.json) | The Ovis demo |
+| [T3 Code](#t3-code) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-t3code.json) | T3 Code 0.1.17 |
+| [bat, delta and Sublime Text](#bat-delta-and-sublime-text) | [Aion](https://aion.slt.sh/downloads/aion.tmTheme) · [Aion Light](https://aion.slt.sh/downloads/aion-light.tmTheme) | bat 0.27.0, delta 0.25.0 |
+| [Base16](#base16-and-base24) | [Aion](https://aion.slt.sh/downloads/aion-base16.yaml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-base16.yaml) | Tinty 0.35.0 |
+| [Base24](#base16-and-base24) | [Aion](https://aion.slt.sh/downloads/aion-base24.yaml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-base24.yaml) | Tinty 0.35.0 |
+| [Shiki](#shiki) | Aion, on npm · Aion Light, on npm | Shiki 4.8.2 |
+
+"Loaded in" names the app and version that read the file without an error. It does not say that
+anyone reviewed how it looks there. The downloads follow the latest commit on `main`; each
+[GitHub release](https://github.com/sltsh/aion/releases/latest) carries the same files.
+
+## Windows Terminal
+
+The Windows Terminal schemes come as a fragment extension or a settings snippet. Both carry the
+same sixteen ANSI slots as the VS Code integrated terminal, so a shell looks the same in
 either place.
 
-The background is `#11151c`, the editor value. The VS Code panel sits one step lighter at
+The dark background is `#11151c`, the editor value. The VS Code panel sits one step lighter at
 `#14181f`, because a panel inside a window needs to separate from the editor and a
-standalone window does not.
+standalone window does not. Aion Light does the same with its own editor value.
 
-## Fragment extension, no settings edit
+### Fragment extension, no settings edit
 
-Copy `fragments/aion.json` into the Windows Terminal fragments folder:
+Save the file in the Windows Terminal fragments folder:
 
 ```powershell
 $target = "$env:LOCALAPPDATA\Microsoft\Windows Terminal\Fragments\sltsh"
 New-Item -ItemType Directory -Force -Path $target
-Copy-Item fragments\aion.json -Destination $target
+Invoke-WebRequest https://aion.slt.sh/downloads/aion-windows-terminal.json -OutFile "$target\aion.json"
 ```
 
-Restart Windows Terminal. Aion appears in **Settings → Profiles → Appearance → Colour
-scheme**. Windows Terminal owns the file, so no settings edit is needed and an update
+Restart Windows Terminal. Aion and Aion Light appear in **Settings → Profiles → Appearance →
+Colour scheme**. Windows Terminal owns the file, so no settings edit is needed and an update
 replaces one file.
 
 The path is the same for every build, the Store one included. The loader enumerates
@@ -35,20 +58,91 @@ for every user on the machine:
 $target = "$env:PROGRAMDATA\Microsoft\Windows Terminal\Fragments\sltsh"
 ```
 
-## Settings snippet
+### Settings snippet
 
 `snippets/settings.json` is a whole settings fragment: an object with one `schemes` array
 in it. Merge that object into the root of your `settings.json`, or, if you already have a
-`schemes` array, copy the single object inside `schemes` into it. Pasting the file itself
+`schemes` array, copy the two objects inside `schemes` into it. Pasting the file itself
 into the array nests a second wrapper and Windows Terminal shows no new scheme.
 
-Then set `"colorScheme": "Aion"` on a profile.
+Then set `"colorScheme": "Aion"` on a profile, or follow the system:
+
+```json
+"colorScheme": { "dark": "Aion", "light": "Aion Light" }
+```
+
+## Ghostty
+
+```sh
+mkdir -p ~/.config/ghostty/themes
+curl -fL https://aion.slt.sh/downloads/aion-ghostty -o ~/.config/ghostty/themes/aion
+curl -fL https://aion.slt.sh/downloads/aion-light-ghostty -o ~/.config/ghostty/themes/aion-light
+```
+
+Then add this to your Ghostty config, or name one theme alone:
+
+```
+theme = dark:aion,light:aion-light
+```
+
+Selected text turns to the primary text colour, because older versions of Ghostty cannot keep its own.
+
+## kitty
+
+```sh
+mkdir -p ~/.config/kitty/themes
+curl -fL https://aion.slt.sh/downloads/aion-kitty.conf -o ~/.config/kitty/themes/aion.conf
+curl -fL https://aion.slt.sh/downloads/aion-light-kitty.conf -o ~/.config/kitty/themes/aion-light.conf
+kitten themes Aion
+```
+
+To follow the system, run `kitten themes`, pick each theme in turn and save it as the dark or the
+light one. The files colour the tabs and window borders as well.
+
+## Alacritty
+
+```sh
+curl -fL https://aion.slt.sh/downloads/aion-alacritty.toml -o ~/.config/alacritty/aion.toml
+```
+
+Import it at the top of `alacritty.toml`. Alacritty has no light and dark switch, so import
+[Aion Light](https://aion.slt.sh/downloads/aion-light-alacritty.toml) in its place if you want that.
+
+```toml
+[general]
+import = ["~/.config/alacritty/aion.toml"]
+```
+
+## WezTerm
+
+```sh
+mkdir -p ~/.config/wezterm/colors
+curl -fL https://aion.slt.sh/downloads/aion-wezterm.toml -o ~/.config/wezterm/colors/aion.toml
+curl -fL https://aion.slt.sh/downloads/aion-light-wezterm.toml -o ~/.config/wezterm/colors/aion-light.toml
+```
+
+Then pick one in your config, or follow the system:
+
+```lua
+local dark = wezterm.gui.get_appearance():find 'Dark'
+config.color_scheme = dark and 'Aion' or 'Aion Light'
+```
+
+## iTerm2
+
+Download [Aion](https://aion.slt.sh/downloads/aion.itermcolors) and
+[Aion Light](https://aion.slt.sh/downloads/aion-light.itermcolors). In **Settings → Profiles →
+Colors**, open **Color Presets**, choose **Import** and pick both files, then choose `aion` or
+`aion-light` from the same menu.
 
 ## Herdr
 
-`herdr/aion.toml` holds a `[theme]` and a `[theme.custom]` table for Herdr 0.9.0. Merge both
-into the matching sections of `~/.config/herdr/config.toml`. The build writes the file from
-the tokens, and a test fails when the committed copy differs.
+[Download `aion-herdr.toml`](https://aion.slt.sh/downloads/aion-herdr.toml). It holds a `[theme]`
+table and two tables of colours for Herdr 0.9.5. Merge them into the matching sections of
+`~/.config/herdr/config.toml`.
+
+Set `auto_switch = true` to get Aion Light when your terminal is light. Herdr ignores the light
+table until then.
 
 ## Ovis
 
@@ -92,7 +186,63 @@ T3 Code leaves a few things out of a theme's reach:
 - Changed lines in a diff are fainter than the theme asks for, because T3 Code mixes their
   colour into the background twice.
 
+## bat, delta and Sublime Text
+
+All three read the same `.tmTheme` file, with the syntax rules of the VS Code theme.
+
+For **bat**, save the files in its themes folder and rebuild its cache:
+
+```sh
+mkdir -p "$(bat --config-dir)/themes"
+cd "$(bat --config-dir)/themes"
+curl -fLO https://aion.slt.sh/downloads/aion.tmTheme
+curl -fLO https://aion.slt.sh/downloads/aion-light.tmTheme
+bat cache --build
+```
+
+Then add this to the file `bat --config-file` names:
+
+```
+--theme-dark="aion"
+--theme-light="aion-light"
+```
+
+**delta** reads bat's cache, so do the steps above first and set the theme in your Git config.
+Its added and removed line colours stay its own.
+
+```gitconfig
+[delta]
+    syntax-theme = aion
+```
+
+For **Sublime Text**, save the files in `Packages/User` and choose one with **UI: Select Color
+Scheme**. bat rejects a theme that asks for strikethrough, so struck-out text is only coloured.
+
+## Base16 and Base24
+
+Two scheme files for apps with a [tinted-theming](https://github.com/tinted-theming/home) template.
+**Base16** carries the syntax colours, for editors. **Base24** carries the sixteen ANSI slots, for
+terminals. With [Tinty](https://github.com/tinted-theming/tinty), save a file as a custom scheme
+and apply it:
+
+```sh
+dir=~/.local/share/tinted-theming/tinty/custom-schemes/base16
+mkdir -p "$dir"
+curl -fL https://aion.slt.sh/downloads/aion-base16.yaml -o "$dir/aion.yaml"
+tinty apply base16-aion
+```
+
+Base16 has no slot for an accent. Many templates use its blue for one, so a focused item may be
+blue there and not gold. A template also picks its own pairs of colours, which nothing here measures.
+
+## Shiki
+
+Shiki colours code blocks in Astro, VitePress and other site tools. Both themes are in the
+[`@sltsh/aion-css`](../css/README.md#shiki) package, so an update reaches your site with it.
+
 ## Slots
+
+Aion:
 
 | # | Slot | Hex | # | Slot | Hex |
 |---|---|---|---|---|---|
@@ -105,16 +255,29 @@ T3 Code leaves a few things out of a theme's reach:
 | 6 | cyan | `#43b9b5` | 14 | bright cyan | `#59cdc8` |
 | 7 | white | `#a7acb7` | 15 | bright white | `#e2e8f3` |
 
+Aion Light:
+
+| # | Light slot | Hex | # | Light slot | Hex |
+|---|---|---|---|---|---|
+| 0 | black | `#0a0d14` | 8 | bright black | `#5d6064` |
+| 1 | red | `#89003a` | 9 | bright red | `#a40048` |
+| 2 | green | `#004e05` | 10 | bright green | `#00600e` |
+| 3 | yellow | `#553e00` | 11 | bright yellow | `#694d00` |
+| 4 | blue | `#003484` | 12 | bright blue | `#0043a2` |
+| 5 | magenta | `#66178c` | 13 | bright magenta | `#772da0` |
+| 6 | cyan | `#004447` | 14 | bright cyan | `#005559` |
+| 7 | white | `#2c2e32` | 15 | bright white | `#16181c` |
+
 The bright eight are byte-identical to the editor syntax accents.
 
 ## What the contrast floor covers here
 
-Every slot except slot 0 clears 4.5:1 on both supported backgrounds: the standalone
-`#11151c` and the VS Code panel `#14181f`. Slot 8 is raised so it clears the floor on the
+In Aion, every slot except slot 0 clears 4.5:1 on both supported backgrounds: the standalone
+`#11151c` and the VS Code panel `#14181f`. In Aion Light all sixteen do. Slot 8 is raised so it clears the floor on the
 lighter of the two and under a selection or a find-match wash as well, because a prompt
 puts the time and the git status in it and a terminal has no foreground override key.
 
-**Slot 0 is the one exemption.** It reads 1.17:1 as a
+**Slot 0 is the one exemption, in the dark theme.** It reads 1.17:1 as a
 foreground on the panel and 1.21:1 on the standalone background. `SGR 30` does select it,
 so an application that writes black text on the default background is not legible. No dark
 scheme can fix that and keep slot 0 dark enough to serve as a background, which is what

@@ -4,19 +4,9 @@ import {
   ACCENTS, ANSI_BADGE, ANSI_BLACK_TEXT, ANSI_ORDER, CONTRAST_FLOOR, TERMINAL_BACKGROUNDS, ansi,
   contrastEmitted, hex, hexToOklch, neutral, terminalBackground, terminalSelection,
 } from '@sltsh/aion-tokens';
-import { fragment, scheme, settingsSnippet } from '../src/scheme.js';
+import { scheme, settingsSnippet } from '../src/scheme.js';
 
 const built = scheme();
-
-test('the committed fragment matches the generated fragment', () => {
-  const onDisk = JSON.parse(readFileSync(new URL('../fragments/aion.json', import.meta.url), 'utf8'));
-  expect(onDisk).toEqual(JSON.parse(JSON.stringify(fragment())));
-});
-
-test('the committed settings snippet matches the generated snippet', () => {
-  const onDisk = JSON.parse(readFileSync(new URL('../snippets/settings.json', import.meta.url), 'utf8'));
-  expect(onDisk).toEqual(JSON.parse(JSON.stringify(settingsSnippet())));
-});
 
 // Finding 13: the README told a reader to paste the snippet file into the `schemes` array,
 // which nests a second wrapper, and named a Store-only fragments directory the loader does
@@ -25,9 +15,9 @@ test('the install instructions match the files this package ships', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const snippet = settingsSnippet() as { schemes: { name: string }[] };
   expect(Object.keys(snippet), 'the snippet is a wrapper, not a scheme').toEqual(['schemes']);
-  expect(snippet.schemes[0]!.name).toBe('Aion');
-  expect(readme, 'tell the reader to merge the wrapper or copy the object inside it')
-    .toContain('copy the single object inside `schemes` into it');
+  expect(snippet.schemes.map(({ name }) => name)).toEqual(['Aion', 'Aion Light']);
+  expect(readme, 'tell the reader to merge the wrapper or copy the objects inside it')
+    .toContain('copy the two objects inside `schemes` into it');
   expect(readme, 'the loader reads no LocalState fragments directory').not.toContain('LocalState');
   for (const folder of ['LOCALAPPDATA', 'PROGRAMDATA']) {
     expect(readme, folder).toContain(`$env:${folder}\\Microsoft\\Windows Terminal\\Fragments`);

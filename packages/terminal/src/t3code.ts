@@ -1,5 +1,7 @@
 import { buildSchemePalette, compositeEmitted, hex, t3codeDiffMark } from '@sltsh/aion-tokens';
 import type { ColourScheme } from '@sltsh/aion-tokens';
+import { edge, text } from './port.js';
+import type { Pair } from './port.js';
 
 export const T3CODE_VERSION = '0.1.17';
 
@@ -204,3 +206,50 @@ export const t3codeTheme = () => ({
   syntax: { dark: t3codeSyntax('dark'), light: t3codeSyntax('light') },
   css: t3codeCss(),
 });
+
+const SIDEBAR = ['sidebar', 'sidebarRowHover', 'sidebarRowActive', 'sidebarRowSelected'];
+const CONTENT = ['canvas', 'surface', 'surfaceRaised', 'surfaceOverlay', 'accentSurface'];
+
+const TEXT: readonly [string, readonly string[]][] = [
+  ['text', [...CONTENT, 'muted']],
+  ['textMuted', CONTENT],
+  ['mutedForeground', [...CONTENT, 'muted']],
+  ['secondaryLabel', [...CONTENT, ...SIDEBAR]],
+  ['placeholder', ['canvas', 'surfaceRaised']],
+  ['toolbarForeground', ['toolbar']],
+  ['toolbarControlForeground', ['toolbarControl', 'toolbarControlHover']],
+  ['secondaryForeground', ['secondary']],
+  ['accentSurfaceForeground', ['accentSurface']],
+  ['accentForeground', ['accent']],
+  ['messageForeground', ['messageSurface']],
+  ['messageActionForeground', ['messageAction', 'messageActionHover']],
+  // The action, error, warning and update colours are also written as text.
+  ['messageAction', CONTENT],
+  ['error', CONTENT],
+  ['errorForeground', [...CONTENT, ...SIDEBAR, 'errorSurface']],
+  ['warning', [...CONTENT, ...SIDEBAR]],
+  ['warningForeground', [...CONTENT, ...SIDEBAR, 'warningSurface']],
+  ['updateForeground', [...CONTENT, 'updateSurface']],
+  ['codeForeground', ['codeBackground']],
+  ['searchMatchForeground', ['searchMatchBackground']],
+  ['searchMatchActiveForeground', ['searchMatchActiveBackground']],
+  ['sidebarForeground', [...SIDEBAR, 'sidebarControlSurface']],
+  ['sidebarMutedForeground', SIDEBAR],
+  ['terminalForeground', ['terminalBackground', 'terminalSelection']],
+];
+
+const EDGES: readonly [string, readonly string[]][] = [
+  ['input', ['canvas', 'surface', 'surfaceOverlay']],
+  ['toolbarBorder', ['canvas', 'surfaceRaised', 'toolbarControl']],
+  ['focus', ['canvas', 'surfaceRaised', 'sidebar', 'sidebarRowActive']],
+  ['iconMuted', [...CONTENT, ...SIDEBAR]],
+  ['terminalCursor', ['terminalBackground']],
+];
+
+export const t3codePairs = (scheme: ColourScheme): Pair[] => {
+  const colours = t3codeColors(scheme);
+  return [
+    ...TEXT.flatMap(([role, surfaces]) => text(colours, [role], surfaces)),
+    ...EDGES.flatMap(([role, surfaces]) => edge(colours, [role], surfaces)),
+  ];
+};

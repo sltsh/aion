@@ -70,6 +70,21 @@ so it comes after it.
 resolves at the root instead, and a utility inside a nested `[data-theme="light"]` region
 then keeps the root's dark value.
 
+## Shiki
+
+The package also carries both schemes as [Shiki](https://shiki.style) themes, with the syntax rules
+of the VS Code theme:
+
+```js
+import { codeToHtml } from 'shiki';
+import aion from '@sltsh/aion-css/shiki/aion.json' with { type: 'json' };
+import aionLight from '@sltsh/aion-css/shiki/aion-light.json' with { type: 'json' };
+
+const html = await codeToHtml(code, { lang: 'ts', themes: { light: aionLight, dark: aion } });
+```
+
+Astro takes the same pair as `markdown.shikiConfig.themes`, and VitePress as `markdown.theme`.
+
 ## The selection
 
 `::selection` sets a foreground as well as a background, so selected text is primary text

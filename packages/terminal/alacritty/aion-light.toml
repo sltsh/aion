@@ -1,0 +1,57 @@
+# Aion Light for Alacritty. Generated from the Aion tokens; do not edit.
+
+[colors.primary]
+background = "#eceef4"
+foreground = "#37393e"
+
+[colors.cursor]
+text = "#0a0d14"
+cursor = "#9e7300"
+
+[colors.vi_mode_cursor]
+text = "#0a0d14"
+cursor = "#9e7300"
+
+[colors.selection]
+text = "CellForeground"
+background = "#dde0e6"
+
+[colors.search.matches]
+foreground = "#16181c"
+background = "#f3e6c3"
+
+[colors.search.focused_match]
+foreground = "#16181c"
+background = "#dfb127"
+
+[colors.hints.start]
+foreground = "#16181c"
+background = "#dfb127"
+
+[colors.hints.end]
+foreground = "#16181c"
+background = "#f3e6c3"
+
+[colors.footer_bar]
+foreground = "#16181c"
+background = "#dde0e6"
+
+[colors.normal]
+black = "#0a0d14"
+red = "#89003a"
+green = "#004e05"
+yellow = "#553e00"
+blue = "#003484"
+magenta = "#66178c"
+cyan = "#004447"
+white = "#2c2e32"
+
+[colors.bright]
+black = "#5d6064"
+red = "#a40048"
+green = "#00600e"
+yellow = "#694d00"
+blue = "#0043a2"
+magenta = "#772da0"
+cyan = "#005559"
+white = "#16181c"

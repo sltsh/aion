@@ -1,0 +1,23 @@
+# Aion for Ghostty. Generated from the Aion tokens; do not edit.
+palette = 0=#22262e
+palette = 1=#d86e6c
+palette = 2=#67ba75
+palette = 3=#d1ad43
+palette = 4=#6b9fe2
+palette = 5=#aa84d5
+palette = 6=#43b9b5
+palette = 7=#a7acb7
+palette = 8=#8b909a
+palette = 9=#ed807e
+palette = 10=#7bce88
+palette = 11=#e4c058
+palette = 12=#7db2f7
+palette = 13=#bd96e9
+palette = 14=#59cdc8
+palette = 15=#e2e8f3
+background = #11151c
+foreground = #a7acb7
+cursor-color = #e4c058
+cursor-text = #22262e
+selection-background = #122339
+selection-foreground = #e2e8f3

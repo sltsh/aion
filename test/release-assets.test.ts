@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -51,12 +51,14 @@ describe('the ports', () => {
     expect(declared('obsidian')).toEqual(['dist/release/aion-obsidian-*.zip', '../../manifest.json', '../../theme.css']);
   });
 
-  it('ship the T3 Code and Ovis themes under names that say which app they are for', () => {
-    expect(declared('terminal')).toEqual(['dist/release/aion-t3code.json', 'dist/release/aion-ovis.json']);
+  it('ship every theme file under the name the site gives it', () => {
+    expect(declared('terminal')).toEqual(['dist/release/*']);
     execFileSync('pnpm', ['--filter', './packages/terminal', 'run', 'assets'], { stdio: 'ignore' });
-    for (const app of ['t3code', 'ovis']) {
-      expect(readFileSync(`packages/terminal/dist/release/aion-${app}.json`, 'utf8'))
-        .toBe(readFileSync(`packages/terminal/${app}/aion.json`, 'utf8'));
+    const files = (JSON.parse(readFileSync('packages/terminal/ports.json', 'utf8')) as { files: { path: string; download?: string }[] }[])
+      .flatMap((port) => port.files).filter((file) => file.download);
+    expect(readdirSync('packages/terminal/dist/release').sort()).toEqual(files.map((file) => file.download).sort());
+    for (const { path, download } of files) {
+      expect(readFileSync(`packages/terminal/dist/release/${download}`, 'utf8'), download).toBe(readFileSync(path, 'utf8'));
     }
   });
 

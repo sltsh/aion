@@ -1,5 +1,7 @@
 import { buildSchemePalette, hex } from '@sltsh/aion-tokens';
 import type { ColourScheme } from '@sltsh/aion-tokens';
+import { edge, text } from './port.js';
+import type { Pair } from './port.js';
 
 // Ovis reads sixteen Base16 seeds a side and derives the rest. It moves any seed that
 // misses its own contrast floors, so each one is chosen to be drawn as written. `base04` is
@@ -36,3 +38,15 @@ export const ovisTheme = () => ({
   dark: ovisSeeds('dark'),
   light: ovisSeeds('light'),
 });
+
+const ACCENT_SEEDS = ['base08', 'base09', 'base0A', 'base0B', 'base0C', 'base0D', 'base0E'];
+
+// The dim seed is held off a selected row only: see `base04` above. `base03` is the idle dot.
+export const ovisPairs = (scheme: ColourScheme): Pair[] => {
+  const seeds = ovisSeeds(scheme);
+  return [
+    ...text(seeds, ['base05', ...ACCENT_SEEDS], ['base00', 'base01', 'base02']),
+    ...text(seeds, ['base04'], ['base00', 'base01']),
+    ...edge(seeds, ['base03'], ['base00', 'base01', 'base02']),
+  ];
+};
