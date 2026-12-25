@@ -22,7 +22,7 @@ live editor to see it in both themes. The code stays in your browser.
 | T3 Code | Search for **Aion** under **Settings > Appearance > Add theme**. T3 Code converts the theme and keeps its own green and blue for success, information and added lines. The [T3 Code theme file](https://aion.slt.sh/downloads/aion-t3code.json) is made for it. |
 
 Other apps that can import VS Code colour themes can use this package too, though they may
-convert some colours. Obsidian, Windows Terminal, Ovis and CSS have
+convert some colours. Obsidian, terminals, Sublime Text, bat, Shiki, CSS and more have
 [their own versions](https://aion.slt.sh/#install).
 
 ## Why try Aion?

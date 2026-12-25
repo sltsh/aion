@@ -137,13 +137,15 @@ aion/
     release-notes.mjs     # changelog section plus the commits since the previous tag
     release.mjs           # bump, gate, commit and push a release
     herdr-pane.mjs        # runs a release in a Herdr pane and reads its outcomes
+    release-assets.mjs    # the files each package attaches to the GitHub release
     pack-dev.mjs          # a numbered development .vsix, from .dev-version
+    vscode-screenshots.sh # renders the listing screenshots
   packages/
     tokens/               # @sltsh/aion-tokens — the product
     vscode/               # the .vsix
-    terminal/             # one list of ports: a theme file for each terminal and app without a store
+    terminal/             # one list of ports: theme files for terminals and other apps
     obsidian/             # writes the root theme.css
-    css/                  # custom properties and Tailwind v4 @theme
+    css/                  # custom properties, Tailwind v4 @theme and Shiki themes
   .github/workflows/      # ci.yml on every branch (on main also the site and new version tags), release.yml on an X.Y.Z tag
   apps/
     lab/                  # Vite plus TypeScript, no framework, local only
@@ -214,9 +216,9 @@ calculations. Native light-editor rendering was checked and approved in VS Code 
 
 ## Task 4 — `packages/terminal` — done
 
-`fragments/aion.json` installs the scheme without a settings edit.
+`fragments/aion.json` installs both schemes without a settings edit.
 `snippets/settings.json` is a whole settings fragment, so a reader merges it at the root
-or copies the object inside its `schemes` array; a test holds the README to that shape and
+or copies the objects inside its `schemes` array; a test holds the README to that shape and
 to the two directories the loader reads. A test asserts the bright eight are
 byte-identical to the syntax accents.
 
@@ -235,6 +237,8 @@ a base layer, so a page that sets no colours of its own renders correctly.
 utility resolves at the element that carries it and a nested `[data-theme]` region works.
 The element rules live in the `base` cascade layer, so a utility overrides them; Tailwind
 has to be imported first, because its preflight is in the same layer.
+`shiki/` carries both schemes as Shiki themes since 2026-12-25. They are entries in the list of ports,
+and a test highlights code with them.
 
 ---
 
@@ -269,7 +273,7 @@ exits non-zero when the changelog has no section for the version.
 A `0.x` tag publishes with `--pre-release`; versions `1.0.0` and later publish to the
 stable channel. The flag is baked into the `.vsix` at package time.
 
-Read `RELEASING.md` for the release prerequisites, tag procedure and dry run.
+Read `docs/RELEASING.md` for the release prerequisites, tag procedure and dry run.
 
 ## Task 8 — listing — done
 
@@ -296,7 +300,7 @@ Read `apps/site/README.md` for the presentation scope and validation contract.
 A switch in the header and the footer. A first visit follows `prefers-color-scheme` until the
 visitor chooses; the choice persists locally. Page chrome, swatches and brand artwork
 switch together, each reading only its own scheme's emitted variables. The `lightVisible`
-build flag is gone. The Windows Terminal download stays the dark scheme.
+build flag is gone. The Windows Terminal download stayed dark only until 2026-12-25.
 
 Browser acceptance covered both pages of that time and both themes at 1280px, 760px and 375px:
 persistence, system following, no-JavaScript rendering, copied values, focus and the
@@ -600,8 +604,8 @@ in OKLab. Coral and copper are now the closest pair, at 0.097. The Light picture
 - The lab renders all five surfaces from the same token module. **Met.**
 - `DESIGN.md` and the emitted values agree. **Met, and asserted by a test.**
 - Every shared claim agrees with the emitter. **Met: every table and every count in
-  `DESIGN.md` and the three READMEs is generated, and a test rejects any hex in six
-  documents that the token package does not emit.**
+  `DESIGN.md`, the porting guide and the READMEs is generated, and a test rejects any hex in the
+  documents it lists that the token package does not emit.**
 
 ## Site rebuild verification — 2026-09-28
 
@@ -748,3 +752,18 @@ mid-crossing, left the hero in the other scheme; selected code in the other sche
 visible reason; undoing a paste kept the pasted language; a swipe on the sample held the page on a
 phone; the app captures were blank after a switch until they loaded. Left as it is: opening a sample
 file clears the field's undo history. On about 2,000 real source files the guess now names 97 in 100.
+
+## App themes on the site — 2026-12-25
+
+The apps without a picture stand under seven tall panels, about three screens down on a desktop and
+five on a phone, so nothing near the heading said that Ghostty or kitty was covered. A line under the
+heading now names five of them and links to the list, and the list is titled "More terminals and
+tools". The page metadata names the new terminals too.
+
+**Browser:** the 27 cases for pages, links, downloads, the keyboard, the bar, pictures, no JavaScript
+and forced colours passed in Chromium 153, Firefox 155 and WebKit 26.6. The editor, switch, intro and
+resize cases were not run, because nothing they cover changed. The section was also looked at in both
+schemes at 1440 and 390px. Owner visual approval is not recorded.
+
+The Tinty steps in `packages/terminal/README.md` were run with Tinty 0.35.0 for Base16 and Base24 in
+both schemes, and it refused a scheme that does not exist.

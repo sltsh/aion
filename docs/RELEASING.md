@@ -13,11 +13,10 @@ tag exactly matches the manifest version; releases up to 1.1.2 were tagged both 
 | Artefact | Destination | Light support |
 | --- | --- | --- |
 | `@sltsh/aion-tokens` | npm | Dark and Light exports |
-| `@sltsh/aion-css` | npm | Dark and Light custom properties |
+| `@sltsh/aion-css` | npm | Dark and Light custom properties and Shiki themes |
 | VS Code extension | Visual Studio Marketplace, Open VSX and the GitHub release | Aion and Aion Light in one VSIX |
-| Obsidian theme | The GitHub release, bare and as `aion-obsidian-X.Y.Z.zip`; community directory after separate submission | Dark and Light in one stylesheet |
+| Obsidian theme | The GitHub release, bare and as `aion-obsidian-X.Y.Z.zip`; the community directory reads that release | Dark and Light in one stylesheet |
 | Theme files for terminals and other apps | Public-site download on pushes to `main`; the GitHub release | Both schemes |
-| Shiki themes | npm, inside `@sltsh/aion-css` | Both schemes |
 | Public site | GitHub Pages on pushes to `main` | Persistent Dark and Light switch using both emitted palettes |
 | Lab | None | Local development tool only |
 
@@ -40,8 +39,8 @@ The GitHub release carries whatever each package lists in `aion.releaseAssets` i
 `scripts/release-assets.mjs` fails the run before anything is published if a listed file is
 missing.
 
-The workflow publishes only these two npm packages, in dependency order. Terminal
-remains a file download and VS Code remains a marketplace extension. Existing npm
+The workflow publishes only these two npm packages, in dependency order. The theme files
+remain downloads and VS Code remains a marketplace extension. Existing npm
 versions are skipped on retries; registry errors other than a missing version stop
 publication. Published versions are immutable: corrections need a new version.
 
@@ -111,10 +110,10 @@ it was built. Do not add `--pre-release` to a publish command.
 
 Run the workflow by hand from the Actions tab with `dry_run` left on. It runs every gate,
 packages the extension, checks both npm packages with `pnpm publish --dry-run`, and writes
-the notes. It skips all publishing and GitHub release creation, then uploads the VSIX, the
-Obsidian files, their zip and the notes as an artifact. Use a new tag whose checkout
+the notes. It skips all publishing and GitHub release creation, then uploads every release
+asset and the notes as an artifact. Use a new tag whose checkout
 includes this workflow; rerunning an old tag uses the old workflow and source.
 
-Obsidian's community directory needs an owner-submitted listing after the GitHub release;
-tag publication alone does not make the theme installable from within Obsidian. If a new
-release is not reflected yet, use **Check for new releases** on its management page.
+Aion is already listed in [Obsidian's community directory](https://community.obsidian.md/themes/aion),
+which reads each GitHub release. If it does not show a new one yet, use **Check for new releases** on
+the theme's management page.

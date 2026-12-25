@@ -93,7 +93,7 @@ const SCHEME_NAME = { dark: 'Aion', light: 'Aion Light' };
 const themeFile = ({ download, npm, schemes }) => {
   const label = schemes.map((scheme) => SCHEME_NAME[scheme]).join(' and ');
   if (download) return [`[${label}](https://aion.slt.sh/downloads/${download})`];
-  return npm ? [`${label}, on npm`] : [];
+  return npm ? [`[${label}, on npm](https://www.npmjs.com/package/${npm.split('/').slice(0, 2).join('/')})`] : [];
 };
 const portRows = (guide) => JSON.parse(readFileSync('packages/terminal/ports.json', 'utf8')).map((port) =>
   row([`[${port.name}](${guide}#${port.guide})`, port.files.flatMap(themeFile).join(' · '), port.checked]));

@@ -1,9 +1,10 @@
 # Brand assets
 
 The PNG files keep the supplied geometry and alpha. On 2026-12-19 the lower block of the glyph
-was recoloured from teal to the emitted Dark blue, the secondary accent, in both schemes. Use the horizontal lockup for the README and
-site hero, the wordmark for compact navigation, and the standalone logo for app icons.
-The vertical lockup is available for square placements.
+was recoloured from teal to the emitted Dark blue, the secondary accent, in both schemes. Use the
+horizontal lockup for the README, the extension listing and the site's share image, the wordmark for
+compact navigation, and the standalone logo for app icons. The vertical lockup is available for
+square placements.
 
 Derived assets are committed: the site carries lossless WebP exports of the horizontal
 lockup and wordmark; the lab and the site carry 128px PNG icons derived from

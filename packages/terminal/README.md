@@ -1,7 +1,7 @@
 # Aion for terminals and other apps
 
-Theme files for apps that have no extension store of their own. Pick your app, download its file
-and follow its steps. Every file is generated from the same tokens as the VS Code theme, so a
+Theme files for terminals, command-line tools and other apps that read one. Pick your app, download
+its file and follow its steps. Every file is generated from the same tokens as the VS Code theme, so a
 colour that changes there changes here in the same commit.
 
 | App | Theme file | Loaded in |
@@ -18,11 +18,12 @@ colour that changes there changes here in the same commit.
 | [bat, delta and Sublime Text](#bat-delta-and-sublime-text) | [Aion](https://aion.slt.sh/downloads/aion.tmTheme) · [Aion Light](https://aion.slt.sh/downloads/aion-light.tmTheme) | bat 0.27.0, delta 0.25.0 |
 | [Base16](#base16-and-base24) | [Aion](https://aion.slt.sh/downloads/aion-base16.yaml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-base16.yaml) | Tinty 0.35.0 |
 | [Base24](#base16-and-base24) | [Aion](https://aion.slt.sh/downloads/aion-base24.yaml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-base24.yaml) | Tinty 0.35.0 |
-| [Shiki](#shiki) | Aion, on npm · Aion Light, on npm | Shiki 4.8.2 |
+| [Shiki](#shiki) | [Aion, on npm](https://www.npmjs.com/package/@sltsh/aion-css) · [Aion Light, on npm](https://www.npmjs.com/package/@sltsh/aion-css) | Shiki 4.8.2 |
 
 "Loaded in" names the app and version that read the file without an error. It does not say that
-anyone reviewed how it looks there. The downloads follow the latest commit on `main`; each
-[GitHub release](https://github.com/sltsh/aion/releases/latest) carries the same files.
+anyone reviewed how it looks there. The downloads follow the latest commit on `main`. Each
+[GitHub release](https://github.com/sltsh/aion/releases) after 1.7.0 carries the files as they were
+in that version.
 
 ## Windows Terminal
 
@@ -224,7 +225,7 @@ Scheme**. bat rejects a theme that asks for strikethrough, so struck-out text is
 ## Base16 and Base24
 
 Two scheme files for apps with a [tinted-theming](https://github.com/tinted-theming/home) template.
-**Base16** carries the syntax colours, for editors. **Base24** carries the sixteen ANSI slots, for
+**Base16** carries the syntax colours, for editors. **Base24** carries the ANSI colours, for
 terminals. With [Tinty](https://github.com/tinted-theming/tinty), save a file as a custom scheme
 and apply it:
 
@@ -235,17 +236,21 @@ curl -fL https://aion.slt.sh/downloads/aion-base16.yaml -o "$dir/aion.yaml"
 tinty apply base16-aion
 ```
 
+For Aion Light, save `aion-light-base16.yaml` as `aion-light.yaml` and apply `base16-aion-light`. For
+Base24, write `base24` wherever these steps say `base16`.
+
 Base16 has no slot for an accent. Many templates use its blue for one, so a focused item may be
 blue there and not gold. A template also picks its own pairs of colours, which nothing here measures.
 
 ## Shiki
 
 Shiki colours code blocks in Astro, VitePress and other site tools. Both themes are in the
-[`@sltsh/aion-css`](../css/README.md#shiki) package, so an update reaches your site with it.
+[`@sltsh/aion-css`](../css/README.md#shiki) package after version 1.7.0, so an update reaches your
+site with it.
 
 ## Slots
 
-Aion:
+The terminal files and the VS Code integrated terminal carry these sixteen colours. Aion:
 
 | # | Slot | Hex | # | Slot | Hex |
 |---|---|---|---|---|---|
@@ -276,9 +281,10 @@ The bright eight are byte-identical to the editor syntax accents.
 ## What the contrast floor covers here
 
 In Aion, every slot except slot 0 clears 4.5:1 on both supported backgrounds: the standalone
-`#11151c` and the VS Code panel `#14181f`. In Aion Light all sixteen do. Slot 8 is raised so it clears the floor on the
-lighter of the two and under a selection or a find-match wash as well, because a prompt
-puts the time and the git status in it and a terminal has no foreground override key.
+`#11151c` and the VS Code panel `#14181f`. In Aion Light all sixteen do. Slot 8 is raised so it
+clears the floor on the lighter of the two and under a selection or a find-match wash as well,
+because a prompt puts the time and the git status in it and a terminal has no foreground override
+key.
 
 **Slot 0 is the one exemption, in the dark theme.** It reads 1.17:1 as a
 foreground on the panel and 1.21:1 on the standalone background. `SGR 30` does select it,

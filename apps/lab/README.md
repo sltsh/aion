@@ -31,8 +31,7 @@ inputs; the emitted accents remain solver-bound by the input-surface contrast fl
 | `public/fonts/LICENSE.txt` | the two font licences, served with the site |
 
 The fonts live in `src/fonts/` rather than `public/`, so Vite rewrites their URLs and the
-build works under any `base`. GitHub Pages will need only the `base` option in
-`vite.config.ts`.
+build works from any folder. The lab is a local tool and is not deployed.
 
 ## The surfaces
 

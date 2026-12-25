@@ -16,7 +16,7 @@ emitted values are right and the document is stale; run `pnpm run sync:design`.
 | `packages/tokens`   | `@sltsh/aion-tokens` — both scheme palettes, OKLCH definitions and the build gate  |
 | `packages/vscode`   | the VS Code extension: Aion, Aion Light, their gates and scope fixtures            |
 | `packages/terminal` | theme files for terminals and other apps, all generated from one list of ports     |
-| `packages/css`      | both schemes as custom properties and a Tailwind v4 `@theme` block                 |
+| `packages/css`      | both schemes as custom properties, a Tailwind v4 `@theme` block and Shiki themes   |
 | `packages/obsidian` | generates the Dark and Light Obsidian community theme stylesheet                   |
 | `apps/lab`          | the surface gallery: five surfaces, one palette, six live sliders                  |
 | `apps/site`         | the public site at https://aion.slt.sh: the live editor, the palette and the install links |
@@ -75,6 +75,7 @@ publishes the npm packages, the VSIX to both marketplaces and the GitHub release
 
 - `DESIGN.md` — the specification. Every table in it is generated.
 - `docs/LIGHT.md` — the Light variant's philosophy, implementation and availability.
-- `docs/APP-THEMING.md` — the portable colour mapping for apps without a package.
+- `docs/APP-THEMING.md` — the portable colour mapping for apps without a theme file.
+- `packages/terminal/README.md` — every app that takes a theme file, with its download and steps.
 - `PLAN.md` — the order of work, what is done, and every defect the code found.
 - `docs/RELEASING.md` — the release prerequisites, tag procedure and dry run.

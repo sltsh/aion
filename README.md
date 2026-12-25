@@ -118,7 +118,7 @@ generated from the token package, so the copy cannot drift from what ships.
 | **Cursor, Windsurf, VSCodium** | Search for **Aion** in the extensions view; it is published to [Open VSX](https://open-vsx.org/extension/sltsh/aion-theme). |
 | **Obsidian** | [Install from the community directory](https://community.obsidian.md/themes/aion), or follow the [manual steps](packages/obsidian/README.md). |
 | **CSS / Tailwind** | `npm install @sltsh/aion-css`; see the [CSS package](packages/css/README.md). |
-| **Anything else** | The [portable colour-mapping guide](docs/APP-THEMING.md) maps every role for native editors, desktop tools and dashboards. |
+| **An app not listed here** | The [colour-mapping guide](docs/APP-THEMING.md) says where each colour of the dark theme goes in an editor, desktop tool or dashboard. |
 
 These apps take a theme file. Download it, then follow the steps behind the app's name:
 
@@ -136,10 +136,13 @@ These apps take a theme file. Download it, then follow the steps behind the app'
 | [bat, delta and Sublime Text](packages/terminal/README.md#bat-delta-and-sublime-text) | [Aion](https://aion.slt.sh/downloads/aion.tmTheme) · [Aion Light](https://aion.slt.sh/downloads/aion-light.tmTheme) | bat 0.27.0, delta 0.25.0 |
 | [Base16](packages/terminal/README.md#base16-and-base24) | [Aion](https://aion.slt.sh/downloads/aion-base16.yaml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-base16.yaml) | Tinty 0.35.0 |
 | [Base24](packages/terminal/README.md#base16-and-base24) | [Aion](https://aion.slt.sh/downloads/aion-base24.yaml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-base24.yaml) | Tinty 0.35.0 |
-| [Shiki](packages/terminal/README.md#shiki) | Aion, on npm · Aion Light, on npm | Shiki 4.8.2 |
+| [Shiki](packages/terminal/README.md#shiki) | [Aion, on npm](https://www.npmjs.com/package/@sltsh/aion-css) · [Aion Light, on npm](https://www.npmjs.com/package/@sltsh/aion-css) | Shiki 4.8.2 |
 
-Everything above carries both **Aion** and **Aion Light**. The integrated
-terminal uses a matching ANSI set whose bright eight are byte-identical to the syntax accents.
+"Loaded in" names the app and version that read the file without an error. It is not a review of how
+Aion looks there. The Shiki themes are in versions of `@sltsh/aion-css` after 1.7.0.
+
+Every app in both tables gets **Aion** and **Aion Light**. In the terminal files and in VS Code's own
+terminal, the bright eight ANSI colours are byte-identical to the syntax accents.
 
 ## Aion Light
 
