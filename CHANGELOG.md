@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.7.0
+
 ### Changed
 
 - Aion Light: the editor background is a pale grey (`#eceef4`) instead of near-white, and every
