@@ -771,7 +771,7 @@ eight roles, against each theme's own editor background, on a plain editor line:
 | Theme | Lowest ratio | Below 4.5:1 | Source |
 |---|---|---|---|
 | Aion | 6.95 | none | — |
-| One Dark Pro | 3.73 | comment, variable | [One Dark Pro](https://github.com/Binaryify/OneDark-Pro/blob/main/themes/OneDark-Pro.json) @ `54c3280` |
+| One Dark Pro | 3.73 | comment, variable | [One Dark Pro](https://github.com/Binaryify/OneDark-Pro/blob/master/themes/OneDark-Pro.json) @ `54c3280` |
 | Ayu Mirage | 3.42 | comment | [Ayu Mirage](https://github.com/ayu-theme/vscode-ayu/blob/master/ayu-mirage.json) @ `444ef92` |
 | Nord | 2.43 | comment, number | [Nord](https://github.com/nordtheme/visual-studio-code/blob/develop/themes/nord-color-theme.json) @ `8ead098` |
 | Catppuccin Mocha | 5.81 | none | [Catppuccin Mocha](https://github.com/catppuccin/vscode/blob/main/packages/catppuccin-vsc/src/theme/tokens/index.ts) @ `befc9e6` |
@@ -950,8 +950,8 @@ hues at 0.06 lower lightness.
 | 7 | white | `#a7acb7` | 8.04 | | 15 | bright white | `#e2e8f3` | 14.87 |
 
 The table reads against the standalone background. A slot lands on two backgrounds: the
-VS Code integrated terminal uses the panel surface `#14181f`, and the standalone Windows
-Terminal uses `#11151c`. Every slot except 0 is gated on both, and the panel is the one
+VS Code integrated terminal uses the panel surface `#14181f`, and every standalone
+terminal uses `#11151c`. Every slot except 0 is gated on both, and the panel is the one
 that binds. Slot 8 is raised until it clears the floor on the panel and under a selection
 or a find-match wash as well, because a prompt puts the time and the git status in it and
 a terminal has no foreground override key to fall back on.
@@ -975,8 +975,13 @@ A terminal that applies a minimum-contrast correction changes these requested co
 before drawing them. The table describes what Aion asks for, not what every emulator
 draws.
 
-Windows Terminal ships two ways: a JSON fragment extension, and a `settings.json`
-snippet in the README.
+Every app that takes a theme file, Windows Terminal included, is an entry in
+`packages/terminal/src/ports.ts`. An entry holds the generator for each file and the pairs of
+colours the app paints on each other. The build, the tests, the release, the site and the tables
+of downloads all read that list, so a palette change reaches every port in the build that makes
+it. A port ships both schemes.
+
+Windows Terminal ships two ways: a JSON fragment extension, and a `settings.json` snippet.
 
 ## 11. Light ramp — independent light scheme
 
@@ -1093,8 +1098,9 @@ Consumers use the semantic layer. Changing what "keyword" means is one line.
 
 ## 13. Scope of v1
 
-**In.** Colour. VS Code, Windows Terminal, a CSS layer with custom properties and a
-Tailwind v4 `@theme inline` block, the lab, and the public site. §3 counts what the theme sets.
+**In.** Colour. VS Code, Obsidian, the terminals and other apps in `packages/terminal`, a CSS layer
+with custom properties, a Tailwind v4 `@theme inline` block and Shiki themes, the lab, and the
+public site. §3 counts what the theme sets.
 
 **Out.** Typography, spacing, radius, elevation and motion as shipped tokens. JetBrains
 and Neovim. Italic variants. More than six language overrides.

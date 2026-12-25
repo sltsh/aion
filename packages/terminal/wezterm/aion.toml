@@ -1,0 +1,38 @@
+# Aion for WezTerm. Generated from the Aion tokens; do not edit.
+
+[metadata]
+name = "Aion"
+author = "SLT"
+origin_url = "https://github.com/sltsh/aion"
+
+[colors]
+background = "#11151c"
+foreground = "#a7acb7"
+cursor_bg = "#e4c058"
+cursor_border = "#e4c058"
+cursor_fg = "#22262e"
+selection_bg = "#122339"
+# Selected text keeps its colour.
+selection_fg = "none"
+scrollbar_thumb = "#3d414a"
+split = "#4e535c"
+ansi = [
+  "#22262e",
+  "#d86e6c",
+  "#67ba75",
+  "#d1ad43",
+  "#6b9fe2",
+  "#aa84d5",
+  "#43b9b5",
+  "#a7acb7",
+]
+brights = [
+  "#8b909a",
+  "#ed807e",
+  "#7bce88",
+  "#e4c058",
+  "#7db2f7",
+  "#bd96e9",
+  "#59cdc8",
+  "#e2e8f3",
+]

@@ -38,16 +38,28 @@ other tabs. `src/toggle.ts` picks the motion of the switch: the seam crosses the
 on screen, otherwise the page wipes. Once across, the seam comes back from the opposite edge while the
 page below the hero wipes. The switch takes its colours from the hero layer it is in, so
 the seam recolours it on the way across. Both layers always show the same position of its thumb.
+Up to 600px wide there is no seam: the other scheme keeps the top right corner, around the switch, and
+the page always wipes. The wipe has the slope of the corner and ends there.
 
 `src/bar.ts` shows a thin fixed copy of the header once the header has scrolled away. Only one of
 the two takes focus at a time. `src/scroll.ts` turns on smooth scrolling for one jump, when a link
 on the page is pressed, so the Tab key and the back button still move at once.
 
-`src/render/scenes.ts` holds one picture per app: a capture of the app running Aion, or a drawing
-where no capture was possible. Each app is one panel: its name, its button, then its window, on the
-same plain ground. Panels beside each other share their rows, so their windows start on one line.
-The app's accent stays on its button. `src/pictures.ts` loads a capture's other scheme once the
-capture is in view, so the switch has it ready. `src/styles/pictures.css` is the only sheet that may round a
+`src/apps.ts` lists the apps with their steps, and `src/render/install.ts` writes every one into the
+page. The heading of the install section names one app; `src/picker.ts` turns it into a button that
+swaps the panel for a list of all of them, with a search field. Choosing an app shows its steps and
+puts it in the address, so `/#ghostty` opens on Ghostty. Without JavaScript, or
+when the script has not arrived after four seconds, there is no list and every app's steps stand one
+under another. A missing app is requested in a GitHub issue; `portRequest` in `src/content.ts` writes
+the link.
+
+`src/render/windows.ts` puts three whole windows in a row above that section, and pressing one chooses
+its app. They run off both edges of a wide page and are swiped on a narrow one.
+
+`src/render/scenes.ts` holds the pictures beside the steps: captures of VS Code, Obsidian, T3 Code
+and Ovis running Aion, and drawings that apps of one kind share. An accent stays on the button.
+`src/pictures.ts` loads a capture's other scheme once the capture is in view, so the switch has it
+ready. `src/styles/pictures.css` is the only sheet that may round a
 corner or cast a shadow, because it shows other software as it looks.
 
 The site reads emitted CSS tokens, lab palette variables and Obsidian exports, and no source file
@@ -63,7 +75,7 @@ Archivo and Monaspace Neon are bundled WOFF2 assets. Archivo's Latin variable su
 weight 100–900 and width 62–125%; verify actual glyph rendering when replacing it.
 Wordmarks live in `public`, with original artwork in `assets`. The inline SLT mark stays dark
 in both hero layers. `public/aion-vscode*.webp` are the root `screenshots/vscode-*.png`, made
-smaller for the VS Code tile. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` and
+smaller for the VS Code picture. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` and
 `aion-ovis-phone*` are captures of the running apps at twice their size, dark and light: Obsidian
 1.16.2 and T3 Code 0.1.17 with made-up projects and no accounts, and the public Ovis demo, each with
 the theme file from this repository. Take them again when a theme changes. The terminal, the Open VSX
@@ -73,9 +85,11 @@ editors and the CSS page are drawn in HTML from the tokens.
 and wordmark are reserved brand assets and not covered by this repository's MIT licence; do not
 redraw or recolour them.
 
-The Vite plugin serves the generated files in `src/downloads.ts` during development and emits
-identical bytes under `/downloads/`: the Windows Terminal fragment, which stays the dark Aion
-scheme, and the T3 Code and Ovis themes, which carry both.
+The Vite plugin serves the files listed in `packages/terminal/ports.json` during development and
+emits identical bytes under `/downloads/`. An app in `src/apps.ts` names its entry there and gets its
+downloads and its guide from it. A port without an app still shows up in the list with both, so a new
+one needs no change here until its steps are written. Every command the site offers to copy has to
+stand in a README too, and a test looks for it.
 `released` selects published installation copy or local-build instructions; tests cover both.
 The public theme follows the system until a visitor chooses a scheme, then shares that choice
 between pages and tabs. Clipboard controls enhance selectable installation commands.
@@ -103,11 +117,16 @@ drawn code, and the seam's handle covers no control and is gone at phone widths.
 
 - `editor-*`: the files, pasted code and its language, typing in 3000 lines, selecting beside the
   seam, a blocked highlighter, and that pasted code causes no request and never runs as markup.
+- `corner-*`: on a phone the other scheme holds the corner with the switch, stays clear of the content,
+  and keeps its place through a change of scheme.
 - `switch-*`, `throw-*`: the scheme switch, its reversal, storage across tabs, the keyboard
   and the drag.
 - `splash-*`, `intro-*`: skipping, replay on reload and not on back or forward, a blocked client,
   and dropped frames. Only Firefox asserts the frames; its headless compositor drops 4 to 6.
 - `resize-*`: a resize or a late font starts no motion and moves nothing afterwards.
+- `picker-*`: the list of apps, its search, the keyboard, a link to one app and a search that finds
+  nothing.
+- `windows-*`: the row of windows, pressed, tapped and reached by keyboard, and the way back.
 - `keyboard-*`, `no-js-*`, `forced-colours`, `copy`, `links-and-downloads`, `pointer-feedback`,
   `old-palette-address`, `touch-scroll`.
 

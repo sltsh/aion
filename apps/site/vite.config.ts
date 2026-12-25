@@ -15,6 +15,10 @@ const MARKERS: Record<string, () => string> = {
   '<!--@aion:measures-->': measureIsland,
 };
 
+// The types GitHub Pages sends. Without one, Chromium and WebKit guess, and rename what they save.
+const TYPES: Readonly<Record<string, string>> = { json: 'application/json', toml: 'application/toml', yaml: 'text/yaml', conf: 'text/plain' };
+const downloadType = (fileName: string): string => TYPES[fileName.split('.').at(-1)!] ?? 'application/octet-stream';
+
 const download = (source: string): Buffer => readFileSync(resolve(import.meta.dirname, '../..', source));
 
 export default defineConfig({
@@ -37,8 +41,16 @@ export default defineConfig({
       configureServer(server) {
         for (const [fileName, source] of Object.entries(DOWNLOADS)) {
           server.middlewares.use(`/${fileName}`, (_req, res) => {
-            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Content-Type', downloadType(fileName));
             res.end(download(source));
+          });
+        }
+      },
+      configurePreviewServer(server) {
+        for (const fileName of Object.keys(DOWNLOADS)) {
+          server.middlewares.use(`/${fileName}`, (_req, res, next) => {
+            res.setHeader('Content-Type', downloadType(fileName));
+            next();
           });
         }
       },

@@ -4,6 +4,10 @@ Use this guide to reskin a native editor, desktop tool or dashboard without CSS.
 It defines the dark colour scheme; it does not require Aion's fonts, layout or components.
 The essentials palette is a starting subset. The roles below explain where colours belong.
 
+Look for a ready-made file first. Aion has one for many terminals and tools, and for the shared
+formats Base16, Base24, `.tmTheme` and Shiki, each in the dark scheme and in Aion Light:
+https://github.com/sltsh/aion/blob/main/packages/terminal/README.md
+
 This file is a complete, copyable dark-palette reference. No Aion package, stylesheet,
 repository file or build command is required in the destination project. Use the hex
 values below directly in the application's theme format. Token names are reference
@@ -104,10 +108,13 @@ Leave unsupported categories on primary text rather than inventing extra colours
 
 ## Terminal colours
 
-For a terminal or embedded terminal, use main content as the background and primary
-text as the default foreground. Map the numbered ANSI slots below exactly; syntax
-accents do not replace this mapping. Start with the blue subtle fill for terminal
-selection, then check how the application handles selected text and reverse video.
+For a terminal or embedded terminal, use main content as the background and secondary
+text as the default foreground, so that bright white still stands out from ordinary output.
+Map the numbered ANSI slots below exactly; syntax accents do not replace this mapping. Use the
+caret colour for the cursor, with ANSI black for the character under it. Use the blue subtle
+fill for selection: every slot except black reads on it, so selected text can keep its colour.
+Where the terminal repaints selected text, use primary text. Then check how the application
+handles reverse video. Aion's own terminal files use these same colours.
 
 | # | Slot | Hex | # | Slot | Hex |
 | --- | --- | --- | --- | --- | --- |

@@ -137,13 +137,15 @@ aion/
     release-notes.mjs     # changelog section plus the commits since the previous tag
     release.mjs           # bump, gate, commit and push a release
     herdr-pane.mjs        # runs a release in a Herdr pane and reads its outcomes
+    release-assets.mjs    # the files each package attaches to the GitHub release
     pack-dev.mjs          # a numbered development .vsix, from .dev-version
+    vscode-screenshots.sh # renders the listing screenshots
   packages/
     tokens/               # @sltsh/aion-tokens — the product
     vscode/               # the .vsix
-    terminal/             # Windows Terminal fragment plus snippet, and the Herdr, Ovis and T3 Code themes
+    terminal/             # one list of ports: theme files for terminals and other apps
     obsidian/             # writes the root theme.css
-    css/                  # custom properties and Tailwind v4 @theme
+    css/                  # custom properties, Tailwind v4 @theme and Shiki themes
   .github/workflows/      # ci.yml on every branch (on main also the site and new version tags), release.yml on an X.Y.Z tag
   apps/
     lab/                  # Vite plus TypeScript, no framework, local only
@@ -214,11 +216,18 @@ calculations. Native light-editor rendering was checked and approved in VS Code 
 
 ## Task 4 — `packages/terminal` — done
 
-`fragments/aion.json` installs the scheme without a settings edit.
+`fragments/aion.json` installs both schemes without a settings edit.
 `snippets/settings.json` is a whole settings fragment, so a reader merges it at the root
-or copies the object inside its `schemes` array; a test holds the README to that shape and
+or copies the objects inside its `schemes` array; a test holds the README to that shape and
 to the two directories the loader reads. A test asserts the bright eight are
 byte-identical to the syntax accents.
+
+Since 2026-12-25 every theme file comes from the list in `src/ports.ts`, and each ships both schemes.
+That day the files were loaded in Ghostty 1.4.0, kitty 0.51.1, Alacritty 0.13.2 and 0.15.1, WezTerm
+20240203, Herdr 0.9.5, bat 0.27.0, delta 0.25.0, Tinty 0.35.0 and Shiki 4.8.2. A broken file was
+given to Ghostty, Alacritty, WezTerm and Herdr as a control, and each reported it. This shows that
+the apps accept the files, not that anyone reviewed how they look. iTerm2, Sublime Text and the
+Light scheme in Windows Terminal have not been opened.
 
 ## Task 5 — `packages/css` — done
 
@@ -228,6 +237,8 @@ a base layer, so a page that sets no colours of its own renders correctly.
 utility resolves at the element that carries it and a nested `[data-theme]` region works.
 The element rules live in the `base` cascade layer, so a utility overrides them; Tailwind
 has to be imported first, because its preflight is in the same layer.
+`shiki/` carries both schemes as Shiki themes since 2026-12-25. They are entries in the list of ports,
+and a test highlights code with them.
 
 ---
 
@@ -262,7 +273,7 @@ exits non-zero when the changelog has no section for the version.
 A `0.x` tag publishes with `--pre-release`; versions `1.0.0` and later publish to the
 stable channel. The flag is baked into the `.vsix` at package time.
 
-Read `RELEASING.md` for the release prerequisites, tag procedure and dry run.
+Read `docs/RELEASING.md` for the release prerequisites, tag procedure and dry run.
 
 ## Task 8 — listing — done
 
@@ -289,7 +300,7 @@ Read `apps/site/README.md` for the presentation scope and validation contract.
 A switch in the header and the footer. A first visit follows `prefers-color-scheme` until the
 visitor chooses; the choice persists locally. Page chrome, swatches and brand artwork
 switch together, each reading only its own scheme's emitted variables. The `lightVisible`
-build flag is gone. The Windows Terminal download stays the dark scheme.
+build flag is gone. The Windows Terminal download stayed dark only until 2026-12-25.
 
 Browser acceptance covered both pages of that time and both themes at 1280px, 760px and 375px:
 persistence, system following, no-JavaScript rendering, copied values, focus and the
@@ -474,6 +485,9 @@ Open work, in the order it unblocks the rest:
       on every match but the current one) read faint in the 1.2.0 check. Not pressing: it
       sits at three quarters of the selection, so a louder one needs the selection raised
       with it or an exception to that rule.
+- [ ] **Request a port on the site itself.** The install section links to a GitHub issue with the name
+      filled in, which needs a GitHub account. A form without one needs a service to receive it, because
+      the site is static.
 
 ## Order and parallelism
 
@@ -593,8 +607,8 @@ in OKLab. Coral and copper are now the closest pair, at 0.097. The Light picture
 - The lab renders all five surfaces from the same token module. **Met.**
 - `DESIGN.md` and the emitted values agree. **Met, and asserted by a test.**
 - Every shared claim agrees with the emitter. **Met: every table and every count in
-  `DESIGN.md` and the three READMEs is generated, and a test rejects any hex in six
-  documents that the token package does not emit.**
+  `DESIGN.md`, the porting guide and the READMEs is generated, and a test rejects any hex in the
+  documents it lists that the token package does not emit.**
 
 ## Site rebuild verification — 2026-09-28
 
@@ -630,10 +644,8 @@ VS Code or Obsidian acceptance. The renderer-stack native recheck listed above r
 Primary source and rendered acceptance passed, including eight final Firefox/WebKit
 viewport captures and three further passing WebKit keyboard checks. The branch is ready
 for owner visual review; the earlier isolated engine warnings are retained without an
-unproven root-cause claim. Review links are served temporarily at
-`http://100.113.118.14:4193/` and `http://192.168.0.80:4193/`; the production preview uses
-port 4192 on both interfaces. Stop both review servers after the owner finishes. Merge,
-deployment and owner visual approval are not recorded as complete.
+unproven root-cause claim. Merge, deployment and owner visual approval are not recorded as
+complete.
 
 ## Site round 2 — 2026-09-29
 
@@ -712,7 +724,8 @@ Defects found and fixed in this round: Safari dropped the press on "Use your own
 field had focus, a resize animated the app tiles, and the wordmark was squashed at 320px.
 
 **Decisions:**
-- The Windows Terminal tile shows the dark scheme only, because the download is dark only.
+- The Windows Terminal tile showed the dark scheme only while the download was dark only. It has
+  followed the page since 2026-12-25.
 - The site gives the documented reason for Aion until the owner writes their own.
 
 **Owner review, same day:** a thin bar stays while scrolling and "Why" left the links; the logo
@@ -742,3 +755,40 @@ mid-crossing, left the hero in the other scheme; selected code in the other sche
 visible reason; undoing a paste kept the pasted language; a swipe on the sample held the page on a
 phone; the app captures were blank after a switch until they loaded. Left as it is: opening a sample
 file clears the field's undo history. On about 2,000 real source files the guess now names 97 in 100.
+
+## App themes on the site — 2026-12-25
+
+The section had seven tall panels and a list below them, so nothing near the heading said that Ghostty
+or kitty was covered. Of three designs, the owner chose one panel with the app's name in the heading as
+the control, and asked for a better list than the browser's own. The list takes the panel's place, all
+23 entries grouped by kind, with a search field. A search that finds nothing offers to request a port
+in a GitHub issue. The first version pointed to Base16, Base24 and `.tmTheme` there, and the owner
+dropped that because visitors do not look for those formats.
+
+The page looked empty with one panel in it, so a row of three whole windows leads into the section:
+Obsidian, T3 Code and Ovis. Pressing one picks it in the heading. VS Code is left out because the panel
+right below opens on it.
+
+App icons were looked at and left out. Simple Icons has a usable one for twelve of the 23. It has none
+for VS Code or Windows Terminal, its "Delta" is the airline, and its kitty icon is GPL-3.0. Microsoft's
+brand page rules out the VS Code icon for promoting another product.
+
+**Browser:** every case passed, 78 in Chromium 153 and 76 each in Firefox 155 and WebKit 26.6. All 23
+entries were also opened at six widths from 1920 to 320px in Chromium, with nothing cut off. No real
+phone was used. Owner visual approval is not recorded.
+
+The Tinty steps in `packages/terminal/README.md` were run with Tinty 0.35.0 for Base16 and Base24 in
+both schemes, and it refused a scheme that does not exist.
+
+**Independent review, same day:** Claude Fable reviewed the whole branch and found no blocker. Fixed
+from it: choosing an app from the lower part of the list left the heading and the steps above the
+screen on a phone; with a script that failed to load, only the steps for VS Code could be read; the site
+tests rejected a port without steps, which the contributing guide allows; and the Shiki steps spoke of
+a release after 1.7.0 as if it were out. Those steps work once that release is on npm.
+
+**Owner check on a phone, same day:** two changes. The heading "Aion for [app]" wrapped for most names on
+a phone; it is now one line for every app at every width. The theme switch flickered in the hero: the
+seam crossed the screen and came back, and further down the hero most of the code ended in the theme
+that was not chosen. A phone now shows one theme with the other in the top right corner, around the
+switch, and the page wipes once. Recorded in emulated Chromium and WebKit only; the owner's phone has
+not confirmed it yet.

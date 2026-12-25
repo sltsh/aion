@@ -1,7 +1,7 @@
 # @sltsh/aion-css
 
 Use the [Aion](https://aion.slt.sh) colours in your own site or app. You get the dark and light
-schemes as CSS custom properties, plus a Tailwind v4 `@theme` block.
+schemes as CSS custom properties, a Tailwind v4 `@theme` block and [Shiki themes](#shiki) for code.
 
 ```css
 @import "@sltsh/aion-css/aion.css";
@@ -70,6 +70,21 @@ so it comes after it.
 resolves at the root instead, and a utility inside a nested `[data-theme="light"]` region
 then keeps the root's dark value.
 
+## Shiki
+
+Versions after 1.7.0 also carry both schemes as [Shiki](https://shiki.style) themes, with the syntax
+rules of the VS Code theme:
+
+```js
+import { codeToHtml } from 'shiki';
+import aion from '@sltsh/aion-css/shiki/aion.json' with { type: 'json' };
+import aionLight from '@sltsh/aion-css/shiki/aion-light.json' with { type: 'json' };
+
+const html = await codeToHtml(code, { lang: 'ts', themes: { light: aionLight, dark: aion } });
+```
+
+Astro takes the same pair as `markdown.shikiConfig.themes`, and VitePress as `markdown.theme`.
+
 ## The selection
 
 `::selection` sets a foreground as well as a background, so selected text is primary text
@@ -89,10 +104,6 @@ Every ratio here is a calculation over the emitted hex. Chromium 151 was used to
 the cascade, the nested-theme case and the selection foreground. No other browser and no
 assistive technology was checked.
 
-## Licence
-
-MIT.
-
 ## Reading the variables from code
 
 The package also exports its emitter, so a tool can read the variable map directly rather
@@ -104,3 +115,7 @@ import { dark, light } from '@sltsh/aion-css';
 
 Both return a map of custom property name to emitted hex, and both return the same keys.
 Four dark values and one light value carry an alpha byte.
+
+## Licence
+
+MIT.

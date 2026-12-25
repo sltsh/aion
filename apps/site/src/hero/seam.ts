@@ -33,6 +33,15 @@ export function seamGeometry(p: number, width: number, height: number): { top: n
   const right = Math.max(width, top);
   return { top, bottom, clip: `polygon(${top}px 0, ${right}px 0, ${right}px ${height}px, ${bottom}px ${height}px)` };
 }
+/** Phones have no room for two schemes side by side. The other one keeps the top right corner, around the switch. */
+export const PHONE = 600;
+/** How far the corner reaches along the top. More would cut into the line under the headline. */
+export const cornerReach = (width: number): number => Math.min(230, width * 0.52);
+/** The corner grows with the seam's arrival. Its edge has the slope of the page's wipe, which ends there. */
+export function cornerGeometry(p: number, width: number): { from: number; to: number; clip: string } {
+  const to = clamp(p / RESTING) * cornerReach(width), from = width - to;
+  return { from, to, clip: `polygon(${from}px 0, ${width}px 0, ${width}px ${to}px)` };
+}
 export const shareAt = (x: number, y: number, width: number, height: number): number =>
   width + height > 0 ? clamp(1 - (x + y) / (width + height)) : 0;
 export function inGrabBand(

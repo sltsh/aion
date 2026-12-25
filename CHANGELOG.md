@@ -5,6 +5,43 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.8.0
+
+### Added
+
+- Theme files for Ghostty, kitty, Alacritty, WezTerm, iTerm2, bat, delta, Sublime Text, Base16 and
+  Base24, each in Aion and Aion Light. The
+  [guide](https://github.com/sltsh/aion/blob/main/packages/terminal/README.md) has the steps for each
+  app, and the site lists every download.
+- CSS: `@sltsh/aion-css` carries both schemes as Shiki themes, `shiki/aion.json` and
+  `shiki/aion-light.json`.
+- Windows Terminal: Aion Light, in the same file as Aion.
+- Herdr: Aion Light, used when `auto_switch` is on. The file is now written for Herdr 0.9.5.
+- Releases: every theme file is attached to the GitHub release.
+
+### Changed
+
+- Site: the install section shows one app at a time. Press its name in the heading to search every app
+  Aion supports, then copy the steps or download the files. Each app has its own link, such as
+  `https://aion.slt.sh/#ghostty`.
+- Site: a row of whole windows, Obsidian, T3 Code and Ovis, stands above the install section. Press one
+  to get its steps.
+- Site: phones show one theme in the hero, with the other in the corner around the theme switch. The
+  switch changes the page in one movement. It used to cross the screen twice and could leave most of
+  the code in the other theme.
+- Site: a visitor whose app is missing can request a port. The link opens a GitHub issue, with the name
+  filled in after a search.
+- Porting guide: the terminal section gives the text, caret and selection colours Aion's own terminal
+  files use. It used to ask for a brighter default text.
+- Site: the Windows Terminal download is named `aion-windows-terminal.json`. The old address,
+  `/downloads/aion.json`, serves the same file.
+- Contributing: every app that takes a theme file is one entry in `packages/terminal/src/ports.ts`.
+  The build, tests, release, site and README tables read that list.
+
+### Fixed
+
+- READMEs: the source link for One Dark Pro in the contrast table opens again.
+
 ## 1.7.0
 
 ### Changed

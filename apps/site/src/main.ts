@@ -4,6 +4,7 @@ import './styles/shell.css';
 import './styles/hero.css';
 import './styles/editor.css';
 import './styles/palette.css';
+import './styles/windows.css';
 import './styles/install.css';
 import './styles/pictures.css';
 import './styles/close.css';
@@ -15,6 +16,7 @@ import type { Rules } from './editor/highlight.js';
 import { mountHero } from './hero/controller.js';
 import { isHomepagePath, runIntro, shouldPlayIntro } from './intro.js';
 import type { SchemeMeasures } from './measures.js';
+import { mountPicker } from './picker.js';
 import { mountPictures } from './pictures.js';
 import { mountScroll } from './scroll.js';
 import { initializeTheme, syncFavicons } from './theme.js';
@@ -48,7 +50,7 @@ const announce = (message: string, kind?: 'error'): void => {
 
 const heroRoot = document.querySelector<HTMLElement>('[data-hero]')!;
 const hero = mountHero(heroRoot, theme, { now: () => performance.now(), raf: (callback) => requestAnimationFrame(callback), cancelRaf: (id) => cancelAnimationFrame(id), reducedMotion, resize: window });
-root.classList.add('js');
+root.classList.add('js'); root.dataset.client = 'ready';
 const disposeEditor = mountEditor(heroRoot, {
   highlighter: async () => (await import('./editor/highlight.js')).createHighlighter(island('aion-rules') as Rules),
   announce,
@@ -57,6 +59,8 @@ const disposeToggles = mountToggles(document, theme, hero);
 const disposeCopy = mountCopy(document);
 const disposeBar = mountBar(document);
 const disposePictures = mountPictures(document);
+const navigationType = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+const disposePicker = mountPicker(document, { reducedMotion, announce, arriving: navigationType === undefined || navigationType === 'navigate' });
 const disposeScroll = mountScroll(document, reducedMotion);
 
 // A theme chosen during the intro is an interaction, so the seam stays where it is.
@@ -64,7 +68,6 @@ const introGeneration = theme.generation;
 const arrive = (): void => { if (theme.generation === introGeneration) hero.arrive(); };
 const playIntro = (): boolean => {
   const { hash, pathname } = window.location;
-  const navigationType = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
   if (!isHomepagePath(pathname) || !shouldPlayIntro({ reducedMotion: reducedMotion.matches, hash, session: store('sessionStorage'), navigationType })) return false;
   if (hash) {
     // The page is hidden behind the intro, so the browser's own jump to the fragment has to be repeated.
@@ -73,7 +76,9 @@ const playIntro = (): boolean => {
       revealed.disconnect();
       let id = hash.slice(1);
       try { id = decodeURIComponent(id); } catch { /* A malformed escape names the raw fragment. */ }
-      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+      // An app's steps stand under the heading that names it.
+      const target = document.getElementById(id);
+      (target?.closest('[data-install]') ?? target)?.scrollIntoView({ behavior: 'instant' });
     });
     revealed.observe(root, { attributes: true, attributeFilter: ['data-intro'] });
   }
@@ -95,5 +100,5 @@ reducedMotion.addEventListener('change', (event) => {
 }, { signal });
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) return;
-  disposeScroll(); disposePictures(); disposeBar(); disposeCopy(); disposeToggles(); disposeEditor(); hero.dispose(); theme.dispose(); lifetime.abort();
+  disposeScroll(); disposePicker(); disposePictures(); disposeBar(); disposeCopy(); disposeToggles(); disposeEditor(); hero.dispose(); theme.dispose(); lifetime.abort();
 }, { signal });

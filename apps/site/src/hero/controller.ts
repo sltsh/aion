@@ -1,6 +1,6 @@
 import type { Theme, ThemeController } from '../theme.js';
 import { CONTENT } from '../content.js';
-import { RESTING, TAU, glide, inGrabBand, keyStep, releaseVelocity, restingShare, seamGeometry, shareAt, settle, thrownTo } from './seam.js';
+import { PHONE, RESTING, TAU, cornerGeometry, glide, inGrabBand, keyStep, releaseVelocity, restingShare, seamGeometry, shareAt, settle, thrownTo } from './seam.js';
 
 export interface Hero {
   throwAcross(start?: number): Promise<'committed' | 'superseded'>;
@@ -57,14 +57,16 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     const { from, target } = motion, gone = from === target ? 1 : Math.abs((p - from) / (target - from));
     return motion.kind === 'return' ? 1 - gone : gone;
   };
+  const phone = (): boolean => width > 0 && width <= PHONE;
   const paint = (): void => {
-    const geometry = seamGeometry(p, width, height);
-    far.style.clipPath = geometry.clip;
-    line.setAttribute('x1', String(geometry.top)); line.setAttribute('y1', '0');
-    line.setAttribute('x2', String(geometry.bottom)); line.setAttribute('y2', String(height));
+    const geometry = seamGeometry(p, width, height), corner = phone() ? cornerGeometry(p, width) : undefined;
+    const clip = corner?.clip ?? geometry.clip;
+    far.style.clipPath = clip;
+    line.setAttribute('x1', String(corner?.from ?? geometry.top)); line.setAttribute('y1', '0');
+    line.setAttribute('x2', String(corner ? width : geometry.bottom)); line.setAttribute('y2', String(corner?.to ?? height));
     if (farLine) {
       for (const name of ['x1', 'y1', 'x2', 'y2']) farLine.setAttribute(name, line.getAttribute(name)!);
-      farLine.style.clipPath = geometry.clip;
+      farLine.style.clipPath = clip;
     }
     const margin = Math.min(80, width / 2);
     const onSeam = geometry.top - handleY, inside = Math.max(margin, Math.min(width - margin, onSeam));
@@ -136,6 +138,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   const tween = (target: number, duration: number, kind: Motion['kind']): void => animate({ kind, generation: controller.generation, start: env.now(), from: p, target, duration });
   const sync = (): void => {
     stop(); endDrag();
+    // A change of scheme can overtake the corner's arrival, and nothing would bring it back.
+    if (phone()) rest = RESTING;
     p = entering !== undefined && base.dataset['theme'] !== controller.theme ? entering : rest; entering = undefined;
     base.dataset['theme'] = controller.theme; far.dataset['theme'] = other(controller.theme);
     line.dataset['theme'] = controller.theme; if (farLine) farLine.dataset['theme'] = other(controller.theme);
@@ -155,7 +159,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     const band = target?.closest?.('textarea') ? TEXT_BAND : undefined;
     const box = root.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
     const onTab = Boolean(target?.closest?.('[data-hero-handle]'));
-    if (width <= 600 || !inGrabBand({ x, y, onTab, pointerType: event.pointerType }, p, width, height, band)) return;
+    if (width <= PHONE || !inGrabBand({ x, y, onTab, pointerType: event.pointerType }, p, width, height, band)) return;
     event.preventDefault(); interacted = true; stop();
     drag = { id: event.pointerId, offset: x - (seamGeometry(p, width, height).top - y), samples: [[env.now(), p]] };
     root.setPointerCapture(event.pointerId); root.classList.add('hero-dragging');
@@ -238,8 +242,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
       tween(throwStart, 360, 'cancel');
     },
     arrive() { if (disposed || interacted || arrived || controller.generation !== initialGeneration) return; arrived = true; p = 0; paint(); tween(RESTING, 720, 'arrival'); },
-    /** Enough of the hero in view to watch a throw; a strip at the top is not worth the wait. */
-    onScreen() { const box = root.getBoundingClientRect(), view = root.ownerDocument.defaultView?.innerHeight ?? 0; return box.bottom > view / 4 && box.top < view; },
+    /** Enough of the hero in view to watch a throw; a strip at the top is not worth the wait. A phone has no seam to throw, so its page wipes. */
+    onScreen() { if (phone()) return false; const box = root.getBoundingClientRect(), view = root.ownerDocument.defaultView?.innerHeight ?? 0; return box.bottom > view / 4 && box.top < view; },
     dispose() {
       if (disposed) return; disposed = true; stop(); endDrag(); unsubscribe(); sizeObserver?.disconnect();
       root.removeEventListener('pointerdown', onDown); root.removeEventListener('pointermove', onMove);

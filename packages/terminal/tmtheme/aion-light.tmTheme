@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>name</key>
+    <string>Aion Light</string>
+    <key>author</key>
+    <string>SLT</string>
+    <key>comment</key>
+    <string>Generated from the Aion tokens; do not edit.</string>
+    <key>semanticClass</key>
+    <string>theme.light.aion-light</string>
+    <key>settings</key>
+    <array>
+      <dict>
+        <key>settings</key>
+        <dict>
+          <key>background</key>
+          <string>#eceef4</string>
+          <key>foreground</key>
+          <string>#37393e</string>
+          <key>caret</key>
+          <string>#9e7300</string>
+          <key>lineHighlight</key>
+          <string>#e7e5df</string>
+          <key>selection</key>
+          <string>#afd6f9</string>
+          <key>findHighlight</key>
+          <string>#f3e6c3</string>
+          <key>findHighlightForeground</key>
+          <string>#16181c</string>
+          <key>gutter</key>
+          <string>#eceef4</string>
+          <key>gutterForeground</key>
+          <string>#696c71</string>
+          <key>guide</key>
+          <string>#c3c6cb</string>
+          <key>activeGuide</key>
+          <string>#b3b6bb</string>
+          <key>accent</key>
+          <string>#9e7300</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Comment</string>
+        <key>scope</key>
+        <string>comment, punctuation.definition.comment, string.comment</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#53565a</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Punctuation</string>
+        <key>scope</key>
+        <string>punctuation, meta.brace, punctuation.definition.parameters, punctuation.separator, punctuation.terminator, punctuation.accessor</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#37393e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Variable, property, parameter</string>
+        <key>scope</key>
+        <string>variable, variable.other, variable.other.readwrite, variable.parameter, meta.definition.variable.name, support.variable, entity.name.variable, variable.other.property, variable.other.object.property, support.type.property-name, meta.object-literal.key, entity.name.tag</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Number and constant</string>
+        <key>scope</key>
+        <string>constant.numeric, constant.language, constant.other.placeholder, constant.other.caps, keyword.other.unit, support.constant, variable.other.constant, entity.name.constant</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Type and class</string>
+        <key>scope</key>
+        <string>entity.name.type, entity.name.class, entity.name.namespace, entity.name.scope-resolution, entity.other.inherited-class, support.type, support.class, storage.type.annotation, meta.type.annotation entity.name.type, entity.name.type.parameter</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#694d00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>String</string>
+        <key>scope</key>
+        <string>string, string.quoted, string.template, constant.other.symbol, punctuation.definition.string, markup.inserted</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#00600e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Operator and escape</string>
+        <key>scope</key>
+        <string>keyword.operator, keyword.operator.logical, keyword.operator.arithmetic, keyword.operator.assignment, keyword.operator.comparison, constant.character.escape, punctuation.definition.template-expression, punctuation.section.embedded</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#005559</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Function and method</string>
+        <key>scope</key>
+        <string>entity.name.function, support.function, meta.function-call.generic, variable.function, meta.function entity.name.function, entity.name.function.member</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#0043a2</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Keyword and storage</string>
+        <key>scope</key>
+        <string>keyword, keyword.control, keyword.other, storage, storage.type, storage.modifier, variable.language, keyword.declaration</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#772da0</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Decorator</string>
+        <key>scope</key>
+        <string>meta.decorator, entity.name.function.decorator, punctuation.decorator</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#694d00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Invalid</string>
+        <key>scope</key>
+        <string>invalid, invalid.illegal</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Deprecated</string>
+        <key>scope</key>
+        <string>invalid.deprecated</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#53565a</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Regular expression</string>
+        <key>scope</key>
+        <string>string.regexp, constant.other.character-class</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#00600e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Regular expression operator</string>
+        <key>scope</key>
+        <string>keyword.operator.or.regexp, keyword.control.anchor.regexp, constant.character.control.regexp, constant.character.numeric.regexp</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#005559</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Documentation comment</string>
+        <key>scope</key>
+        <string>constant.other.description.jsdoc, constant.other.email.link.underline.jsdoc</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#53565a</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Label</string>
+        <key>scope</key>
+        <string>entity.name.label</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#694d00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Character entity</string>
+        <key>scope</key>
+        <string>constant.character.entity, punctuation.definition.entity</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown heading</string>
+        <key>scope</key>
+        <string>markup.heading, entity.name.section.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown heading punctuation</string>
+        <key>scope</key>
+        <string>punctuation.definition.heading.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown bold</string>
+        <key>scope</key>
+        <string>markup.bold</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+          <key>fontStyle</key>
+          <string>bold</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown italic</string>
+        <key>scope</key>
+        <string>markup.italic</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#772da0</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown inline code</string>
+        <key>scope</key>
+        <string>markup.inline.raw, markup.fenced_code.block, fenced_code.block.language</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#00600e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown link text</string>
+        <key>scope</key>
+        <string>string.other.link.title.markdown, markup.underline.link</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#0043a2</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown link url</string>
+        <key>scope</key>
+        <string>markup.underline.link.markdown, string.other.link.description.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#005559</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown list marker</string>
+        <key>scope</key>
+        <string>punctuation.definition.list.begin.markdown, beginning.punctuation.definition.list.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown quote</string>
+        <key>scope</key>
+        <string>markup.quote, punctuation.definition.quote.begin.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#772da0</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown separator</string>
+        <key>scope</key>
+        <string>meta.separator.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#53565a</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown deleted</string>
+        <key>scope</key>
+        <string>markup.deleted</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown changed</string>
+        <key>scope</key>
+        <string>markup.changed</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown table</string>
+        <key>scope</key>
+        <string>markup.table</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#37393e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown table rules</string>
+        <key>scope</key>
+        <string>punctuation.definition.table.markdown, punctuation.separator.table.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#005559</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown strikethrough</string>
+        <key>scope</key>
+        <string>markup.strikethrough</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#53565a</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown strikethrough punctuation</string>
+        <key>scope</key>
+        <string>punctuation.definition.strikethrough.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#37393e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown indented code</string>
+        <key>scope</key>
+        <string>markup.raw.block</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#00600e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Markdown reference link</string>
+        <key>scope</key>
+        <string>constant.other.reference.link.markdown</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#0043a2</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>JSON key</string>
+        <key>scope</key>
+        <string>support.type.property-name.json, meta.structure.dictionary.key.json</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>JSON string</string>
+        <key>scope</key>
+        <string>string.quoted.double.json</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#00600e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>JSON constant</string>
+        <key>scope</key>
+        <string>constant.language.json</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>JSON punctuation</string>
+        <key>scope</key>
+        <string>punctuation.separator.dictionary.key-value.json, punctuation.definition.dictionary.json</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#37393e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>YAML key</string>
+        <key>scope</key>
+        <string>entity.name.tag.yaml, punctuation.definition.key-value.yaml</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>YAML string</string>
+        <key>scope</key>
+        <string>string.unquoted.plain.out.yaml, string.quoted.single.yaml, string.quoted.double.yaml</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#00600e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>YAML anchor</string>
+        <key>scope</key>
+        <string>entity.name.type.anchor.yaml, variable.other.alias.yaml</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#694d00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>YAML directive</string>
+        <key>scope</key>
+        <string>keyword.other.directive.yaml, entity.other.document.begin.yaml</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#772da0</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>HTML tag</string>
+        <key>scope</key>
+        <string>entity.name.tag.html, entity.name.tag.structure.any.html</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>HTML attribute</string>
+        <key>scope</key>
+        <string>entity.other.attribute-name.html</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>HTML attribute value</string>
+        <key>scope</key>
+        <string>string.quoted.double.html, string.quoted.single.html</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#00600e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>HTML doctype</string>
+        <key>scope</key>
+        <string>meta.tag.sgml.doctype.html, entity.name.tag.doctype.html</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#53565a</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS selector element</string>
+        <key>scope</key>
+        <string>entity.name.tag.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS selector class</string>
+        <key>scope</key>
+        <string>entity.other.attribute-name.class.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#694d00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS selector id</string>
+        <key>scope</key>
+        <string>entity.other.attribute-name.id.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#0043a2</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS pseudo</string>
+        <key>scope</key>
+        <string>entity.other.attribute-name.pseudo-class.css, entity.other.attribute-name.pseudo-element.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#772da0</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS property</string>
+        <key>scope</key>
+        <string>support.type.property-name.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#37393e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS value keyword</string>
+        <key>scope</key>
+        <string>support.constant.property-value.css, keyword.other.unit.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS at-rule</string>
+        <key>scope</key>
+        <string>keyword.control.at-rule.css, punctuation.definition.keyword.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#772da0</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS variable</string>
+        <key>scope</key>
+        <string>variable.argument.css, support.type.custom-property.name.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS attribute selector</string>
+        <key>scope</key>
+        <string>entity.other.attribute-name.css, entity.other.namespace-prefix.css</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#694d00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>CSS literal value</string>
+        <key>scope</key>
+        <string>constant.other.color.rgb-value.hex.css, constant.other.unicode-range.css, entity.other.keyframe-offset</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>JSX tag</string>
+        <key>scope</key>
+        <string>entity.name.tag.js.jsx, entity.name.tag.tsx, support.class.component</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>JSX component</string>
+        <key>scope</key>
+        <string>support.class.component.tsx, support.class.component.jsx</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#694d00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>JSX attribute</string>
+        <key>scope</key>
+        <string>entity.other.attribute-name</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#972c00</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>JSX expression braces</string>
+        <key>scope</key>
+        <string>punctuation.section.embedded.begin.tsx, punctuation.section.embedded.end.tsx, punctuation.section.embedded.begin.jsx, punctuation.section.embedded.end.jsx</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#005559</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Diff inserted</string>
+        <key>scope</key>
+        <string>markup.inserted.diff, punctuation.definition.inserted.diff</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#00600e</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Diff deleted</string>
+        <key>scope</key>
+        <string>markup.deleted.diff, punctuation.definition.deleted.diff</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#a40048</string>
+        </dict>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>Diff header</string>
+        <key>scope</key>
+        <string>meta.diff.header, meta.diff.range</string>
+        <key>settings</key>
+        <dict>
+          <key>foreground</key>
+          <string>#694d00</string>
+        </dict>
+      </dict>
+    </array>
+  </dict>
+</plist>

@@ -51,6 +51,8 @@ The scheme is then consumed by:
 - `@sltsh/aion-css`, through automatic system preference and explicit
   `[data-theme="light"]` selectors;
 - the VS Code extension, as the generated **Aion Light** theme;
+- the Obsidian theme, as its Light mode;
+- the [theme files](../packages/terminal/README.md) for terminals and other apps, and the Shiki themes;
 - the local lab, where Dark and Light keep separate tuning state.
 
 The dark and light VS Code themes share their TextMate selectors and semantic-token
@@ -63,14 +65,16 @@ the user switches themes.
 | --- | --- | --- |
 | Token package | Complete refined Light exports | Available from npm |
 | CSS package | Dark and Light variables | Available from npm |
+| Shiki themes | Both schemes, in the CSS package | npm, in versions after 1.7.0 |
 | VS Code | **Aion** and **Aion Light** | Available from the Marketplace and Open VSX |
 | VS Code terminal | Light ANSI palette included in Aion Light | Included with Aion Light |
-| Windows Terminal | Dark standalone scheme only | Dark standalone scheme only |
+| Obsidian | Dark and Light in one theme | Available from the community directory |
+| Windows Terminal, Ghostty, kitty and the other [theme files](../packages/terminal/README.md) | Both schemes | Downloads on the site follow `main` |
 | Lab | Dark and Light preview and tuning | Local development tool; not deployed |
 | Public site | Persistent Dark and Light switch | Live at https://aion.slt.sh |
 
-Releases publish the Light palette to npm and both VS Code marketplaces. Published
-versions remain immutable, so corrections require a new release.
+A release publishes the Light palette to npm, both VS Code marketplaces and GitHub, where Obsidian
+reads it. Published versions remain immutable, so corrections require a new release.
 
 ## Try the repository version
 
@@ -110,7 +114,8 @@ acceptance. The 2026-09-29 Light changes (darker comment, re-tiered accents, dec
 diff hues, coverage gutters) were checked and approved in VS Code on 2026-09-29, in 1.3.0.
 The gold, copper and teal values with their `line` and `fill` were checked and approved in VS Code
 on 2026-12-23, for 1.6.0. The darker page and the re-solved text, accents and decorations of
-2026-12-25 are not yet checked in any application.
+2026-12-25 are in 1.7.0. VS Code, Obsidian, T3 Code and Ovis have painted them for the screenshots,
+but they have not been reviewed in any application.
 
 See [RELEASING.md](RELEASING.md) for the publication process and
 [DESIGN.md](../DESIGN.md) for the complete colour and contrast specification.

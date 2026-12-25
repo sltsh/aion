@@ -21,7 +21,7 @@ export const SURFACES: readonly Surface[] = [
   {
     id: 'terminal',
     title: 'Terminal',
-    note: 'Dark previews the standalone Windows Terminal fragment; Light previews Aion Light\'s integrated-terminal palette (standalone Windows Terminal ships in dark only). The bright eight match the syntax accents.',
+    note: 'Both schemes show a standalone terminal, on the editor value and with the ANSI slots every terminal theme file carries. The bright eight match the syntax accents.',
     html: terminalSurface,
   },
   {

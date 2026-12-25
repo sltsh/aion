@@ -22,7 +22,7 @@ live editor to see it in both themes. The code stays in your browser.
 | T3 Code | Search for **Aion** under **Settings > Appearance > Add theme**. T3 Code converts the theme and keeps its own green and blue for success, information and added lines. The [T3 Code theme file](https://aion.slt.sh/downloads/aion-t3code.json) is made for it. |
 
 Other apps that can import VS Code colour themes can use this package too, though they may
-convert some colours. Obsidian, Windows Terminal, Ovis and CSS have
+convert some colours. Obsidian, terminals, Sublime Text, bat, Shiki, CSS and more have
 [their own versions](https://aion.slt.sh/#install).
 
 ## Why try Aion?
@@ -49,7 +49,7 @@ on a plain editor line:
 | Theme | Lowest ratio | Below 4.5:1 | Source |
 |---|---|---|---|
 | Aion | 6.95 | none | — |
-| One Dark Pro | 3.73 | comment, variable | [One Dark Pro](https://github.com/Binaryify/OneDark-Pro/blob/main/themes/OneDark-Pro.json) @ `54c3280` |
+| One Dark Pro | 3.73 | comment, variable | [One Dark Pro](https://github.com/Binaryify/OneDark-Pro/blob/master/themes/OneDark-Pro.json) @ `54c3280` |
 | Ayu Mirage | 3.42 | comment | [Ayu Mirage](https://github.com/ayu-theme/vscode-ayu/blob/master/ayu-mirage.json) @ `444ef92` |
 | Nord | 2.43 | comment, number | [Nord](https://github.com/nordtheme/visual-studio-code/blob/develop/themes/nord-color-theme.json) @ `8ead098` |
 | Catppuccin Mocha | 5.81 | none | [Catppuccin Mocha](https://github.com/catppuccin/vscode/blob/main/packages/catppuccin-vsc/src/theme/tokens/index.ts) @ `befc9e6` |
@@ -100,10 +100,9 @@ where an extension asks for the hue by name, and ANSI slot 13.
 
 ## Matching terminal
 
-Windows Terminal can use the dark theme's sixteen ANSI colours too, through a
-[fragment extension](https://github.com/sltsh/aion/blob/main/packages/terminal/README.md) that needs
-no settings edit. Aion Light has its own ANSI set for the integrated terminal, measured on its
-light panel. The Windows Terminal version is dark only.
+Ghostty, kitty, Alacritty, WezTerm, iTerm2 and Windows Terminal can use the same sixteen ANSI
+colours, in Aion and in Aion Light. [Download the file for your
+terminal](https://github.com/sltsh/aion/blob/main/packages/terminal/README.md).
 
 ## What the contrast floor covers
 

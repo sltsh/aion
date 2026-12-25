@@ -1,31 +1,39 @@
-import { accent, compositeEmitted, fg, hex, neutral, overlay } from '@sltsh/aion-tokens';
+import { buildSchemePalette, compositeEmitted, hex } from '@sltsh/aion-tokens';
+import type { ColourScheme } from '@sltsh/aion-tokens';
+import { text } from './port.js';
+import type { Pair } from './port.js';
 
-export const HERDR_VERSION = '0.9.0';
+export const HERDR_VERSION = '0.9.5';
 
-const selection = compositeEmitted(overlay.selection.color, overlay.selection.alpha, neutral.editor);
+export const herdrColours = (scheme: ColourScheme): Record<string, string> => {
+  const { neutral, accents, scales, comment, overlay } = buildSchemePalette(scheme);
+  return {
+    accent: hex(accents.gold),
+    panel_bg: hex(neutral.widget),
+    sidebar_bg: hex(neutral.sidebar),
+    active_row_bg: hex(neutral.input),
+    selection_bg: hex(compositeEmitted(overlay.selection.color, overlay.selection.alpha, neutral.editor)),
+    surface0: hex(neutral.input),
+    surface1: hex(neutral.hover),
+    surface_dim: hex(neutral.hairline),
+    overlay0: hex(comment),
+    overlay1: hex(neutral.textSecondary),
+    text: hex(neutral.textPrimary),
+    subtext0: hex(comment),
+    mauve: hex(scales.violet.solid),
+    green: hex(scales.green.solid),
+    yellow: hex(scales.gold.solid),
+    red: hex(scales.coral.solid),
+    blue: hex(scales.blue.solid),
+    teal: hex(scales.teal.solid),
+    peach: hex(scales.copper.solid),
+  };
+};
 
-export const herdrColours = (): Record<string, string> => ({
-  accent: hex(accent.gold.solid),
-  panel_bg: hex(neutral.widget),
-  sidebar_bg: hex(neutral.sidebar),
-  active_row_bg: hex(neutral.input),
-  selection_bg: hex(selection),
-  surface0: hex(neutral.input),
-  surface1: hex(neutral.hover),
-  surface_dim: hex(neutral.hairline),
-  overlay0: hex(fg.comment),
-  overlay1: hex(fg.secondary),
-  text: hex(fg.primary),
-  subtext0: hex(fg.comment),
-  mauve: hex(accent.violet.solid),
-  green: hex(accent.green.solid),
-  yellow: hex(accent.gold.solid),
-  red: hex(accent.coral.solid),
-  blue: hex(accent.blue.solid),
-  teal: hex(accent.teal.solid),
-  peach: hex(accent.copper.solid),
-});
+const table = (name: string, colours: Record<string, string>): string[] =>
+  [`[${name}]`, ...Object.entries(colours).map(([key, value]) => `${key} = "${value}"`), ''];
 
+// Herdr reads the light table only while `auto_switch` is on, so the file stays dark until then.
 export const herdrConfig = (): string => [
   `# Aion for Herdr ${HERDR_VERSION}.`,
   '# Merge these tables into the matching sections of your Herdr config.',
@@ -33,9 +41,17 @@ export const herdrConfig = (): string => [
   '',
   '[theme]',
   'name = "one-dark"',
+  '# Set this to true to follow the light or dark appearance of your terminal.',
   'auto_switch = false',
+  'dark_name = "one-dark"',
+  'light_name = "one-light"',
   '',
-  '[theme.custom]',
-  ...Object.entries(herdrColours()).map(([key, value]) => `${key} = "${value}"`),
-  '',
+  ...table('theme.custom', herdrColours('dark')),
+  ...table('theme.custom.light', herdrColours('light')),
 ].join('\n');
+
+export const herdrPairs = (scheme: ColourScheme): Pair[] => text(
+  herdrColours(scheme),
+  ['text', 'subtext0', 'overlay0', 'overlay1', 'accent', 'mauve', 'green', 'yellow', 'red', 'blue', 'teal', 'peach'],
+  ['panel_bg', 'sidebar_bg', 'active_row_bg', 'surface0', 'surface1', 'selection_bg'],
+);

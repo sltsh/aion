@@ -50,6 +50,8 @@
   .hero-copy { position: relative; top: auto; padding-top: 24px; }
   .hero-headline { font-size: clamp(26px, 8.4vw, 44px); }
   .hero-actions { flex-direction: column; gap: 6px; }
-  /* A phone is too narrow to keep the handle on the seam, so there only the switch moves it. */
+  /* A phone keeps the other scheme in one corner, with nothing to drag. */
   .js .hero-handle { display: none; }
+  /* The corner lies over the switch and the link, so it draws their focus rings. */
+  .hero-base:has(.scheme-toggle:focus-visible) + .hero-far .scheme-toggle, .hero-base:has(.source-link:focus-visible) + .hero-far .source-link { outline: 2px solid var(--a-gold-line); outline-offset: 4px; }
 }

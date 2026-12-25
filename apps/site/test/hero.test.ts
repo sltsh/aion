@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { mountHero } from '../src/hero/controller.js';
 import { initializeTheme } from '../src/theme.js';
 import { renderHero } from '../src/render/hero.js';
-import { FLICK, glide, restingShare, seamGeometry } from '../src/hero/seam.js';
+import { FLICK, RESTING, cornerGeometry, cornerReach, glide, restingShare, seamGeometry } from '../src/hero/seam.js';
 
 class Node extends EventTarget {
   dataset: Record<string, string> = {}; style = { clipPath: '', left: '', top: '', setProperty: vi.fn(), removeProperty: vi.fn() };
@@ -302,12 +302,22 @@ describe('Diptych controller', () => {
     expect(h.pointer('pointerdown', (1 - Number(h.root.dataset['heroShare'])) * 1400 - 356, over('textarea')).defaultPrevented).toBe(true);
     expect(h.root.setPointerCapture).toHaveBeenCalledTimes(2); h.hero.dispose();
   });
-  it('nothing drags the seam at phone width, and the switch still throws it', async () => {
+  it('nothing drags the seam at phone width, and the switch wipes the page instead of throwing it', () => {
     const h = harness(); h.setWidth(600); h.resize.dispatchEvent(new Event('resize')); h.hero.arrive(); h.advance(720);
     const seam = (1 - 0.42) * 1200 - 360;
     for (const target of [h.root, h.handle]) expect(h.pointer('pointerdown', seam, target).defaultPrevented).toBe(false);
     expect(h.root.setPointerCapture).not.toHaveBeenCalled();
-    const thrown = h.hero.throwAcross(); h.advance(720); expect(await thrown).toBe('committed'); expect(h.controller.theme).toBe('light'); h.hero.dispose();
+    expect(h.hero.onScreen()).toBe(false); h.setWidth(601); h.resize.dispatchEvent(new Event('resize')); expect(h.hero.onScreen()).toBe(true); h.hero.dispose();
+  });
+  it('a phone keeps the other scheme in the top right corner, also when the scheme changes before it arrived', () => {
+    const phone = () => { const h = harness(); h.setWidth(390); h.setHeight(1035); h.resize.dispatchEvent(new Event('resize')); return h; };
+    const corner = cornerGeometry(RESTING, 390).clip;
+    const h = phone(); expect(h.far.style.clipPath).toBe('polygon(390px 0, 390px 0, 390px 0px)');
+    h.hero.arrive(); h.advance(720); expect(h.far.style.clipPath).toBe(corner);
+    expect(['x1', 'y1', 'x2', 'y2'].map((name) => Number(h.line.getAttribute(name)))).toEqual([390 - cornerReach(390), 0, 390, cornerReach(390)]);
+    h.controller.request('light', { scene: 'none' }); expect(h.far.style.clipPath).toBe(corner); expect(h.far.dataset['theme']).toBe('dark'); expect(h.frames.size).toBe(0); h.hero.dispose();
+    const early = phone(); early.hero.arrive(); early.advance(100); early.controller.request('light', { scene: 'none' });
+    expect(early.far.style.clipPath).toBe(corner); expect(early.frames.size).toBe(0); early.hero.dispose();
   });
   it('presses on links do not grab and pointercancel releases capture and settles', () => {
     const h = harness(); const link = new Node(); link.closest = () => link; h.pointer('pointerdown', 300, link); expect(h.root.setPointerCapture).not.toHaveBeenCalled();

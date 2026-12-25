@@ -6,7 +6,7 @@
 .strip i:last-child { margin-right: 0; }
 
 .palette-lead { display: grid; grid-template-columns: 7fr 5fr; align-items: end; gap: 24px 48px; padding: 88px var(--site-gutter) 48px; }
-.palette h2, .install h2 { font-size: clamp(34px, 4.6vw, 68px); }
+.palette h2, .windows h2, .install h2 { font-size: clamp(34px, 4.6vw, 68px); }
 .palette-lead p { max-width: 38ch; color: var(--n-text-secondary); text-wrap: pretty; }
 .palette h3 { font-size: 17px; font-weight: 600; line-height: 1.3; }
 

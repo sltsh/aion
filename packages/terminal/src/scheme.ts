@@ -1,5 +1,6 @@
-import { ANSI_ORDER, ansi, cursor, hex, neutral, terminalBackground, terminalSelection } from '@sltsh/aion-tokens';
-import type { AnsiSlot } from '@sltsh/aion-tokens';
+import { ANSI_ORDER } from '@sltsh/aion-tokens';
+import type { AnsiSlot, ColourScheme } from '@sltsh/aion-tokens';
+import { SCHEME_NAME, terminalColours } from './colours.js';
 
 export interface Scheme {
   readonly name: string;
@@ -26,32 +27,26 @@ export interface Scheme {
 }
 
 // Windows Terminal calls the magenta slots "purple". Everything else keeps its own name.
-const SLOT_NAME: Record<AnsiSlot, keyof Scheme> = {
-  black: 'black', red: 'red', green: 'green', yellow: 'yellow', blue: 'blue',
-  magenta: 'purple', cyan: 'cyan', white: 'white',
-  brightBlack: 'brightBlack', brightRed: 'brightRed', brightGreen: 'brightGreen',
-  brightYellow: 'brightYellow', brightBlue: 'brightBlue', brightMagenta: 'brightPurple',
-  brightCyan: 'brightCyan', brightWhite: 'brightWhite',
-};
+const slotName = (slot: AnsiSlot): keyof Scheme =>
+  slot === 'magenta' ? 'purple' : slot === 'brightMagenta' ? 'brightPurple' : slot;
 
-export const scheme = (): Scheme => {
-  const slots = Object.fromEntries(
-    ANSI_ORDER.map((slot) => [SLOT_NAME[slot], hex(ansi[slot])]),
-  ) as Pick<Scheme, 'black'>;
+export const scheme = (which: ColourScheme = 'dark'): Scheme => {
+  const { background, foreground, cursor, selection, slots } = terminalColours(which);
   return {
-    name: 'Aion',
-    // The standalone terminal takes the editor value, one step below the VS Code panel.
-    background: hex(terminalBackground),
-    foreground: hex(neutral.textSecondary),
-    cursorColor: hex(cursor),
-    selectionBackground: hex(terminalSelection),
-    ...slots,
+    name: SCHEME_NAME[which],
+    background,
+    foreground,
+    cursorColor: cursor,
+    selectionBackground: selection,
+    ...Object.fromEntries(ANSI_ORDER.map((slot) => [slotName(slot), slots[slot]])) as Pick<Scheme, 'black'>,
   } as Scheme;
 };
 
+const schemes = (): Scheme[] => [scheme('dark'), scheme('light')];
+
 export const fragment = () => ({
   $schema: 'https://aka.ms/terminal-profiles-schema',
-  schemes: [scheme()],
+  schemes: schemes(),
 });
 
-export const settingsSnippet = () => ({ schemes: [scheme()] });
+export const settingsSnippet = () => ({ schemes: schemes() });

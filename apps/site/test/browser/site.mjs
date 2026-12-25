@@ -29,6 +29,8 @@ const introColours = (page) => page.evaluate(() => {
 });
 const overflow = async (page) => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'horizontal overflow');
 const screenshotName = (id) => id.replace(/[^a-z0-9-]/gi, '-');
+/** Chooses an app the way a visitor does. */
+const pick = async (page, id) => { await page.locator('[data-pick]').click(); await page.locator(`a[data-app="${id}"]`).click(); };
 const inView = (page, id) => page.evaluate((id) => { const box = document.getElementById(id).getBoundingClientRect(); return box.top < innerHeight && box.bottom > 0; }, id);
 
 // The headline caret's endless blink is ambient; every other running animation counts as motion.
@@ -186,7 +188,7 @@ async function engineRun(name) {
         return { apart: pairs.map((s) => { const a = box(near.querySelector(s)), b = box(far.querySelector(s)); return { s, delta: Math.max(...a.map((value, i) => Math.abs(value - b[i]))) }; }).filter((pair) => pair.delta >= 1), weight: headline.fontWeight, stretch: headline.fontStretch, size: box(hero), clip: getComputedStyle(far).clipPath, handle, controls, farIds: far.querySelectorAll('[id], a, button').length };
       });
       assert.deepEqual(hero.apart, [], 'the two layers do not line up'); assert.equal(hero.weight, '800'); assert.equal(hero.stretch, '125%'); assert.equal(hero.farIds, 0);
-      assert.ok(Math.abs(Number([...hero.clip.matchAll(/(-?[\d.]+)px/g)].at(-1)[1]) - hero.size[3]) < .02, 'clip height differs from the hero');
+      if (width > 600) assert.ok(Math.abs(Number([...hero.clip.matchAll(/(-?[\d.]+)px/g)].at(-1)[1]) - hero.size[3]) < .02, 'clip height differs from the hero');
       assert.equal(hero.handle[2] > 0, width > 600, 'the seam handle belongs to screens wider than a phone');
       assert.ok(hero.handle[0] >= 0 && hero.handle[0] + hero.handle[2] <= width + 1, `seam handle leaves the page ${hero.handle}`);
       const covered = hero.controls.filter(({ box: [x, y, w, h] }) => { const [hx, hy, hw, hh] = hero.handle; return hx < x + w - 1 && hx + hw > x + 1 && hy < y + h - 1 && hy + hh > y + 1; });
@@ -195,22 +197,23 @@ async function engineRun(name) {
         const columns = (selector) => getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(' ').length, box = (e) => e.getBoundingClientRect(), nav = document.querySelector('header .site-nav'), head = document.querySelector('header.site-head');
         const clipped = [...document.querySelectorAll('h1, h2, h3, p, .cut-button, .hex, .percent, .command, .site-foot a, .roles b')].filter((e) => { const r = box(e); return r.width && !e.closest('[data-hero-far], .every-colour, .page-status, .app-picture') && (r.left < -1 || r.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.className || e.textContent.slice(0, 30));
         const squashed = [...document.querySelectorAll('header img, .site-bar img, h2 img, footer img')].filter((e) => e.getClientRects().length && Math.abs(box(e).width / box(e).height / (e.naturalWidth / e.naturalHeight) - 1) > .03).map((e) => e.src);
-        return { squashed, roles: columns('.roles'), tiles: new Set([...document.querySelectorAll('.apps > li')].map((e) => Math.round(box(e).left))).size, nav: nav.getClientRects().length ? box(nav).left + box(nav).width / 2 - box(head).left - box(head).width / 2 : null, clipped, strip: [...document.querySelectorAll('.strip i')].reduce((sum, e) => sum + Number(getComputedStyle(e).flexGrow), 0), shots: [...document.querySelectorAll('.shot')].filter((e) => e.getClientRects().length).map((e) => e.naturalWidth > 0 && getComputedStyle(e).objectFit === 'cover'),
-          // Neighbours share their two rows, so the windows beside each other start on one line.
-          uneven: [...document.querySelectorAll('.app')].filter((e, i, all) => all.some((other) => Math.abs(box(other).top - box(e).top) < 2 && Math.abs(box(other.querySelector('.app-picture')).top - box(e.querySelector('.app-picture')).top) > 1)).map((e) => e.dataset.app),
+        return { squashed, roles: columns('.roles'), beside: box(document.querySelector('.stage-view')).left > box(document.querySelector('.stage-steps')).right, nav: nav.getClientRects().length ? box(nav).left + box(nav).width / 2 - box(head).left - box(head).width / 2 : null, clipped, strip: [...document.querySelectorAll('.strip i')].reduce((sum, e) => sum + Number(getComputedStyle(e).flexGrow), 0), shots: [...document.querySelectorAll('.shot')].filter((e) => e.getClientRects().length).map((e) => e.naturalWidth > 0 && getComputedStyle(e).objectFit === 'cover'),
+          windows: [...document.querySelectorAll('.windows li')].map((e) => { const view = box(e.querySelector('.window')), name = box(e.querySelector('b')); return { middle: view.left + view.width / 2 - innerWidth / 2, name: [name.left, name.right], ends: [view.left, view.right] }; }),
           // The ground has to show around a window, or the app runs into the page again.
-          joined: [...document.querySelectorAll('.app-picture .window, .kit-card')].filter((e) => e.getClientRects().length).filter((e) => { const r = box(e), ground = box(e.closest('.app')); return r.left - ground.left < 18 || r.top - ground.top < 18 || ground.bottom - r.bottom < 18 || innerWidth > 900 && ground.right - r.right < 18; }).map((e) => e.className) };
+          joined: [...document.querySelectorAll('.app-picture .window, .kit-card')].filter((e) => e.getClientRects().length).filter((e) => { const r = box(e), ground = box(e.closest('.stage')); return r.left - ground.left < 18 || r.top - ground.top < 18 || ground.bottom - r.bottom < 18 || innerWidth > 900 && ground.right - r.right < 18; }).map((e) => e.className) };
       });
-      assert.equal(layout.roles, width > 1100 ? 8 : width > 760 ? 4 : 2); assert.equal(layout.tiles > 1, width > 760); assert.deepEqual(layout.clipped, [], 'text is cut off'); assert.deepEqual(layout.squashed, [], 'the wordmark is squashed');
-      assert.deepEqual(layout.shots, Array(6).fill(true), 'a screenshot is missing or stretched'); assert.deepEqual(layout.joined, [], 'a window touches the edge of its ground'); assert.deepEqual(layout.uneven, [], 'windows in one row start at different heights'); assert.ok(Math.abs(layout.strip - 1) < .01); if (width >= 900) assert.ok(Math.abs(layout.nav) <= 2, `nav off centre by ${layout.nav}`);
+      assert.equal(layout.roles, width > 1100 ? 8 : width > 760 ? 4 : 2); assert.equal(layout.beside, width > 1100, 'the picture stands beside the steps on a wide page only'); assert.deepEqual(layout.clipped, [], 'text is cut off'); assert.deepEqual(layout.squashed, [], 'the wordmark is squashed');
+      assert.deepEqual(layout.shots, Array(5).fill(true), 'a screenshot is missing or stretched');
+      if (width > 900) { assert.ok(Math.abs(layout.windows[1].middle) <= 1, 'the middle window is off centre'); for (const { name } of layout.windows) assert.ok(name[0] >= 0 && name[1] <= width, 'the name of a window is cut off'); }
+      else assert.ok(layout.windows.some(({ ends }) => ends[0] < width - 8 && ends[1] > width), 'no window looks in from the edge to swipe to'); assert.deepEqual(layout.joined, [], 'a window touches the edge of its ground'); assert.ok(Math.abs(layout.strip - 1) < .01); if (width >= 900) assert.ok(Math.abs(layout.nav) <= 2, `nav off centre by ${layout.nav}`);
       const text = row.measurements.text = await alignment(p); assert.ok(text.checked > 20 && text.worst <= 1, `the text field is ${text.worst}px off the drawn code`);
       assert.equal(await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0, 'motion despite the preference');
     });
     for (const scheme of ['dark', 'light']) await run(`no-js-${scheme}`, { javaScriptEnabled: false, colorScheme: scheme, viewport: { width: 390, height: 1000 } }, async (p, _c, row, capture) => {
       await p.goto(base); await p.waitForTimeout(300); await overflow(p); await capture(row.id, true);
-      for (const selector of ['[data-hero-far]', '[data-hero-handle]', '.hero-seam-svg', '[data-own] >> nth=0', '[data-scheme-toggle] >> nth=0', '[data-scheme-toggle] >> nth=1', '[data-bar]', '.command button']) assert.equal(await p.locator(selector).isVisible(), false, `${selector} promises something without JavaScript`);
+      for (const selector of ['[data-hero-far]', '[data-hero-handle]', '.hero-seam-svg', '[data-own] >> nth=0', '[data-scheme-toggle] >> nth=0', '[data-scheme-toggle] >> nth=1', '[data-bar]', '.command button', '[data-pick]', '[data-picker]', '.copy >> nth=0']) assert.equal(await p.locator(selector).isVisible(), false, `${selector} promises something without JavaScript`);
       assert.equal(await p.locator('button:enabled:visible, select:enabled:visible').count(), 0); assert.ok(await p.locator('[data-hero-base] .code-line').first().isVisible());
-      assert.ok(await p.getByText('code --install-extension').isVisible()); await p.locator('.every-colour summary').click(); assert.ok(await p.locator('.colour-groups').isVisible());
+      assert.ok(await p.locator('.close').getByText('code --install-extension').isVisible()); assert.equal(await p.locator('.how:visible h3:visible').count(), await p.locator('a[data-app]').count(), 'an app has no steps without JavaScript'); await p.locator('.every-colour summary').click(); assert.ok(await p.locator('.colour-groups').isVisible());
       const ground = await p.evaluate(() => getComputedStyle(document.body).backgroundColor); row.measurements = { ground }; const [red] = ground.match(/\d+/g).map(Number); assert.equal(red > 128, scheme === 'light', `the ${scheme} preference is ignored`);
     });
     await run('forced-colours', { ...(name === 'webkit' ? {} : { forcedColors: 'active' }) }, async (p, _c, row, capture) => {
@@ -226,8 +229,8 @@ async function engineRun(name) {
     await run('links-and-downloads', {}, async (p, _c, row) => {
       await seen(p); await p.goto(base); await settled(p);
       for (const id of ['install', 'palette']) { await p.locator(`header .site-nav a[href="#${id}"]`).click(); await p.waitForTimeout(100); assert.ok(await inView(p, id), id); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(100); }
-      const links = await p.locator('main a[download]').evaluateAll((all) => all.map((link) => link.getAttribute('href'))); assert.equal(links.length, 3);
-      for (const href of links) { const [file] = await Promise.all([p.waitForEvent('download'), p.locator(`a[href="${href}"]`).click()]); assert.equal(file.suggestedFilename(), href.split('/').at(-1)); JSON.parse(await (await p.request.get(base + href)).text()); }
+      const links = await p.locator('.how a[download]').evaluateAll((all) => [...new Map(all.map((link) => [link.getAttribute('href'), link.closest('.how').id]))]); assert.ok(links.length > 15);
+      for (const [href, id] of links) { await pick(p, id); const [file] = await Promise.all([p.waitForEvent('download'), p.locator(`.how[data-on] a[href="${href}"]`).click()]); assert.equal(file.suggestedFilename(), href.split('/').at(-1)); const body = await (await p.request.get(base + href)).text(); assert.ok(body.length > 400 && !body.startsWith('<!doctype html'), href); if (href.endsWith('.json')) JSON.parse(body); /* Chromium drops the eleventh download in one burst. */ await p.waitForTimeout(150); }
       row.measurements = { links };
     });
     for (const width of [1440, 390]) await run(`keyboard-${width}`, { viewport: { width, height: 1000 } }, async (p, _c, row) => {
@@ -250,6 +253,63 @@ async function engineRun(name) {
       await p.locator('.hero-base .hero-primary').hover(); const over = await mark(); assert.deepEqual([rest.mark, over.mark], ['0', '1']); assert.equal(over.box, rest.box);
       const tile = p.locator('.app-vscode .app-picture'); await tile.scrollIntoViewIfNeeded(); const cut = () => tile.locator('[data-theme="light"]').evaluate((e) => getComputedStyle(e).clipPath), before = await cut();
       await tile.hover(); const after = await cut(); await capture(); assert.notEqual(after, before, 'the picture does not answer the pointer'); row.measurements = { before, after };
+    });
+
+    // The list of apps.
+    for (const [width, touch] of [[1440, false], [390, true], [320, false]]) await run(`picker-${width}`, { viewport: { width, height: 800 }, ...(touch ? { hasTouch: true } : {}) }, async (p, _c, row, capture) => {
+      await seen(p); await p.goto(`${base}/#install`); await settled(p); const button = p.locator('[data-pick]'), field = p.locator('[data-picker-field]'), names = () => p.locator('a[data-app]:visible').allInnerTexts();
+      const state = () => p.evaluate(() => ({ name: document.querySelector('[data-pick-name]').textContent, steps: [...document.querySelectorAll('.how')].filter((e) => e.getClientRects().length).map((e) => e.id), pictures: [...document.querySelectorAll('[data-shows]')].filter((e) => e.getClientRects().length).map((e) => e.dataset.shows), current: [...document.querySelectorAll('a[data-app][aria-current]')].map((e) => e.dataset.app), open: document.querySelector('[data-pick]').getAttribute('aria-expanded'), list: !document.querySelector('[data-picker]').hidden, hash: location.hash }));
+      const shows = async (name, id, picture) => assert.deepEqual(await state(), { name, steps: [id], pictures: [picture], current: [id], open: 'false', list: false, hash: `#${id}` });
+      await button.click(); await overflow(p); assert.equal((await names()).length, await p.locator('a[data-app]').count()); assert.equal((await state()).open, 'true'); await capture(row.id);
+      const small = await p.locator('a[data-app]').evaluateAll((all) => all.filter((e) => e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().right > innerWidth).map((e) => e.textContent)); assert.deepEqual(small, [], 'a name is too small to press or cut off');
+      await field.fill('gho'); assert.deepEqual(await names(), ['Ghostty']); await field.press('Enter'); await shows('Ghostty', 'ghostty', 'terminal'); assert.ok(await button.evaluate((e) => e === document.activeElement), 'the focus is lost with the list');
+      await button.click(); assert.equal(await field.inputValue(), ''); await field.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await shows('Cursor', 'cursor', 'openvsx');
+      await button.click(); await field.fill('zed'); assert.deepEqual(await names(), []); assert.match(await p.locator('.picker-none').innerText(), /“zed”/); assert.equal(await p.locator('.missing').isVisible(), false); await overflow(p); await capture(`${row.id}-none`);
+      assert.equal(new URL(await p.locator('.picker-none a').getAttribute('href')).searchParams.get('title'), 'Port request: zed', 'the request does not name the app');
+      await field.press('Escape'); await shows('Cursor', 'cursor', 'openvsx'); assert.ok(await p.locator('.missing a').isVisible());
+      const q = await p.context().newPage(); await q.goto(`${base}/#wezterm`); await settled(q); await q.waitForTimeout(200); row.measurements = { landed: await q.locator('#install-title').evaluate((e) => e.getBoundingClientRect().top) };
+      assert.equal(await q.locator('[data-pick-name]').innerText(), 'WezTerm'); assert.ok(row.measurements.landed >= 47 && row.measurements.landed < 200, `a link to one app landed at ${row.measurements.landed}`);
+    });
+    // The list is several screens tall on a phone, and the steps that take its place are not.
+    for (const [width, height, touch] of [[1440, 700, false], [390, 700, true], [320, 568, true]]) await run(`picker-low-${width}`, { viewport: { width, height }, ...(touch ? { hasTouch: true } : {}) }, async (p, _c, row) => {
+      await seen(p); await p.goto(`${base}/#install`); await settled(p); const top = () => p.locator('#install-title').evaluate((e) => e.getBoundingClientRect().top), last = p.locator('a[data-app]').last(), landed = row.measurements = {};
+      await p.locator('[data-pick]').click(); await last.scrollIntoViewIfNeeded(); if (touch) await last.tap(); else await last.click(); await p.waitForTimeout(100); landed.chosen = await top();
+      await p.locator('[data-pick]').click(); await last.focus(); await last.scrollIntoViewIfNeeded(); await p.keyboard.press('Escape'); await p.waitForTimeout(100); landed.escaped = await top();
+      for (const [how, at] of Object.entries(landed)) assert.ok(at >= 47 && at < 200, `the heading is at ${at} (${how})`);
+    });
+    for (const [width, touch] of [[1440, false], [390, true]]) await run(`windows-${width}`, { viewport: { width, height: 900 }, ...(touch ? { hasTouch: true } : {}) }, async (p, _c, row, capture) => {
+      await seen(p); await p.goto(base); await settled(p); const button = p.locator('[data-pick]'), view = (n) => p.locator('.windows a').nth(n), press = async (n) => { await view(n).scrollIntoViewIfNeeded(); if (touch) await view(n).tap(); else await view(n).click(); await p.waitForTimeout(100); };
+      const lands = async (name, hash) => { const state = await p.evaluate(() => ({ name: document.querySelector('[data-pick-name]').textContent, hash: location.hash, list: !document.querySelector('[data-picker]').hidden, focused: document.activeElement === document.querySelector('[data-pick]') })); assert.deepEqual(state, { name, hash, list: false, focused: true }); const top = await p.locator('#install-title').evaluate((e) => e.getBoundingClientRect().top); assert.ok(top >= 47 && top < 200, `the press landed at ${top}`); };
+      await view(1).scrollIntoViewIfNeeded(); await p.waitForFunction(() => [...document.querySelectorAll('.windows img')].every((image) => image.naturalWidth)); await capture(); await overflow(p);
+      await press(1); await lands('T3 Code', '#t3code'); await button.click(); await press(1); await lands('T3 Code', '#t3code');
+      await view(2).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(100); await lands('Ovis', '#ovis'); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.closest('.how')?.id), 'ovis', 'the next stop is not in the steps');
+      await p.goBack(); await p.waitForFunction(() => document.querySelector('[data-pick-name]').textContent === 'T3 Code'); row.measurements = { entries: await p.evaluate(() => history.length) };
+    });
+    for (const width of [1440, 1024, 768, 610, 600, 430, 390, 360, 320]) await run(`picker-heading-${width}`, { viewport: { width, height: 800 } }, async (p, _c, row, capture) => {
+      await seen(p); await p.goto(`${base}/#windows-terminal`); await settled(p); await capture();
+      const names = await p.locator('[data-picker] a[data-app]').evaluateAll((all) => all.map((link) => link.textContent)), heads = await p.evaluate((all) => { const title = document.querySelector('#install-title'), name = title.querySelector('[data-pick-name]'), pick = title.querySelector('.pick'), text = document.createRange(); return all.map((app) => { name.textContent = app; text.selectNodeContents(name); const box = pick.getBoundingClientRect(), icon = pick.querySelector('.icon').getBoundingClientRect(); return { app, height: Math.round(title.getBoundingClientRect().height), lines: text.getClientRects().length, tall: box.height, over: Math.round(Math.max(box.right, icon.right) - title.getBoundingClientRect().right), clash: text.getBoundingClientRect().right > icon.left }; }); }, names);
+      row.measurements = { heads }; assert.ok(names.length > 20); assert.equal(new Set(heads.map(({ height }) => height)).size, 1, 'the heading changes height with the app');
+      for (const { app, lines, over, clash, tall } of heads) { assert.equal(lines, 1, `${app} wraps`); assert.ok(over <= 0, `${app} is ${over}px too wide`); assert.ok(!clash, `${app} runs into the arrow`); if (width <= 600) assert.ok(tall >= 44, `${app} is ${tall}px high`); }
+    });
+    // A phone keeps the other scheme in one corner, and the switch takes the page there in one movement.
+    for (const width of [600, 430, 390, 360, 320]) await run(`corner-${width}`, { reducedMotion: 'no-preference', viewport: { width, height: 760 }, hasTouch: true }, async (p, _c, row, capture) => {
+      await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(900);
+      const look = () => p.evaluate(() => {
+        const far = document.querySelector('[data-hero-far]'), hero = document.querySelector('[data-hero]').getBoundingClientRect(), from = Number(document.querySelector('[data-hero-seam]').getAttribute('x1'));
+        const inside = (selector) => { const r = document.querySelector(`[data-hero-base] ${selector}`).getBoundingClientRect(); return { all: r.left - hero.left - (r.bottom - hero.top) >= from, none: r.right - hero.left - (r.top - hero.top) <= from }; };
+        return { from, clip: getComputedStyle(far).clipPath, near: document.querySelector('[data-hero-base]').dataset.theme, far: far.dataset.theme, page: document.documentElement.dataset.theme, switch: inside('.scheme-toggle').all, clear: ['.site-nav a:first-child', '.hero-sub', '.hero-primary', '.hero-editor'].filter((s) => !inside(s).none) };
+      });
+      const before = await look(); await capture(`${row.id}-dark`); assert.equal(before.switch, true, 'the switch is not in the corner'); assert.deepEqual(before.clear, [], 'the corner cuts into the content'); assert.deepEqual([before.near, before.far, before.page], ['dark', 'light', 'dark']);
+      await p.evaluate(() => { window.corners = []; const step = () => { window.corners.push(document.querySelector('[data-hero-far]').style.clipPath); if (window.corners.length < 90) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+      await p.locator('header [data-scheme-toggle]').tap(); await p.waitForFunction(() => window.corners.length === 90 && !document.documentElement.hasAttribute('data-theme-transition'));
+      const after = await look(); await capture(`${row.id}-light`); assert.equal(await p.evaluate(() => new Set(window.corners).size), 1, 'the corner moved'); assert.equal(after.clip, before.clip); assert.deepEqual([after.near, after.far, after.page], ['light', 'dark', 'light']); await consistent(p, 'light');
+      await p.reload(); await settled(p); for (let i = 0; i < 8 && !await p.evaluate(() => document.activeElement.matches('header [data-scheme-toggle]')); i += 1) await p.keyboard.press('Tab');
+      assert.notEqual(await p.evaluate(() => getComputedStyle(document.querySelector('[data-hero-far] .scheme-toggle')).outlineStyle), 'none', 'the corner hides the focus ring'); row.measurements = { before, after };
+    });
+    await run('picker-wipe', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
+      await seen(p); await p.goto(`${base}/#install`); await settled(p); const layers = () => p.locator('[data-shows]').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => e.dataset.shows));
+      await pick(p, 'obsidian'); const during = await layers(); await pick(p, 'ghostty'); await p.waitForTimeout(1200); row.measurements = { during, after: await layers() };
+      assert.deepEqual([...during].sort(), ['obsidian', 'vscode'], 'the new picture has nothing under it'); assert.deepEqual(row.measurements.after, ['terminal']);
     });
 
     // The thin bar, and the way down the page.
@@ -395,7 +455,7 @@ async function engineRun(name) {
     await run('pictures-both-schemes', {}, async (p, _c, row) => {
       await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(500); const missing = (scheme) => p.locator(`img[data-only="${scheme}"]`).evaluateAll((all) => all.filter((image) => !image.naturalWidth).length), all = await p.locator('img[data-only="light"]').count();
       assert.equal(await missing('light'), all, 'the hidden scheme loads before anyone reaches the apps');
-      for (const app of await p.locator('.app').all()) { await app.scrollIntoViewIfNeeded(); await p.waitForTimeout(80); } await p.waitForFunction(() => [...document.querySelectorAll('img[data-only]')].every((image) => image.naturalWidth)); row.measurements = { all, missing: await missing('light') };
+      for (const id of ['vscode', 'obsidian', 't3code', 'ovis']) { await pick(p, id); await p.waitForTimeout(120); } await p.waitForFunction(() => [...document.querySelectorAll('img[data-only]')].every((image) => image.naturalWidth)); row.measurements = { all, missing: await missing('light') };
     });
     await run('switch-under-seam', {}, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p); const handle = await p.locator('[data-hero-handle]').boundingBox(), x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
@@ -583,7 +643,7 @@ async function engineRun(name) {
       row.measurements.handoff={firstHeroFrame:firstHero,lastIntroFrame:last,firstHeroMs:frames[firstHero].t-probe.insertedAt,lastIntroMs:frames[last].t-probe.insertedAt,blankFrames:frames.filter(f=>!f.introPaint&&!f.heroPaint).length};
     });
     await run('splash-blocked-client-timeout',{reducedMotion:'no-preference'},async(p,_c,row)=>{
-      await p.route('**/assets/*.js',route=>route.abort());await p.goto(base,{waitUntil:'domcontentloaded'});assert.equal(await p.locator('html').getAttribute('data-intro'),'pending');const start=Date.now();await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-intro'),{},{timeout:5000});row.measurements.releaseMs=Date.now()-start;assert.ok(row.measurements.releaseMs<=4100);assert.equal(await p.locator('#app').evaluate(e=>getComputedStyle(e).visibility),'visible');
+      await p.route('**/assets/*.js',route=>route.abort());await p.goto(base,{waitUntil:'domcontentloaded'});assert.equal(await p.locator('html').getAttribute('data-intro'),'pending');const start=Date.now();await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-intro'),{},{timeout:5000});row.measurements.releaseMs=Date.now()-start;assert.ok(row.measurements.releaseMs<=4100);await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-client'),{},{timeout:1000});assert.equal(await p.locator('.how h3:visible').count(),await p.locator('a[data-app]').count(),'the steps stay hidden when the client does not arrive');assert.equal(await p.locator('[data-pick]').isVisible(),false);assert.equal(await p.locator('#app').evaluate(e=>getComputedStyle(e).visibility),'visible');
     });    await run('intro-skipped', { reducedMotion: 'no-preference' }, async (p) => { await p.goto(`${base}/#install`, { waitUntil: 'domcontentloaded' }); assert.equal(await p.locator('html').getAttribute('data-intro'), null); await settled(p); assert.ok(await inView(p, 'install')); });
   } finally { await browser.close(); }
   const result = { browser: name, version, passed: rows.length > 0 && rows.every((row) => row.passed), cases: rows.length, seconds: Math.round((Date.now() - started) / 1000), failed: rows.filter((row) => !row.passed).map((row) => row.id), rows }; await writeFile(`${dir}/results.json`, JSON.stringify(result, null, 2)); return result;

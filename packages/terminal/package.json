@@ -1,27 +1,28 @@
 {
   "name": "@sltsh/aion-terminal",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
-  "description": "The Aion colour scheme for Windows Terminal, as a fragment extension and a settings snippet.",
+  "description": "Aion for terminals and other apps that take a theme file, generated from one registry.",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "fragments",
-    "snippets"
-  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node dist/build.js",
-    "assets": "rm -rf dist/release && mkdir -p dist/release && cp t3code/aion.json dist/release/aion-t3code.json && cp ovis/aion.json dist/release/aion-ovis.json",
+    "assets": "node dist/assets.js",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@sltsh/aion-tokens": "workspace:*"
+    "@sltsh/aion-tokens": "workspace:*",
+    "aion-theme": "workspace:*",
+    "plist": "^6.0.2"
+  },
+  "devDependencies": {
+    "smol-toml": "^1.9.1",
+    "yaml": "^2.9.1"
   },
   "aion": {
     "releaseAssets": [
-      "dist/release/aion-t3code.json",
-      "dist/release/aion-ovis.json"
+      "dist/release/*"
     ]
   }
 }

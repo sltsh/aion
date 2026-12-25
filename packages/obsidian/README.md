@@ -65,10 +65,10 @@ token and CSS packages. The normal `pnpm run build` handles dependency order. Th
 test suite checks that the committed CSS matches its generator, both variants contain
 the same keys, and selected reading and focus pairs clear their contrast floors.
 
-The repository-root manifest and stylesheet are included in the 1.1.1 Obsidian release.
+Each GitHub release since 1.1.1 carries the repository-root manifest and stylesheet, and Obsidian
+installs the theme from there. Aion is in the [community directory](https://community.obsidian.md/themes/aion).
 The screenshots above were captured from the built sheet in an isolated Obsidian 1.16.2
 vault. Desktop reading, Live Preview and Source mode were checked in both variants in 1.13.7,
 and the settings window, with and without a custom accent, in 1.16.2;
-the built-in phone emulator was checked at 390px. Android and iOS hardware remain unchecked.
-The [Obsidian submission guide](https://docs.obsidian.md/themes/app-themes/submit-theme)
-also requires a community listing submission after the GitHub release.
+the built-in phone emulator was checked at 390px. The Light colours changed in 1.7.0 and have not
+been reviewed there since. Android and iOS hardware remain unchecked.

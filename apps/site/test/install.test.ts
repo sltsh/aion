@@ -1,77 +1,107 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { APPS, COMMAND, CONTENT } from '../src/content.js';
+import { APPS, KINDS, listed, PICTURES, portGuide } from '../src/apps.js';
+import { COMMAND, CONTENT, portRequest } from '../src/content.js';
 import { mountCopy } from '../src/copy.js';
-import { DOWNLOADS } from '../src/downloads.js';
+import { DOWNLOADS, PORTS } from '../src/downloads.js';
+import type { Port } from '../src/downloads.js';
+import { rank } from '../src/picker.js';
 import { landing } from '../src/render/home.js';
 import { renderInstall } from '../src/render/install.js';
+import { renderWindows } from '../src/render/windows.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const items = (html: string): Record<string, string> => Object.fromEntries(html.split('<li ').slice(1).map((item) => [/data-app="([^"]+)"/.exec(item)?.[1] ?? '', item]).filter(([id]) => id));
+const read = (path: string): string => readFileSync(`${root}../../${path}`, 'utf8');
+const unescape = (html: string): string => html.replace(/&#10;/g, '\n').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const html = renderInstall({ released: true });
+/** Each app's button and steps, by its address on the page. */
+const steps = (page: string): Record<string, string> => Object.fromEntries([...page.matchAll(/<article class="how" id="([^"]+)".*?<\/article>/gs)].map((match) => [match[1]!, match[0]]));
+const pictures = Object.fromEntries(html.slice(html.indexOf('<div class="stage-view"'), html.indexOf('<div class="missing"')).split('data-shows="').slice(1).map((part) => [part.slice(0, part.indexOf('"')), part]));
 
 describe('where Aion is available', () => {
-  it('gives every app one named link to its store or its file', () => {
-    const html = renderInstall({ released: true }), shown = items(html);
-    expect(Object.keys(shown)).toHaveLength(APPS.length);
+  it('lists every app once under its kind, each with steps and a picture to go with them', () => {
+    const shown = steps(html), choices = [...html.matchAll(/<a href="#([^"]+)" data-app="([^"]+)"/g)];
+    expect(choices.map((match) => match[1])).toEqual(choices.map((match) => match[2])); expect(new Set(choices.map((match) => match[1])).size).toBe(choices.length);
+    expect(choices.map((match) => match[1]).sort()).toEqual(listed(PORTS).map((app) => app.id).sort()); expect(Object.keys(shown)).toEqual(listed(PORTS).map((app) => app.id));
+    for (const kind of KINDS) expect(APPS.some((app) => app.kind === kind), kind).toBe(true);
+    for (const app of APPS) { expect(shown[app.id], app.id).toContain(`<h3>${app.name}</h3>`); expect(shown[app.id], app.id).toContain(`data-picture="${app.picture}"`); expect(app.steps.length, app.id).toBeGreaterThan(0); }
+    expect(Object.keys(pictures)).toEqual(Object.keys(PICTURES));
+  });
+  it('opens on VS Code, in the heading, the list, the steps and the picture alike', () => {
+    expect(html).toContain('<b data-pick-name>VS Code</b>'); expect(html).toContain('data-app="vscode" data-words="visual studio code" aria-current="true"');
+    expect(html.match(/<article [^>]*data-on>/g)).toEqual([expect.stringContaining('id="vscode"')]); expect(html.match(/data-shows="[^"]+" data-on/g)).toEqual(['data-shows="vscode" data-on']);
+  });
+  it('gives every app its store or its files, and serves every download it links', () => {
+    const shown = steps(html), linked = new Set([...html.matchAll(/ href="\/(downloads\/[^"]+)" download/g)].map((match) => match[1]!));
+    // The name the Windows Terminal file had until 1.7.0 is served for old links only.
+    expect([...linked, 'downloads/aion.json'].sort()).toEqual(Object.keys(DOWNLOADS).sort());
     for (const app of APPS) {
-      expect(shown[app.id], app.id).toContain(`href="${app.href}"`); expect(shown[app.id]).toContain(`<h3>${app.name}</h3>`); expect(shown[app.id]).toMatch(new RegExp(`<a class="cut-button"[^>]*>.*<span>${app.action}`));
-      expect(shown[app.id]!.includes(' download')).toBe(app.href.startsWith('/downloads/'));
+      if (app.store) expect(shown[app.id], app.id).toContain(`href="${app.store.href}"`);
+      if (!app.port) continue;
+      const port = PORTS.find(({ id }) => id === app.port)!; expect(port, app.id).toBeDefined(); expect(shown[app.id], app.id).toContain(`href="${portGuide(port)}"`);
+      for (const { download } of port.files) if (download) expect(shown[app.id], app.id).toContain(`href="/downloads/${download}" download`);
     }
   });
-  it('serves every download it links, and tells the visitor what to do with the file', () => {
-    const files = APPS.filter((app) => app.href.startsWith('/'));
-    expect(files.map((app) => app.href.slice(1)).sort()).toEqual(Object.keys(DOWNLOADS).sort());
-    for (const app of files) expect(app.next, app.id).toBeTruthy();
+  it('copies nothing that a README does not say too', () => {
+    const guides = ['README.md', 'packages/terminal/README.md', 'packages/css/README.md'].map(read);
+    // The terminal guide writes the Tinty steps out for Base16 and says to swap the name for Base24.
+    for (const app of APPS) for (const [, text] of app.steps) if (text) expect(guides.some((guide) => guide.includes(app.id === 'base24' ? text.replaceAll('base24', 'base16') : text)), `${app.id}: ${text}`).toBe(true);
+    const shown = steps(html); for (const app of APPS) expect([...shown[app.id]!.matchAll(/data-text="([^"]*)"/g)].map((match) => unescape(match[1]!)), app.id).toEqual(app.steps.flatMap(([, text]) => text ?? []));
+  });
+  it('shows a port on the day it is added, before anyone writes its steps', () => {
+    const added: Port = { id: 'new-shell', name: 'New Shell', guide: 'new-shell', files: [{ path: 'new', download: 'aion-new', schemes: ['dark', 'light'] }] };
+    expect(listed(PORTS).slice(0, APPS.length)).toEqual(APPS); expect(listed([...PORTS, added]).at(-1)).toMatchObject({ id: 'new-shell', name: 'New Shell', port: 'new-shell' });
+  });
+  it('asks for a missing app in a GitHub issue, below the panel and in an empty search', () => {
+    const none = html.slice(html.indexOf('data-picker-none'), html.indexOf('data-stage')), below = html.slice(html.indexOf('class="missing"'));
+    for (const place of [none, below]) expect([...place.matchAll(/ href="([^"]+)"/g)].map((match) => match[1])).toEqual([portRequest()]);
+    const asked = new URL(portRequest('Zed & "co"')); expect(asked.origin + asked.pathname).toBe('https://github.com/sltsh/aion/issues/new'); expect([...asked.searchParams]).toEqual([['title', 'Port request: Zed & "co"']]);
+  });
+  it('shows whole windows above the steps, each a link to its app with the captures of that app', () => {
+    const windows = [...renderWindows().matchAll(/<li><a href="#([^"]+)">(.*?)<b>([^<]+)<\/b><\/a><\/li>/g)]; expect(windows.map((match) => match[1])).toEqual(['obsidian', 't3code', 'ovis']);
+    for (const [, id, view, name] of windows) {
+      expect(APPS.find((app) => app.id === id)?.name).toBe(name); expect(view!.match(/<img /g)).toHaveLength(2);
+      for (const [image] of view!.matchAll(/<img [^>]+>/g)) { expect(pictures[id!], id).toContain(image); expect(image).toContain('alt=""'); }
+    }
   });
   it('sends store links to the local build before a release and keeps the downloads', () => {
-    const html = renderInstall({ released: false });
-    for (const app of APPS) expect(html.includes(`href="${app.href}"`), app.id).toBe(app.href.startsWith('/'));
+    const local = renderInstall({ released: false }), shown = steps(local);
+    for (const app of APPS) if (app.store) { expect(local).not.toContain(`href="${app.store.href}"`); expect(shown[app.id], app.id).not.toContain('data-text'); } else if (app.port) expect(shown[app.id], app.id).toContain('href="/downloads/');
     expect(landing({ released: false })).not.toContain(COMMAND);
     expect(landing({ released: true })).toContain(`data-text="${COMMAND}"`);
   });
-  it('pictures only the schemes an app gets', () => {
-    const terminal = JSON.parse(readFileSync(`${root}../../${DOWNLOADS['downloads/aion.json']}`, 'utf8')) as { schemes: unknown[] };
-    expect(APPS.find((app) => app.id === 'terminal')!.schemes).toHaveLength(terminal.schemes.length);
-    const shown = items(renderInstall({ released: true }));
-    for (const app of APPS) {
-      const pictured = [...shown[app.id]!.matchAll(/ data-(?:theme|only)="([^"]+)"/g)].map((match) => match[1]);
-      if (pictured.length) expect([...new Set(pictured)], app.id).toEqual([...app.schemes]);
-    }
-  });
-  it('gives each app its own colour of the palette and its own picture', () => {
-    expect(new Set(APPS.map((app) => app.hue)).size).toBe(APPS.length);
-    const css = readFileSync(`${root}src/styles/install.css`, 'utf8'), shown = items(renderInstall({ released: true }));
-    for (const app of APPS) { expect(css).toContain(`[data-hue="${app.hue}"] { --site-fill: var(--a-${app.hue}-fill); --site-on: var(--a-${app.hue}-on-fill); }`); expect(shown[app.id]).toContain(`data-hue="${app.hue}"`); }
-    const drawn = APPS.map((app) => /class="app-picture" aria-hidden="true"><div class="([^"]+)"/.exec(shown[app.id]!)![1]); expect(new Set(drawn).size).toBe(APPS.length);
-  });
-  it('tells three equal download buttons apart for a screen reader', () => {
-    const names = Object.values(items(renderInstall({ released: true }))).map((item) => /<span>(.*)<\/span><\/a>/.exec(item)![1]!.replace(/<[^>]+>/g, ''));
-    expect(new Set(names).size).toBe(APPS.length);
+  it('colours the button of each picture with one accent of the palette, and only the button', () => {
+    const css = readFileSync(`${root}src/styles/install.css`, 'utf8');
+    for (const hue of Object.values(PICTURES)) expect(css).toContain(`[data-hue="${hue}"] { --site-fill: var(--a-${hue}-fill); --site-on: var(--a-${hue}-on-fill); }`);
+    expect(readFileSync(`${root}src/styles/pictures.css`, 'utf8')).not.toMatch(/--site-(?:hue|fill)|\.app-picture \{[^}]*background/);
   });
   it('shows real captures of the apps, one per scheme, and ships every file', () => {
-    const shown = items(renderInstall({ released: true }));
-    const shots = Object.fromEntries(Object.entries(shown).map(([id, item]) => [id, [...item.matchAll(/<img class="shot"[^>]* src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map((match) => match.slice(1))]));
+    const shots = Object.fromEntries(Object.entries(pictures).map(([id, item]) => [id, [...item.matchAll(/<img class="shot"[^>]* src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map((match) => match.slice(1))]));
     expect(Object.fromEntries(Object.entries(shots).filter(([, list]) => list.length).map(([id, list]) => [id, list.length]))).toEqual({ vscode: 2, obsidian: 2, t3code: 2, ovis: 4 });
     for (const [src, width, height] of Object.values(shots).flat()) {
       const file = readFileSync(`${root}public${src}`);
-      // A lossy WebP keeps its size in the first frame header. A wrong attribute would shift the page as it loads.
+      // A lossy WebP keeps its size in the first frame header. A wrong attribute would stretch the picture.
       expect(file.toString('latin1', 12, 16), src).toBe('VP8 '); expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], src).toEqual([Number(width), Number(height)]);
     }
   });
-  it('names each app above its window, on one ground with it', () => {
-    for (const [id, item] of Object.entries(items(renderInstall({ released: true })))) { const at = ['<h3>', 'class="cut-button"', 'class="app-picture"'].map((part) => item.indexOf(part)); expect(at, id).toEqual([...at].sort((a, b) => a - b)); expect(at[0], id).toBeGreaterThan(0); }
-    expect(readFileSync(`${root}src/styles/install.css`, 'utf8')).toMatch(/\n\.app \{[^}]*background: var\(--n-input\)/);
+  it('keeps the pictures silent and out of the way of the keyboard', () => {
+    expect(html).toContain('<div class="stage-view" aria-hidden="true">');
+    for (const [id, picture] of Object.entries(pictures)) expect(picture, id).not.toMatch(/<(?:a|button|input|h\d)\b/);
   });
-  it('keeps the colour of an app on its button, away from its picture', () => {
-    expect(readFileSync(`${root}src/styles/pictures.css`, 'utf8')).not.toMatch(/--site-(?:hue|fill)|\.app-picture \{[^}]*background/);
+  it('waits for the client before it offers the list', () => {
+    expect(html).toMatch(/<button [^>]*data-pick [^>]*aria-expanded="false" aria-controls="picker"[^>]* disabled>/); expect(html).toMatch(/id="picker" data-picker hidden>/);
+    for (const [copy] of html.matchAll(/<button [^>]*data-copy[^>]*>/g)) expect(copy).toContain(' disabled');
   });
-  it('keeps the pictures silent and out of the way of the button', () => {
-    for (const [id, item] of Object.entries(items(renderInstall({ released: true })))) {
-      const picture = item.slice(item.indexOf('<div class="app-picture"'));
-      expect(picture, id).toContain('aria-hidden="true"'); expect(picture, id).not.toMatch(/<(?:a|button|input|h\d)\b/);
-    }
+});
+
+describe('finding an app', () => {
+  const found = (typed: string): string[] => APPS.flatMap((app) => { const score = rank(app.name, app.words ?? '', typed); return score === undefined ? [] : [[score, app.id] as const]; }).sort(([a], [b]) => a - b).map(([, id]) => id);
+  it('answers the start of a name first, however it is spaced', () => {
+    for (const [typed, id] of [['gho', 'ghostty'], ['VSCode', 'vscode'], ['vs code', 'vscode'], ['visual', 'vscode'], ['t3code', 't3code'], ['terminal', 'windows-terminal'], ['iterm', 'iterm2'], ['.tmTheme', 'tmtheme'], ['tmtheme', 'tmtheme'], ['git', 'delta'], ['astro', 'shiki']]) expect(found(typed!)[0], typed).toBe(id);
+    expect(found('term')).toEqual(expect.arrayContaining(['wezterm', 'iterm2'])); expect(found('')).toHaveLength(APPS.length); expect(found(' - ')).toHaveLength(APPS.length);
   });
+  it('finds nothing for an app Aion has no theme for', () => { for (const typed of ['zed', 'neovim', 'jetbrains']) expect(found(typed), typed).toEqual([]); });
 });
 
 describe('copying a value', () => {

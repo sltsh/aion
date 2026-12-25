@@ -4,7 +4,7 @@ import {
   hex, hexAlpha, neutral, ACCENTS, ACCENT_NAMES, accentScale, comment, diff, ansi,
   ANSI_ORDER, overlay, diffWash, dimText, findMatch, status, flatten, semantic, semanticLight,
 } from '../src/index.js';
-import { lightNeutral, lightAccents, lightAccentScale } from '../src/light.js';
+import { lightAnsi, lightNeutral, lightAccents, lightAccentScale } from '../src/light.js';
 import { readingStates } from '../src/states.js';
 import { RIVALS } from '../src/rivals.js';
 
@@ -18,7 +18,7 @@ const emitted = (): Set<string> => {
     for (const c of Object.values(lightAccentScale(name))) out.add(hex(c));
     out.add(hex(lightAccents[name]));
   }
-  for (const slot of ANSI_ORDER) out.add(hex(ansi[slot]));
+  for (const slot of ANSI_ORDER) { out.add(hex(ansi[slot])); out.add(hex(lightAnsi[slot])); }
   for (const c of Object.values(diff)) out.add(hex(c));
   for (const o of Object.values(overlay)) out.add(hexAlpha(o.color, o.alpha));
   for (const w of Object.values(diffWash)) out.add(hexAlpha(w.color, w.alpha));

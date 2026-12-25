@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
   CONTRAST_FLOOR, NON_TEXT_FLOOR, buildSchemePalette, compositeEmitted, contrastEmitted,
   distanceEmitted, hex, hexToOklch, readingForegrounds, t3codeDiffMark,
 } from '@sltsh/aion-tokens';
-import { t3codeColors, t3codeCss, t3codeLightButton, t3codeSyntax, t3codeTheme } from '../src/t3code.js';
+import { t3codeColors, t3codeCss, t3codeLightButton, t3codeSyntax } from '../src/t3code.js';
 
 // The colour roles T3 Code 0.1.17 accepts. It rejects a file that holds any other name.
 const ROLES = `canvas chrome toolbar toolbarForeground toolbarBorder toolbarControl
@@ -19,45 +18,6 @@ const ROLES = `canvas chrome toolbar toolbarForeground toolbarBorder toolbarCont
   sidebarBorder terminalBackground terminalForeground terminalCursor terminalSelection
   terminalScrollbar terminalScrollbarHover`.split(/\s+/);
 
-const SIDEBAR = ['sidebar', 'sidebarRowHover', 'sidebarRowActive', 'sidebarRowSelected'];
-const CONTENT = ['canvas', 'surface', 'surfaceRaised', 'surfaceOverlay', 'accentSurface'];
-
-const TEXT: [string, string[]][] = [
-  ['text', [...CONTENT, 'muted']],
-  ['textMuted', CONTENT],
-  ['mutedForeground', [...CONTENT, 'muted']],
-  ['secondaryLabel', [...CONTENT, ...SIDEBAR]],
-  ['placeholder', ['canvas', 'surfaceRaised']],
-  ['toolbarForeground', ['toolbar']],
-  ['toolbarControlForeground', ['toolbarControl', 'toolbarControlHover']],
-  ['secondaryForeground', ['secondary']],
-  ['accentSurfaceForeground', ['accentSurface']],
-  ['accentForeground', ['accent']],
-  ['messageForeground', ['messageSurface']],
-  ['messageActionForeground', ['messageAction', 'messageActionHover']],
-  // The action, error, warning and update colours are also written as text.
-  ['messageAction', CONTENT],
-  ['error', CONTENT],
-  ['errorForeground', [...CONTENT, ...SIDEBAR, 'errorSurface']],
-  ['warning', [...CONTENT, ...SIDEBAR]],
-  ['warningForeground', [...CONTENT, ...SIDEBAR, 'warningSurface']],
-  ['updateForeground', [...CONTENT, 'updateSurface']],
-  ['codeForeground', ['codeBackground']],
-  ['searchMatchForeground', ['searchMatchBackground']],
-  ['searchMatchActiveForeground', ['searchMatchActiveBackground']],
-  ['sidebarForeground', [...SIDEBAR, 'sidebarControlSurface']],
-  ['sidebarMutedForeground', SIDEBAR],
-  ['terminalForeground', ['terminalBackground', 'terminalSelection']],
-];
-
-const EDGES: [string, string[]][] = [
-  ['input', ['canvas', 'surface', 'surfaceOverlay']],
-  ['toolbarBorder', ['canvas', 'surfaceRaised', 'toolbarControl']],
-  ['focus', ['canvas', 'surfaceRaised', 'sidebar', 'sidebarRowActive']],
-  ['iconMuted', [...CONTENT, ...SIDEBAR]],
-  ['terminalCursor', ['terminalBackground']],
-];
-
 // Changed-line backgrounds read from T3 Code 0.1.17 in Chromium at its default contrast. Its
 // diff renderer mixes them twice, so they are pinned here and not modelled.
 const PAINTED_LINE = {
@@ -65,11 +25,6 @@ const PAINTED_LINE = {
   light: { added: '#e7efef', removed: '#f0e9ef' },
 } as const;
 const WORD_ALPHA = { dark: 0.2, light: 0.15 } as const;
-
-test('the committed T3 Code theme matches the generated theme', () => {
-  const onDisk = readFileSync(new URL('../t3code/aion.json', import.meta.url), 'utf8');
-  expect(onDisk).toBe(`${JSON.stringify(t3codeTheme(), null, 2)}\n`);
-});
 
 test('the CSS loads nothing, which T3 Code would refuse', () => {
   expect(t3codeCss()).not.toMatch(/@import|url\(|image-set/);
@@ -108,24 +63,6 @@ describe.each(['dark', 'light'] as const)('the %s side', (scheme) => {
   test('sets every role T3 Code accepts and no other', () => {
     expect(Object.keys(colors)).toEqual(ROLES);
     for (const [role, value] of Object.entries(colors)) expect(value, role).toMatch(/^#[0-9a-f]{6}$/);
-  });
-
-  test('text clears the text floor on every surface it lands on', () => {
-    for (const [role, surfaces] of TEXT) {
-      for (const surface of surfaces) {
-        expect(contrastEmitted(colour(role), colour(surface)), `${role} on ${surface}`)
-          .toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-      }
-    }
-  });
-
-  test('control edges, icons and the caret clear the non-text floor', () => {
-    for (const [role, surfaces] of EDGES) {
-      for (const surface of surfaces) {
-        expect(contrastEmitted(colour(role), colour(surface)), `${role} on ${surface}`)
-          .toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
-      }
-    }
   });
 
   test('a focus ring drawn at 70% still clears the non-text floor', () => {

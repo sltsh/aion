@@ -339,8 +339,8 @@ export const lightCoverageGutter = {
 export const lightBrackets: readonly Oklch[] = bracketPairs.map((name) => lightAccents[name]);
 export const lightCursor: Oklch = lightAccentScale('gold').line;
 
-// Integrated-terminal colours are measured on the light panel (`surface`). The standalone
-// Windows Terminal fragment intentionally keeps the dark slots from `palette.ts`.
+// Measured on the light panel (`surface`), which is the darker of the two backgrounds a slot
+// lands on. A standalone terminal takes the editor value, where every slot reads higher.
 export const lightAnsi: Record<AnsiSlot, Oklch> = (() => {
   const out = {} as Record<AnsiSlot, Oklch>;
   for (const [slot, accent] of Object.entries(ANSI_HUE) as [AnsiChromaticSlot, AccentName][]) {
