@@ -22,8 +22,8 @@ const pictures = Object.fromEntries(html.slice(html.indexOf('<div class="stage-v
 describe('where Aion is available', () => {
   it('lists every app once under its kind, each with steps and a picture to go with them', () => {
     const shown = steps(html), choices = [...html.matchAll(/<a href="#([^"]+)" data-app="([^"]+)"/g)];
-    expect(choices.map((match) => match[1])).toEqual(choices.map((match) => match[2])); expect(new Set(choices.map((match) => match[1])).size).toBe(APPS.length);
-    expect(choices.map((match) => match[1]).sort()).toEqual(APPS.map((app) => app.id).sort()); expect(Object.keys(shown)).toEqual(APPS.map((app) => app.id));
+    expect(choices.map((match) => match[1])).toEqual(choices.map((match) => match[2])); expect(new Set(choices.map((match) => match[1])).size).toBe(choices.length);
+    expect(choices.map((match) => match[1]).sort()).toEqual(listed(PORTS).map((app) => app.id).sort()); expect(Object.keys(shown)).toEqual(listed(PORTS).map((app) => app.id));
     for (const kind of KINDS) expect(APPS.some((app) => app.kind === kind), kind).toBe(true);
     for (const app of APPS) { expect(shown[app.id], app.id).toContain(`<h3>${app.name}</h3>`); expect(shown[app.id], app.id).toContain(`data-picture="${app.picture}"`); expect(app.steps.length, app.id).toBeGreaterThan(0); }
     expect(Object.keys(pictures)).toEqual(Object.keys(PICTURES));
@@ -51,7 +51,7 @@ describe('where Aion is available', () => {
   });
   it('shows a port on the day it is added, before anyone writes its steps', () => {
     const added: Port = { id: 'new-shell', name: 'New Shell', guide: 'new-shell', files: [{ path: 'new', download: 'aion-new', schemes: ['dark', 'light'] }] };
-    expect(listed(PORTS)).toEqual(APPS); expect(listed([...PORTS, added]).at(-1)).toMatchObject({ id: 'new-shell', name: 'New Shell', port: 'new-shell' });
+    expect(listed(PORTS).slice(0, APPS.length)).toEqual(APPS); expect(listed([...PORTS, added]).at(-1)).toMatchObject({ id: 'new-shell', name: 'New Shell', port: 'new-shell' });
   });
   it('asks for a missing app in a GitHub issue, below the panel and in an empty search', () => {
     const none = html.slice(html.indexOf('data-picker-none'), html.indexOf('data-stage')), below = html.slice(html.indexOf('class="missing"'));

@@ -50,7 +50,7 @@ const announce = (message: string, kind?: 'error'): void => {
 
 const heroRoot = document.querySelector<HTMLElement>('[data-hero]')!;
 const hero = mountHero(heroRoot, theme, { now: () => performance.now(), raf: (callback) => requestAnimationFrame(callback), cancelRaf: (id) => cancelAnimationFrame(id), reducedMotion, resize: window });
-root.classList.add('js');
+root.classList.add('js'); root.dataset.client = 'ready';
 const disposeEditor = mountEditor(heroRoot, {
   highlighter: async () => (await import('./editor/highlight.js')).createHighlighter(island('aion-rules') as Rules),
   announce,

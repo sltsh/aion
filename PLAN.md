@@ -773,9 +773,15 @@ App icons were looked at and left out. Simple Icons has a usable one for twelve 
 for VS Code or Windows Terminal, its "Delta" is the airline, and its kitty icon is GPL-3.0. Microsoft's
 brand page rules out the VS Code icon for promoting another product.
 
-**Browser:** every case passed, 75 in Chromium 153 and 73 each in Firefox 155 and WebKit 26.6. All 23
+**Browser:** every case passed, 78 in Chromium 153 and 76 each in Firefox 155 and WebKit 26.6. All 23
 entries were also opened at six widths from 1920 to 320px in Chromium, with nothing cut off. No real
 phone was used. Owner visual approval is not recorded.
 
 The Tinty steps in `packages/terminal/README.md` were run with Tinty 0.35.0 for Base16 and Base24 in
 both schemes, and it refused a scheme that does not exist.
+
+**Independent review, same day:** Claude Fable reviewed the whole branch and found no blocker. Fixed
+from it: choosing an app from the lower part of the list left the heading and the steps above the
+screen on a phone; with a script that failed to load, only the steps for VS Code could be read; the site
+tests rejected a port without steps, which the contributing guide allows; and the Shiki steps spoke of
+a release after 1.7.0 as if it were out. Those steps work once that release is on npm.

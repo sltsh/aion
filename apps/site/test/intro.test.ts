@@ -160,8 +160,9 @@ describe('theme bootstrap intro visibility', () => {
   it('releases a pending page after four seconds when the client never starts', () => {
     const h = bootstrap();
     expect(h.timers.map((timer) => timer.delay)).toContain(4000);
-    h.timers.find((timer) => timer.delay === 4000)!.callback();
-    expect(h.dataset['intro']).toBeUndefined();
+    expect(h.dataset['client']).toBe('pending');
+    for (const timer of h.timers) if (timer.delay === 4000) timer.callback();
+    expect(h.dataset['intro']).toBeUndefined(); expect(h.dataset['client']).toBeUndefined();
   });
 });
 

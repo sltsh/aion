@@ -46,9 +46,10 @@ on the page is pressed, so the Tab key and the back button still move at once.
 `src/apps.ts` lists the apps with their steps, and `src/render/install.ts` writes every one into the
 page. The heading of the install section names one app; `src/picker.ts` turns it into a button that
 swaps the panel for a list of all of them, with a search field. Choosing an app shows its steps and
-puts it in the address, so `/#ghostty` opens on Ghostty. Without JavaScript there is no list, and
-every app's steps stand one under another. A missing app is requested in a GitHub issue; `portRequest`
-in `src/content.ts` writes the link.
+puts it in the address, so `/#ghostty` opens on Ghostty. Without JavaScript, or
+when the script has not arrived after four seconds, there is no list and every app's steps stand one
+under another. A missing app is requested in a GitHub issue; `portRequest` in `src/content.ts` writes
+the link.
 
 `src/render/windows.ts` puts three whole windows in a row above that section, and pressing one chooses
 its app. They run off both edges of a wide page and are swiped on a narrow one.

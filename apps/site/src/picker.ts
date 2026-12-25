@@ -24,7 +24,7 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
   const view = doc.defaultView!, lifetime = new AbortController(), { signal } = lifetime;
   const find = <T extends HTMLElement>(selector: string): T => doc.querySelector<T>(selector)!;
   const section = find('[data-install]'), button = find<HTMLButtonElement>('[data-pick]'), name = find('[data-pick-name]');
-  const panel = find('[data-picker]'), field = find<HTMLInputElement>('[data-picker-field]'), none = find('[data-picker-none]'), stage = find('[data-stage]');
+  const panel = find('[data-picker]'), field = find<HTMLInputElement>('[data-picker-field]'), none = find('[data-picker-none]'), stage = find('[data-stage]'), bar = find('[data-bar]');
   const links = [...panel.querySelectorAll<HTMLAnchorElement>('a[data-app]')], kinds = [...panel.querySelectorAll<HTMLElement>('.picker-kind')];
   const pictures = [...stage.querySelectorAll<HTMLElement>('[data-shows]')];
   const scroll = (): void => section.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
@@ -60,10 +60,14 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
     // The last picture stays underneath until the new one covers it.
     if (!reducedMotion.matches) { from.setAttribute('data-leaving', ''); to.setAttribute('data-arriving', ''); to.addEventListener('animationend', settle, { once: true, signal }); }
   };
+  /** The list is taller than the steps, so closing it from further down would leave the heading above the screen. */
+  const close = (): void => {
+    toggle(false); button.focus({ preventScroll: true });
+    if (button.getBoundingClientRect().top < bar.offsetHeight) scroll();
+  };
   const choose = (id: string, entry: 'pushState' | 'replaceState' = 'replaceState'): void => {
-    toggle(false); show(id);
+    show(id); close();
     view.history[entry](view.history.state, '', `#${id}`);
-    button.focus({ preventScroll: true });
   };
   /** The address names an app: from a link on another site, or after going back. */
   const follow = (): boolean => {
@@ -87,7 +91,7 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
   }, { signal });
   section.addEventListener('keydown', (event) => {
     if (panel.hidden || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
-    if (event.key === 'Escape') { event.preventDefault(); toggle(false); button.focus({ preventScroll: true }); return; }
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
     if (!panel.contains(event.target as Node)) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       const stops = [field, ...links.filter((link) => !link.parentElement!.hidden)], at = stops.indexOf(doc.activeElement as HTMLInputElement);

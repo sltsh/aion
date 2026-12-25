@@ -113,7 +113,7 @@ bat cache --build`], ['Add this to your bat config.', `--theme-dark="aion"
   },
   {
     id: 'shiki', name: 'Shiki', kind: 'Your own site', picture: 'editor', words: 'astro vitepress code blocks', store: { label: 'Open on npm', href: NPM }, guide: `${CSS_GUIDE}#shiki`,
-    steps: [['Add the package. The Shiki themes came after version 1.7.0.', PACKAGE], ['Pass both themes to Shiki, Astro or VitePress.', `import aion from '@sltsh/aion-css/shiki/aion.json' with { type: 'json' };
+    steps: [['Add the package. The Shiki themes are in versions after 1.7.0.', PACKAGE], ['Pass both themes to Shiki, Astro or VitePress.', `import aion from '@sltsh/aion-css/shiki/aion.json' with { type: 'json' };
 import aionLight from '@sltsh/aion-css/shiki/aion-light.json' with { type: 'json' };`]],
   },
   shared('base16', 'editor', 'For editors and other apps with a Base16 template.'),
