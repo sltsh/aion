@@ -18,6 +18,9 @@ the versions follow Semantic Versioning.
 
 ### Changed
 
+- Site: the install section names the further terminals before the pictures and links to their list.
+- Porting guide: the terminal section gives the text, caret and selection colours Aion's own terminal
+  files use. It used to ask for a brighter default text.
 - Site: the Windows Terminal download is named `aion-windows-terminal.json`. The old address,
   `/downloads/aion.json`, serves the same file.
 - Contributing: every app that takes a theme file is one entry in `packages/terminal/src/ports.ts`.
