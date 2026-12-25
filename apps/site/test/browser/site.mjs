@@ -285,6 +285,12 @@ async function engineRun(name) {
       await view(2).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(100); await lands('Ovis', '#ovis'); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.closest('.how')?.id), 'ovis', 'the next stop is not in the steps');
       await p.goBack(); await p.waitForFunction(() => document.querySelector('[data-pick-name]').textContent === 'T3 Code'); row.measurements = { entries: await p.evaluate(() => history.length) };
     });
+    for (const width of [1440, 1024, 768, 610, 600, 430, 390, 360, 320]) await run(`picker-heading-${width}`, { viewport: { width, height: 800 } }, async (p, _c, row, capture) => {
+      await seen(p); await p.goto(`${base}/#windows-terminal`); await settled(p); await capture();
+      const names = await p.locator('[data-picker] a[data-app]').evaluateAll((all) => all.map((link) => link.textContent)), heads = await p.evaluate((all) => { const title = document.querySelector('#install-title'), name = title.querySelector('[data-pick-name]'), pick = title.querySelector('.pick'), text = document.createRange(); return all.map((app) => { name.textContent = app; text.selectNodeContents(name); const box = pick.getBoundingClientRect(), icon = pick.querySelector('.icon').getBoundingClientRect(); return { app, height: Math.round(title.getBoundingClientRect().height), lines: text.getClientRects().length, tall: box.height, over: Math.round(Math.max(box.right, icon.right) - title.getBoundingClientRect().right), clash: text.getBoundingClientRect().right > icon.left }; }); }, names);
+      row.measurements = { heads }; assert.ok(names.length > 20); assert.equal(new Set(heads.map(({ height }) => height)).size, 1, 'the heading changes height with the app');
+      for (const { app, lines, over, clash, tall } of heads) { assert.equal(lines, 1, `${app} wraps`); assert.ok(over <= 0, `${app} is ${over}px too wide`); assert.ok(!clash, `${app} runs into the arrow`); if (width <= 600) assert.ok(tall >= 44, `${app} is ${tall}px high`); }
+    });
     await run('picker-wipe', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
       await seen(p); await p.goto(`${base}/#install`); await settled(p); const layers = () => p.locator('[data-shows]').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => e.dataset.shows));
       await pick(p, 'obsidian'); const during = await layers(); await pick(p, 'ghostty'); await p.waitForTimeout(1200); row.measurements = { during, after: await layers() };
