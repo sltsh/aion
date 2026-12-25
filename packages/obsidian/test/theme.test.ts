@@ -322,8 +322,6 @@ test.each(['dark', 'light'] as const)('%s content accents read on every specifie
     const color = hexToOklch(resolved(scheme, name));
     for (const [surface, background] of surfaces) {
       const measured = contrastEmitted(color, background);
-      // The Light single-callout exception is approved; page, selection and every Dark pair retain the floor.
-      if (scheme === 'light' && surface.endsWith(' callout')) continue;
       expect(measured, `${scheme} ${name} on ${surface}: ${measured.toFixed(2)}`)
         .toBeGreaterThanOrEqual(CONTRAST_FLOOR);
     }

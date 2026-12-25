@@ -1052,7 +1052,7 @@ with no label takes `line`. The other four accents use one colour for all three 
 
 The same independently tuned
 palette now drives the CSS layer and the generated `Aion Light` VS Code theme. Its native
-editor rendering is still open acceptance after this palette change; the ratios above are
+editor rendering is still open acceptance after the 2026-12-25 palette change; the ratios above are
 calculation evidence, not a claim that an editor has been visually reviewed.
 
 The neutral tint tapers toward white, because sRGB cannot hold chroma next to white.
@@ -1065,7 +1065,9 @@ silently decide which role wins.
 The light accent solver enforces the documented per-accent chroma ceilings and the 0.09
 floor. Teal is the one narrow exception: its high-lightness in-gamut branch cannot retain
 that floor at the input contrast target without becoming a near-black cyan, so its explicit
-light floor is recorded in the token source and tested separately.
+light floor is recorded in the token source and tested separately. That floor is 0.069. It was
+0.077 on the 0.980 page; at the same ratio a darker page asks for a darker teal, and sRGB holds
+less chroma there.
 
 Light status success is authored lighter than error by at least the meaning-pair gap. The
 error solid is a dedicated status role; its subtle and border values still come from the

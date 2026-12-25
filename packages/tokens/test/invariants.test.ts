@@ -217,7 +217,9 @@ test('light accent chroma honors its band, with only the documented teal excepti
     expect(chroma, `${name} chroma ${chroma} below floor ${minimum}`).toBeGreaterThanOrEqual(minimum);
   }
   expect(lightAccent('teal')[1]).toBeLessThan(CHROMA_DEFAULT[0]);
-  expect(Object.keys(LIGHT_CHROMA_FLOOR_EXCEPTION)).toEqual(['teal']);
+  // The solver reads both maps, so a raised ceiling or a lowered floor has to be changed here too.
+  expect(LIGHT_CHROMA_FLOOR_EXCEPTION).toEqual({ teal: 0.069 });
+  expect(LIGHT_CHROMA_CEILING).toEqual({ coral: 0.19, blue: 0.17, violet: 0.18 });
 });
 
 test('light accent borders clear the non-text floor on the light page', () => {

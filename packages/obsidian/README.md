@@ -40,10 +40,9 @@ chevrons and the indentation guide inherit it, and files stay neutral. The cycle
 Obsidian's sort, so renaming or reordering a folder can change its colour. Reading view
 grades the space above H3 and H4–H6 and balances callout padding.
 
-Heading and emphasis colours are checked on the page and under the selection. In Dark,
-they also clear 4.5:1 inside one callout of each colour. In Light, heading and emphasis
-colours inside a callout may fall below 4.5:1. Nested callouts stack tints and are outside
-the contrast gate in both modes.
+Heading and emphasis colours are checked on the page, under the selection and inside one
+callout of each colour, and clear 4.5:1 there in both modes. Nested callouts stack tints and
+are outside the contrast gate.
 
 Obsidian's accent picker changes control accents such as buttons, checkboxes and accent
 text. Aion's headings, tags, folder colours, the gold tab and ribbon marks, the active

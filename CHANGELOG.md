@@ -11,8 +11,11 @@ the versions follow Semantic Versioning.
   other surface moves down with it. Highlights, selections and diff colours are solved again on it.
 - Aion Light: syntax colours are easier to tell apart. Coral, blue and violet are more saturated,
   coral is closer to crimson and further from orange, and plain text is darker. Errors and
-  removed lines use the new coral.
-- Aion Light: the new colours apply in VS Code, Obsidian, T3 Code, Ovis, CSS and the site.
+  removed lines use the new coral. Text in gold, orange and teal is darker and slightly less
+  saturated, because the darker background asks for it.
+- Aion Light: the new colours apply in VS Code, Obsidian, T3 Code, Ovis, CSS and the site, and the
+  Light screenshots are retaken.
+- Obsidian: headings and emphasis inside a callout now clear 4.5:1 in Light as well as Dark.
 
 ### Added
 

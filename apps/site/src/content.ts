@@ -62,7 +62,7 @@ export const CONTENT = {
   },
   why: {
     title: 'Why it exists',
-    body: 'Blue functions, green strings, violet keywords: Aion keeps the colours many people already know. Themes like that often leave comments too faint to read. In Aion you can read them.',
+    body: 'Blue functions, green strings, violet keywords: Aion keeps the colours many people already know. Themes like that often leave comments too faint to read. In Aion you can read them. Aion Light sits on pale grey instead of white, so a full screen of code does not glare.',
   },
   how: {
     title: 'How it was made',
