@@ -73,9 +73,9 @@ editors and the CSS page are drawn in HTML from the tokens.
 and wordmark are reserved brand assets and not covered by this repository's MIT licence; do not
 redraw or recolour them.
 
-The Vite plugin serves the generated files in `src/downloads.ts` during development and emits
-identical bytes under `/downloads/`: the Windows Terminal fragment, which stays the dark Aion
-scheme, and the T3 Code and Ovis themes, which carry both.
+The Vite plugin serves the files listed in `packages/terminal/ports.json` during development and
+emits identical bytes under `/downloads/`. An app with a tile links its file there; every other app
+is a row in the list below the tiles, which needs no change here when a port is added.
 `released` selects published installation copy or local-build instructions; tests cover both.
 The public theme follows the system until a visitor chooses a scheme, then shares that choice
 between pages and tabs. Clipboard controls enhance selectable installation commands.

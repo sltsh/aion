@@ -25,7 +25,7 @@ The editor is the deepest surface on screen. Every bar and panel stands one step
 - Syntax follows the One Dark Pro role map: functions blue, strings green, keywords violet, types gold. Values are Aion's own.
 - Documented reason (DESIGN.md §14): One Dark Pro's hex values carry a contrast defect that Aion exists to fix. Comments were the weakest text.
 - Colours are defined once and generated for every app; a build check rejects text that is too faint.
-- Available: VS Code Marketplace; Open VSX (Cursor, Windsurf, VSCodium); Obsidian community themes; Windows Terminal; T3 Code; Ovis; npm package for CSS and Tailwind; Herdr through the terminal guide.
+- Available: VS Code Marketplace; Open VSX (Cursor, Windsurf, VSCodium); Obsidian community themes; npm package for CSS, Tailwind and Shiki; a theme file for each app in `packages/terminal/ports.json`.
 
 ## Voice
 

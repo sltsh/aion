@@ -29,6 +29,16 @@
 .app .cut-button { align-self: start; justify-self: start; min-height: 46px; padding: 0 20px; font-size: 16px; }
 .app .cut-button::after { inset: auto 20px 10px; }
 
+/* The apps without a picture: a plain list, so the panels above stay the first thing to choose from. */
+.more-title { margin-top: 88px; font-size: clamp(22px, 2vw, 30px); font-weight: 800; font-stretch: var(--site-wide); line-height: 1.1; letter-spacing: -.02em; }
+.more-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; margin-top: 28px; }
+.more-apps li { padding: 20px 0 22px; border-top: 1px solid var(--n-divider); }
+.more-apps b { font-weight: 700; }
+.more-apps p { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; font-size: 15px; color: var(--n-text-secondary); }
+/* Tall enough for a thumb without pushing the rows apart. */
+.more-apps a { padding: 6px 0; text-decoration-color: var(--n-border); text-underline-offset: 4px; }
+
+@media (hover: hover) { .more-apps a:hover { color: var(--n-text-primary); text-decoration-color: var(--a-gold-line); } }
 @media (hover: hover) { .app-head p a:hover { text-decoration-color: var(--a-gold-line); } }
 @media (max-width: 1100px) {
   .apps { gap: 24px; }
@@ -45,4 +55,5 @@
   .install h2 { padding-bottom: 40px; }
   .apps { gap: 20px; grid-template-columns: minmax(0, 1fr); }
   .install .app { grid-column: auto; }
+  .more-title { margin-top: 64px; }
 }

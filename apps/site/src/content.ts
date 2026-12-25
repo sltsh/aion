@@ -38,7 +38,10 @@ export const CONTENT = {
     all: (count: number): string => `All ${count} colours by name`,
     copy: (name: string, scheme: string, hex: string): string => `Copy ${name} in ${scheme}, ${hex}`,
   },
-  install: { title: 'One Aion for all your apps' },
+  install: {
+    title: 'One Aion for all your apps',
+    more: 'And in these', both: 'Both themes', guide: 'How to install',
+  },
   scenes: {
     terminal: {
       tab: 'tidal', prompt: '~/tidal', command: 'tide --days 3', days: ['Mon', 'Tue', 'Wed'],
@@ -91,8 +94,8 @@ export const APPS: readonly App[] = [
   { id: 'vscode', name: 'VS Code', hue: 'blue', action: 'Install for VS Code', href: MARKETPLACE, schemes: BOTH },
   { id: 'obsidian', name: 'Obsidian', hue: 'violet', action: 'Get it for Obsidian', href: 'https://community.obsidian.md/themes/aion', schemes: BOTH },
   {
-    id: 'terminal', name: 'Windows Terminal', hue: 'green', action: 'Download theme', href: '/downloads/aion.json', schemes: ['dark'],
-    next: 'Dark only. Save the file in a new folder inside Fragments, then restart Terminal.',
+    id: 'terminal', name: 'Windows Terminal', hue: 'green', action: 'Download theme', href: '/downloads/aion-windows-terminal.json', schemes: BOTH,
+    next: 'Save the file in a new folder inside Fragments, then restart Terminal.',
     guide: { label: 'Find the folder', href: `${REPO}/blob/main/packages/terminal/README.md#fragment-extension-no-settings-edit` },
   },
   { id: 'openvsx', name: 'Cursor, Windsurf, VSCodium', hue: 'coral', action: 'Get it on Open VSX', href: 'https://open-vsx.org/extension/sltsh/aion-theme', schemes: BOTH },

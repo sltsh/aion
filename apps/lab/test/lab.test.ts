@@ -303,12 +303,10 @@ describe('the lab demonstrates the mappings Aion Light ships', () => {
     expect(rule!.settings.foreground, ruleName).toBe(lightTokens[varName]);
   });
 
-  test('terminal surface copy distinguishes standalone dark from integrated light', () => {
+  test('the terminal surface says what both schemes preview', () => {
     const term = SURFACES.find((s) => s.id === 'terminal')!;
     expect(term.title).toBe('Terminal');
-    expect(term.note).toContain('Dark previews the standalone Windows Terminal fragment');
-    expect(term.note).toContain("Light previews Aion Light's integrated-terminal palette");
-    expect(term.note).toContain('standalone Windows Terminal ships in dark only');
+    expect(term.note).toContain('Both schemes show a standalone terminal');
   });
 });
 

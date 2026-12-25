@@ -29,7 +29,7 @@ const level = (column: number): number => { const day = column / COLUMNS * 3; re
 
 const terminal = (): string => {
   const { terminal: shell } = scenes;
-  return `<div class="shell window" data-theme="dark"><div class="shell-tabs"><span>${shell.tab}${icon('close')}</span>${icon('plus')}${icon('more')}<i>${icon('minimise')}${icon('maximise')}${icon('close')}</i></div><div class="shell-screen">
+  return `<div class="shell window"><div class="shell-tabs"><span>${shell.tab}${icon('close')}</span>${icon('plus')}${icon('more')}<i>${icon('minimise')}${icon('maximise')}${icon('close')}</i></div><div class="shell-screen">
     <p>${coloured(['green', shell.prompt])}${coloured(['brightBlack', ' $ '])}${coloured(['white', shell.command])}</p>
     <div class="tide">${Array.from({ length: COLUMNS }, (_, column) => `<i style="height:${Math.round(level(column))}%"></i>`).join('')}</div><div class="tide-days">${shell.days.map((day) => `<span>${day}</span>`).join('')}</div>
     ${shell.rows.map((row) => `<p>${row.map(coloured).join('')}</p>`).join('')}<p>${coloured(['green', shell.prompt])}${coloured(['brightBlack', ' $ '])}<i class="shell-caret"></i></p></div></div>`;

@@ -5,10 +5,11 @@ import { APPS, COMMAND, CONTENT } from '../src/content.js';
 import { mountCopy } from '../src/copy.js';
 import { DOWNLOADS } from '../src/downloads.js';
 import { landing } from '../src/render/home.js';
-import { renderInstall } from '../src/render/install.js';
+import { MORE, renderInstall } from '../src/render/install.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const items = (html: string): Record<string, string> => Object.fromEntries(html.split('<li ').slice(1).map((item) => [/data-app="([^"]+)"/.exec(item)?.[1] ?? '', item]).filter(([id]) => id));
+/** The tiles, without the list of further apps below them. */
+const items = (html: string): Record<string, string> => Object.fromEntries(html.split('<h3 class="more-title"')[0]!.split('<li ').slice(1).map((item) => [/data-app="([^"]+)"/.exec(item)?.[1] ?? '', item]).filter(([id]) => id));
 
 describe('where Aion is available', () => {
   it('gives every app one named link to its store or its file', () => {
@@ -20,9 +21,21 @@ describe('where Aion is available', () => {
     }
   });
   it('serves every download it links, and tells the visitor what to do with the file', () => {
-    const files = APPS.filter((app) => app.href.startsWith('/'));
-    expect(files.map((app) => app.href.slice(1)).sort()).toEqual(Object.keys(DOWNLOADS).sort());
-    for (const app of files) expect(app.next, app.id).toBeTruthy();
+    const linked = [...renderInstall({ released: true }).matchAll(/ href="\/(downloads\/[^"]+)" download/g)].map((match) => match[1]!);
+    expect(new Set(linked).size).toBe(linked.length);
+    // The name the Windows Terminal file had until 1.7.0 is served for old links only.
+    expect([...linked, 'downloads/aion.json'].sort()).toEqual(Object.keys(DOWNLOADS).sort());
+    for (const app of APPS.filter(({ href }) => href.startsWith('/'))) expect(app.next, app.id).toBeTruthy();
+  });
+  it('lists every other app with its files and its guide, each link named for its app', () => {
+    const html = renderInstall({ released: true }), list = html.slice(html.indexOf('class="more-apps"'));
+    expect(MORE.length).toBeGreaterThan(0);
+    for (const { name, guide, files } of MORE) {
+      const item = list.split('<li>').find((one) => one.startsWith(`<b>${name}</b>`))!;
+      expect(item, name).toContain(`packages/terminal/README.md#${guide}"`);
+      for (const { download } of files) if (download) expect(item, name).toContain(`href="/downloads/${download}" download`);
+      expect(item.match(/<a /g)!.length, name).toBe(item.split(`, ${name}</span></a>`).length - 1);
+    }
   });
   it('sends store links to the local build before a release and keeps the downloads', () => {
     const html = renderInstall({ released: false });
@@ -31,7 +44,7 @@ describe('where Aion is available', () => {
     expect(landing({ released: true })).toContain(`data-text="${COMMAND}"`);
   });
   it('pictures only the schemes an app gets', () => {
-    const terminal = JSON.parse(readFileSync(`${root}../../${DOWNLOADS['downloads/aion.json']}`, 'utf8')) as { schemes: unknown[] };
+    const terminal = JSON.parse(readFileSync(`${root}../../${DOWNLOADS['downloads/aion-windows-terminal.json']}`, 'utf8')) as { schemes: unknown[] };
     expect(APPS.find((app) => app.id === 'terminal')!.schemes).toHaveLength(terminal.schemes.length);
     const shown = items(renderInstall({ released: true }));
     for (const app of APPS) {
