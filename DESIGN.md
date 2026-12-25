@@ -41,6 +41,7 @@ suite. Do not edit a hex value by hand; change the OKLCH definition and regenera
 | Chroma band, default | 0.09 – 0.15 |
 | Chroma ceiling, gold and green | 0.17 |
 | Chroma ceiling, blue and violet | 0.13 |
+| Chroma ceiling, Light coral, blue and violet | 0.19, 0.17, 0.18 |
 | Hue drift from One Dark Pro | ≤ ±15° |
 | Meaning-pair lightness gap | ≥ 0.06 |
 | Gamut | every colour inside sRGB |
@@ -982,6 +983,10 @@ snippet in the README.
 The light theme is **tuned separately, not mirrored.** A mirrored ramp does not work:
 the dark accents sit near lightness 0.80, which fails badly on a white page.
 
+The page sits at lightness 0.950, a pale grey. It was 0.980 until 2026-12-25, which read as
+white and glared in a full editor. A darker page alone would lower every ratio, so the text,
+the accents and the decorations were solved again on it.
+
 Two constraints fight each other on light. The floor pushes lightness down; sRGB cannot
 hold the resulting chroma at that lightness. The generator first searches a modest
 lower-lightness window for an in-gamut colour at the authored chroma, then walks chroma
@@ -994,27 +999,38 @@ at least 4.5:1 on the darkest editor surface and more on the page. Accent text o
 
 | Role | Hex | | Accent | Hex | Ratio |
 |---|---|---|---|---|---|
-| page | `#f6f8fd` | | coral | `#a02e34` | 6.73 |
-| surface | `#eff2f7` | | copper | `#993900` | 6.72 |
-| raised | `#e7eaef` | | gold | `#735200` | 6.73 |
-| input | `#dee1e7` | | green | `#006624` | 6.75 |
-| hover | `#d5d7dd` | | teal | `#006267` | 6.72 |
-| hairline | `#cbced3` | | blue | `#1b589f` | 6.72 |
-| divider | `#bbbec3` | | violet | `#6d4596` | 6.72 |
-| border | `#7c7f84` | | | | |
-| muted | `#6f7276` | | | | |
-| secondary text | `#505357` | | | | |
+| page | `#eceef4` | | coral | `#a40048` | 6.77 |
+| surface | `#e5e8ee` | | copper | `#972c00` | 6.76 |
+| raised | `#dde0e6` | | gold | `#694d00` | 6.80 |
+| input | `#d6d8de` | | green | `#00600e` | 6.76 |
+| hover | `#cccfd4` | | teal | `#005559` | 7.41 |
+| hairline | `#c3c6cb` | | blue | `#0043a2` | 7.79 |
+| divider | `#b3b6bb` | | violet | `#772da0` | 6.79 |
+| border | `#76797e` | | | | |
+| muted | `#696c71` | | | | |
+| secondary text | `#37393e` | | | | |
 | primary text | `#16181c` | | | | |
 
-Light muted sits at lightness 0.550, lower than the dark ramp's tenth step, so the light
-layer needs no muted exemption. Light border sits at 0.595, which clears the 3:1 non-text
+Light muted sits at lightness 0.530, lower than the dark ramp's tenth step, so the light
+layer needs no muted exemption. Light border sits at 0.575, which clears the 3:1 non-text
 floor against the page.
 
 Light accents read at least `LIGHT_ACCENT_MARGIN` (1.06) times the comment's contrast on
-the editor, so the comment stays the quietest text. `LIGHT_HUE_DRIFT` turns three accents
-by 8 degrees from their Dark hue: gold toward orange, because 90 reads olive this dark;
-copper toward red, because 52 reads brown; and teal toward blue, which puts it midway
-between green and blue. Light decorations sit in three
+the editor, so the comment stays the quietest text. Accents solved to one ratio share one
+lightness and differ by hue alone, so three rules keep neighbours apart, and a test holds every
+pair at least 0.095 apart in OKLab:
+
+- `LIGHT_ACCENT_DEPTH` takes teal and blue deeper than the margin asks.
+- `LIGHT_CHROMA_CEILING` lifts coral, blue and violet above the shared ceilings, which left
+  them greyer than sRGB allows.
+- `LIGHT_HUE_DRIFT` turns every accent by at most 16 degrees from its Dark hue. Copper turns 14
+  toward red and reads as rust: at text darkness it and gold are both browns, and hue is what
+  tells a number from a type. Coral turns 16 toward crimson to keep its distance from copper.
+  Gold turns 4 toward orange, because 90 reads olive this dark. The rest turn at most 8: teal
+  toward blue, which puts it midway between green and blue; violet away from blue; green and
+  blue to where sRGB holds more chroma.
+
+Light decorations sit in three
 tiers by painted shift from the editor: the selection, then the word and find fills, then
 the quiet states, each leading the next by `LIGHT_TIER_RATIO` (1.35), and tier 3 stays
 within 0.030 to 0.035. Light alone sets `testing.coveredGutterBackground` and
@@ -1023,14 +1039,14 @@ diff-derived default puts a pale wash under a number it cannot carry. All of thi
 calculation, not native rendering.
 
 **Gold, copper and teal have three jobs and three values.** A yellow hue cannot be both light
-and 4.5:1 against near-white, so gold text reads bronze whatever its hue. Lines and fills do
+and 4.5:1 against a pale page, so gold text reads bronze whatever its hue. Lines and fills do
 not owe that ratio, so `LIGHT_SPLIT` gives them their own colour and the signature lives there.
 
 | Accent | Text (`solid`) | `line` | `fill` | Text on the fill |
 |---|---|---|---|---|
-| gold | `#735200` | `#a67800` | `#dfb127` | 8.85 |
-| copper | `#993900` | `#d35d00` | `#f2883f` | 7.08 |
-| teal | `#006267` | `#008e94` | `#33c9c5` | 8.72 |
+| gold | `#694d00` | `#9e7300` | `#dfb127` | 8.85 |
+| copper | `#972c00` | `#c95800` | `#f2883f` | 7.08 |
+| teal | `#005559` | `#01888d` | `#33c9c5` | 8.72 |
 
 `line` draws strokes, icons, focus rings and the cursor, and clears 3:1 on `input`, so not on
 `hover`. `fill` sits under `onFill` text and is close to the page in lightness, so a shape
@@ -1038,7 +1054,7 @@ with no label takes `line`. The other four accents use one colour for all three 
 
 The same independently tuned
 palette now drives the CSS layer and the generated `Aion Light` VS Code theme. Its native
-editor rendering is still open acceptance after this palette change; the ratios above are
+editor rendering is still open acceptance after the 2026-12-25 palette change; the ratios above are
 calculation evidence, not a claim that an editor has been visually reviewed.
 
 The neutral tint tapers toward white, because sRGB cannot hold chroma next to white.
@@ -1051,7 +1067,9 @@ silently decide which role wins.
 The light accent solver enforces the documented per-accent chroma ceilings and the 0.09
 floor. Teal is the one narrow exception: its high-lightness in-gamut branch cannot retain
 that floor at the input contrast target without becoming a near-black cyan, so its explicit
-light floor is recorded in the token source and tested separately.
+light floor is recorded in the token source and tested separately. That floor is 0.069. It was
+0.077 on the 0.980 page; at the same ratio a darker page asks for a darker teal, and sRGB holds
+less chroma there.
 
 Light status success is authored lighter than error by at least the meaning-pair gap. The
 error solid is a dedicated status role; its subtle and border values still come from the
@@ -1060,7 +1078,7 @@ coral scale, so all status pairings retain their own measured surfaces.
 The integrated light terminal reverses the dark slot-0 trade-off. Slot 0 is a dark
 foreground and is gated on both the light panel and the opaque terminal selection. The dark
 scheme's `ANSI_BLACK_TEXT` background guarantee does not carry over: the light white slots
-cannot clear 4.5:1 on both a near-white panel and a conventional dark slot-0 background.
+cannot clear 4.5:1 on both a pale panel and a conventional dark slot-0 background.
 The light claim is therefore foreground-only for slot 0.
 
 ## 12. Naming

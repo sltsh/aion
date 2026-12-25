@@ -33,7 +33,7 @@ const error = statusLight.error.text;
 ```
 
 Light accents are solved against the darkest light control surface on which accent text
-appears. Each accent also has a `line` for strokes and icons and a `fill` with its `onFill`;
+appears, and every pair stays at least 0.095 apart in OKLab. Each accent also has a `line` for strokes and icons and a `fill` with its `onFill`;
 these differ from `solid` only for Light gold, copper and teal. Decorations and reading
 states are measured after emitted-byte compositing, just like the dark scheme. See the repository's [Light variant guide](../../docs/LIGHT.md) for the
 design rationale and availability by target.

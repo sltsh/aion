@@ -33,7 +33,7 @@ strings green, keywords violet and types gold.
 **Your eye lands on the code.** In the dark theme the editor is the darkest surface. The sidebar,
 the activity bar and the status bar sit one step above it, and the panel sits between the two. Of
 the four themes compared below, two put the sidebar under the editor and two use one colour for
-both. In Aion Light the editor is the lightest surface instead.
+both. In Aion Light the editor is the lightest surface instead, a pale grey rather than white.
 
 **You can read the comments.** Every colour is defined in OKLCH and checked against the surface it
 sits on. The check fails on a syntax colour below 4.5:1, whether on a plain line or under a
@@ -63,8 +63,9 @@ Pro's comment and Catppuccin's comment both moved between this table and the one
 
 You get two themes, **Aion** (`vs-dark`) and **Aion Light** (`vs`). They share the same syntax
 selectors and semantic-token names. Each has its own measured surfaces, accents, overlays, diff
-washes and integrated-terminal colours, and the light palette is solved separately against its
-light editor and panel. The [Aion Light guide](https://github.com/sltsh/aion/blob/main/docs/LIGHT.md)
+washes and integrated-terminal colours. The light palette is solved separately against its light
+editor and panel, and a test keeps every pair of its accent colours far enough apart to tell by
+eye. The [Aion Light guide](https://github.com/sltsh/aion/blob/main/docs/LIGHT.md)
 covers its design and availability.
 
 ![Aion Light in VS Code: a TypeScript file in the editor, the Explorer on the left and a passing test run in the terminal panel](https://raw.githubusercontent.com/sltsh/aion/main/screenshots/vscode-light.png)

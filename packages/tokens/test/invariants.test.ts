@@ -11,7 +11,7 @@ import {
   lightCoverageGutter, lightAccent, lightAccentScale, lightAnsi, lightDiff, lightDiffWash, lightEditorNeutral,
   lightAnsiBrightBlack, lightAnsiWhite, lightComment, lightDecoration, lightDimText, lightNeutral,
   lightOverlay, lightSecondaryDecoration,
-  LIGHT_CHROMA_FLOOR_EXCEPTION, lightTerminalSelection, lightAccents, LIGHT_ACCENT_MARGIN,
+  LIGHT_CHROMA_CEILING, LIGHT_CHROMA_FLOOR_EXCEPTION, lightTerminalSelection, lightAccents, LIGHT_ACCENT_MARGIN,
   LIGHT_HUE_DRIFT, LIGHT_SPLIT, LIGHT_SYNTAX_FLOOR,
 } from '../src/light.js';
 import { lightPalette } from '../src/preview.js';
@@ -211,13 +211,15 @@ test('light reading roles retain distinct emitted values', () => {
 test('light accent chroma honors its band, with only the documented teal exception', () => {
   for (const name of ACCENT_NAMES) {
     const chroma = lightAccent(name)[1];
-    const ceiling = CHROMA_CEILING[name] ?? CHROMA_DEFAULT[1];
+    const ceiling = LIGHT_CHROMA_CEILING[name] ?? CHROMA_CEILING[name] ?? CHROMA_DEFAULT[1];
     const minimum = LIGHT_CHROMA_FLOOR_EXCEPTION[name] ?? CHROMA_DEFAULT[0];
     expect(chroma, `${name} chroma ${chroma} above ceiling ${ceiling}`).toBeLessThanOrEqual(ceiling);
     expect(chroma, `${name} chroma ${chroma} below floor ${minimum}`).toBeGreaterThanOrEqual(minimum);
   }
   expect(lightAccent('teal')[1]).toBeLessThan(CHROMA_DEFAULT[0]);
-  expect(Object.keys(LIGHT_CHROMA_FLOOR_EXCEPTION)).toEqual(['teal']);
+  // The solver reads both maps, so a raised ceiling or a lowered floor has to be changed here too.
+  expect(LIGHT_CHROMA_FLOOR_EXCEPTION).toEqual({ teal: 0.069 });
+  expect(LIGHT_CHROMA_CEILING).toEqual({ coral: 0.19, blue: 0.17, violet: 0.18 });
 });
 
 test('light accent borders clear the non-text floor on the light page', () => {
@@ -472,6 +474,16 @@ test('every light accent sits the approved margin above the comment', () => {
   }
 });
 
+// Coral and copper once sat 0.053 apart, against 0.073 in Dark, and variables read as numbers.
+test('every pair of light accents stays far enough apart to tell by eye', () => {
+  for (const [i, a] of ACCENT_NAMES.entries()) {
+    for (const b of ACCENT_NAMES.slice(i + 1)) {
+      const gap = distanceEmitted(lightAccents[a], lightAccents[b]);
+      expect(gap, `light ${a} vs ${b} ${gap.toFixed(4)}`).toBeGreaterThanOrEqual(0.095);
+    }
+  }
+});
+
 test('the light comment stays apart from secondary text', () => {
   const gap = distanceEmitted(LIGHT_SHIPPED.comment, LIGHT_SHIPPED.neutral.textSecondary);
   expect(gap).toBeGreaterThanOrEqual(0.03);
@@ -480,7 +492,7 @@ test('the light comment stays apart from secondary text', () => {
 test('every light accent keeps its Dark hue within the drift allowance', () => {
   for (const name of ACCENT_NAMES) {
     const drift = Math.abs(lightAccents[name][2] - ACCENTS[name][2]);
-    expect(drift, `light ${name} hue drift`).toBeLessThanOrEqual(8);
+    expect(drift, `light ${name} hue drift`).toBeLessThanOrEqual(16);
     expect(drift, `light ${name} hue drift`).toBeCloseTo(Math.abs(LIGHT_HUE_DRIFT[name] ?? 0), 6);
   }
 });

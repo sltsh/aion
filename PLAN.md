@@ -363,10 +363,10 @@ Obsidian 1.13.7 computed styles confirmed both modes in a scratch vault.
 
 The Obsidian colour proposal is generated from `packages/obsidian/src/theme.ts` at the
 proposal's defaults. Focused tests measure every content accent on the page, the selection and all eight single
-callout tints. Light heading and emphasis colours inside callouts are an accepted
-exception to the 4.5:1 floor, including a single callout; Dark single callouts remain
-gated. The current Light single-callout minimum is 4.78:1 (copper H3 in a quote
-callout). Nested callouts stack tints and remain outside the gate. Tests also cover folder
+callout tints. Until 2026-12-25 Light heading and emphasis colours inside a single callout
+were an accepted exception to the 4.5:1 floor, with a minimum of 4.78:1. That exception is
+gone: the test holds single callouts to the floor in both modes, and the Light minimum is
+now 5.62:1 (green italic in a red callout). Nested callouts stack tints and remain outside the gate. Tests also cover folder
 accents on the sidebar and their chevrons on the hover row, tags and tag hover, gold
 chrome marks and primary text on the highlight. `npm run build`, `npm run sync:design`,
 `npm run verify` (1,024 pass), `npm test` (343 pass), and `npm run typecheck` passed.
@@ -557,8 +557,7 @@ The 2026-12-22 split of Light gold, copper and teal into text, line and fill was
 with Aion Light and approved by the owner on 2026-12-23, for 1.6.0. The approval was recorded as a
 whole, not item by item. In Obsidian, T3 Code and Ovis the Light keys that use them are a calculation
 again: the captures of 2026-12-22 show each app painting them, but the owner has not reviewed them
-there. The owner still finds Light weak in contrast overall. An editor background slightly greyer
-than the present near-white is an idea to explore later; nothing is decided.
+there. The owner still finds Light weak in contrast overall.
 In Obsidian 1.16.2 the settings window was measured that day in both schemes, with the default
 accent, a chosen gold and a chosen dark blue: text on accent, error and success fills was at least
 6.8:1. Before, a chosen gold left Dark buttons at 1.4:1. In T3 Code 0.1.17 the Light send button and a
@@ -573,6 +572,15 @@ messages, search matches and the desktop app were not.
 Any later palette change makes
 the affected native acceptance a calculation again. The gate covers the named set of
 reading states in §3.1 of `DESIGN.md`, not every state a renderer can produce.
+
+On 2026-12-25 the owner chose a greyer Light editor background (`#eceef4`) with more distinct syntax
+colours, to cut glare and stop the colours blending. Text, accents, every decoration and the Obsidian
+Light surfaces were solved again on it, so all Light native acceptance above is a calculation again
+until the owner rechecks it. The owner found gold and copper too similar in the first version, so copper
+was turned to rust and coral to crimson the same day: copper and gold went from 0.082 to 0.110 apart
+in OKLab. Coral and copper are now the closest pair, at 0.097. The Light pictures in `screenshots` and
+`apps/site/public` were retaken that day from the new themes: VS Code 1.151.1, Obsidian 1.16.2, T3 Code
+0.1.17 and the public Ovis demo. They show that each app paints the theme, not that anyone reviewed it.
 
 ## Definition of done for the whole plan
 

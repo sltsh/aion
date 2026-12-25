@@ -68,67 +68,67 @@
   },
   "variants": {
     "light": {
-      "canvas": "#f6f8fd",
-      "chrome": "#f6f8fd",
-      "toolbar": "#f6f8fd",
+      "canvas": "#eceef4",
+      "chrome": "#eceef4",
+      "toolbar": "#eceef4",
       "toolbarForeground": "#16181c",
-      "toolbarBorder": "#7c7f84",
-      "toolbarControl": "#dee1e7",
+      "toolbarBorder": "#76797e",
+      "toolbarControl": "#d6d8de",
       "toolbarControlForeground": "#16181c",
-      "toolbarControlHover": "#d5d7dd",
-      "surface": "#eff2f7",
-      "surfaceRaised": "#e7eaef",
-      "surfaceOverlay": "#e7eaef",
+      "toolbarControlHover": "#cccfd4",
+      "surface": "#e5e8ee",
+      "surfaceRaised": "#dde0e6",
+      "surfaceOverlay": "#dde0e6",
       "text": "#16181c",
-      "textMuted": "#505357",
-      "border": "#cbced3",
-      "input": "#7c7f84",
-      "focus": "#735200",
-      "accent": "#735200",
-      "accentForeground": "#f6f8fd",
-      "secondary": "#dee1e7",
+      "textMuted": "#37393e",
+      "border": "#c3c6cb",
+      "input": "#76797e",
+      "focus": "#694d00",
+      "accent": "#694d00",
+      "accentForeground": "#eceef4",
+      "secondary": "#d6d8de",
       "secondaryForeground": "#16181c",
-      "muted": "#dee1e7",
-      "mutedForeground": "#505357",
-      "placeholder": "#505357",
-      "secondaryLabel": "#505357",
-      "iconMuted": "#64666b",
-      "error": "#81071b",
-      "errorForeground": "#81071b",
-      "errorSurface": "#ffebea",
-      "warning": "#993900",
-      "warningForeground": "#993900",
-      "warningSurface": "#ffece2",
-      "update": "#1b589f",
-      "updateForeground": "#1b589f",
-      "updateSurface": "#e7f2ff",
-      "accentSurface": "#dee1e7",
+      "muted": "#d6d8de",
+      "mutedForeground": "#37393e",
+      "placeholder": "#37393e",
+      "secondaryLabel": "#37393e",
+      "iconMuted": "#5f6166",
+      "error": "#780032",
+      "errorForeground": "#780032",
+      "errorSurface": "#ffdedc",
+      "warning": "#972c00",
+      "warningForeground": "#972c00",
+      "warningSurface": "#ffe0ce",
+      "update": "#0043a2",
+      "updateForeground": "#0043a2",
+      "updateSurface": "#d7e8ff",
+      "accentSurface": "#d6d8de",
       "accentSurfaceForeground": "#16181c",
-      "messageSurface": "#dee1e7",
+      "messageSurface": "#d6d8de",
       "messageForeground": "#16181c",
-      "messageAction": "#735200",
-      "messageActionForeground": "#f6f8fd",
-      "messageActionHover": "#5f4300",
-      "codeBackground": "#f6f8fd",
+      "messageAction": "#694d00",
+      "messageActionForeground": "#eceef4",
+      "messageActionHover": "#553e00",
+      "codeBackground": "#eceef4",
       "codeForeground": "#16181c",
-      "searchMatchBackground": "#f7e5c3",
+      "searchMatchBackground": "#eddcba",
       "searchMatchForeground": "#16181c",
       "searchMatchActiveBackground": "#dfb127",
       "searchMatchActiveForeground": "#16181c",
-      "sidebar": "#eff2f7",
+      "sidebar": "#e5e8ee",
       "sidebarForeground": "#16181c",
-      "sidebarMutedForeground": "#505357",
-      "sidebarControlSurface": "#dee1e7",
-      "sidebarRowHover": "#e7eaef",
-      "sidebarRowActive": "#dee1e7",
-      "sidebarRowSelected": "#f8f0db",
-      "sidebarBorder": "#cbced3",
-      "terminalBackground": "#eff2f7",
+      "sidebarMutedForeground": "#37393e",
+      "sidebarControlSurface": "#d6d8de",
+      "sidebarRowHover": "#dde0e6",
+      "sidebarRowActive": "#d6d8de",
+      "sidebarRowSelected": "#f3e6c3",
+      "sidebarBorder": "#c3c6cb",
+      "terminalBackground": "#e5e8ee",
       "terminalForeground": "#16181c",
-      "terminalCursor": "#a67800",
-      "terminalSelection": "#e7eaef",
-      "terminalScrollbar": "#cbced3",
-      "terminalScrollbarHover": "#bbbec3"
+      "terminalCursor": "#9e7300",
+      "terminalSelection": "#dde0e6",
+      "terminalScrollbar": "#c3c6cb",
+      "terminalScrollbarHover": "#b3b6bb"
     }
   },
   "syntax": {
@@ -218,82 +218,82 @@
         "color": "#16181c"
       },
       "comment": {
-        "color": "#595c60"
+        "color": "#53565a"
       },
       "string": {
-        "color": "#006624"
+        "color": "#00600e"
       },
       "string.escape": {
-        "color": "#006267"
+        "color": "#005559"
       },
       "number": {
-        "color": "#993900"
+        "color": "#972c00"
       },
       "boolean": {
-        "color": "#993900"
+        "color": "#972c00"
       },
       "constant": {
-        "color": "#993900"
+        "color": "#972c00"
       },
       "keyword": {
-        "color": "#6d4596"
+        "color": "#772da0"
       },
       "operator": {
-        "color": "#006267"
+        "color": "#005559"
       },
       "function": {
-        "color": "#1b589f"
+        "color": "#0043a2"
       },
       "type": {
-        "color": "#735200"
+        "color": "#694d00"
       },
       "namespace": {
-        "color": "#735200"
+        "color": "#694d00"
       },
       "variable": {
-        "color": "#a02e34"
+        "color": "#a40048"
       },
       "variable.special": {
-        "color": "#6d4596"
+        "color": "#772da0"
       },
       "property": {
-        "color": "#a02e34"
+        "color": "#a40048"
       },
       "punctuation": {
-        "color": "#505357"
+        "color": "#37393e"
       },
       "tag": {
-        "color": "#a02e34"
+        "color": "#a40048"
       },
       "attribute": {
-        "color": "#993900"
+        "color": "#972c00"
       },
       "title": {
-        "color": "#a02e34"
+        "color": "#a40048"
       },
       "emphasis": {
-        "color": "#6d4596"
+        "color": "#772da0"
       },
       "link_text": {
-        "color": "#1b589f"
+        "color": "#0043a2"
       },
       "link_uri": {
-        "color": "#006267"
+        "color": "#005559"
       },
       "text.literal": {
-        "color": "#006624"
+        "color": "#00600e"
       },
       "diff.plus": {
-        "color": "#006624"
+        "color": "#00600e"
       },
       "diff.minus": {
-        "color": "#a02e34"
+        "color": "#a40048"
       },
       "emphasis.strong": {
-        "color": "#993900",
+        "color": "#972c00",
         "font_weight": 700
       }
     }
   },
-  "css": ":root.dark {\n  --success: #7bce88;\n  --success-foreground: #7bce88;\n  --info: #7db2f7;\n  --info-foreground: #7db2f7;\n  --aion-diff-added: #5aa667;\n  --aion-diff-removed: #ed807e;\n}\n\n:root:not(.dark) {\n  --success: #006624;\n  --success-foreground: #006624;\n  --info: #1b589f;\n  --info-foreground: #1b589f;\n  --aion-diff-added: #006624;\n  --aion-diff-removed: #9f4646;\n}\n\n:root:not(.dark) .bg-primary.text-primary-foreground {\n  --primary: #dfb127;\n  --primary-foreground: #16181c;\n}\n\n:root:not(.dark) .bg-message-action {\n  --message-action: #dfb127;\n  --message-action-hover: #e4bf52;\n  --message-action-foreground: #16181c;\n}\n\n:root:not(.dark) :is([data-slot=\"checkbox\"], [data-slot=\"radio\"], [data-slot=\"switch\"]) {\n  --primary: #a67800;\n}\n\n:root:not([data-diff-color-scheme=\"blue-orange\"]) {\n  --diff-addition-foreground: var(--success-foreground);\n  --diff-deletion-foreground: var(--error-foreground);\n  --diffs-addition-color-override: var(--aion-diff-added);\n  --diffs-deletion-color-override: var(--aion-diff-removed);\n}\n\n[data-slot=\"button\"].bg-destructive {\n  color: var(--primary-foreground);\n}"
+  "css": ":root.dark {\n  --success: #7bce88;\n  --success-foreground: #7bce88;\n  --info: #7db2f7;\n  --info-foreground: #7db2f7;\n  --aion-diff-added: #5aa667;\n  --aion-diff-removed: #ed807e;\n}\n\n:root:not(.dark) {\n  --success: #00600e;\n  --success-foreground: #00600e;\n  --info: #0043a2;\n  --info-foreground: #0043a2;\n  --aion-diff-added: #00600e;\n  --aion-diff-removed: #9d445b;\n}\n\n:root:not(.dark) .bg-primary.text-primary-foreground {\n  --primary: #dfb127;\n  --primary-foreground: #16181c;\n}\n\n:root:not(.dark) .bg-message-action {\n  --message-action: #dfb127;\n  --message-action-hover: #e2bd50;\n  --message-action-foreground: #16181c;\n}\n\n:root:not(.dark) :is([data-slot=\"checkbox\"], [data-slot=\"radio\"], [data-slot=\"switch\"]) {\n  --primary: #9e7300;\n}\n\n:root:not([data-diff-color-scheme=\"blue-orange\"]) {\n  --diff-addition-foreground: var(--success-foreground);\n  --diff-deletion-foreground: var(--error-foreground);\n  --diffs-addition-color-override: var(--aion-diff-added);\n  --diffs-deletion-color-override: var(--aion-diff-removed);\n}\n\n[data-slot=\"button\"].bg-destructive {\n  color: var(--primary-foreground);\n}"
 }

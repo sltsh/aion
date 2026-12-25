@@ -5,10 +5,25 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.7.0
+
 ### Changed
 
+- Aion Light: the editor background is a pale grey (`#eceef4`) instead of near-white, and every
+  other surface moves down with it. Highlights, selections and diff colours are solved again on it.
+- Aion Light: syntax colours are easier to tell apart. Coral, blue and violet are more saturated,
+  coral is closer to crimson, and plain text is darker. Orange text is closer to rust, so numbers
+  stand apart from gold types. Errors and removed lines move with coral, and warnings with orange.
+  Gold and teal text is darker and slightly less saturated, because the darker background asks for it.
+- Aion Light: the new colours apply in VS Code, Obsidian, T3 Code, Ovis, CSS and the site, and the
+  Light screenshots are retaken.
+- Obsidian: a test now holds headings and emphasis inside a callout to 4.5:1 in Light as well as Dark.
 - Site: phones no longer show the handle on the hero's seam. The scheme switch still moves it.
 - Site: on touch screens the intro says "Tap to skip".
+
+### Added
+
+- Tokens: `LIGHT_CHROMA_CEILING` and `LIGHT_ACCENT_DEPTH`.
 
 ### Fixed
 

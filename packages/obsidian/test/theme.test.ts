@@ -15,13 +15,14 @@ const css = readFileSync(new URL('../../../theme.css', import.meta.url), 'utf8')
 const manifest = JSON.parse(readFileSync(new URL('../../../manifest.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const packageManifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const colors = [obsidianColors('dark'), obsidianColors('light')];
+const golds = { dark: dark()['--aion-gold-solid']!, light: light()['--aion-gold-solid']! };
 
 const ratio = (foreground: string, background: string): number =>
   contrastEmitted(hexToOklch(foreground), hexToOklch(background));
 
 const resolved = (scheme: 'dark' | 'light', name: string): string => {
-  const variables = obsidianColors(scheme);
-  const gold = (scheme === 'dark' ? dark() : light())['--aion-gold-solid']!;
+  const variables = colors[scheme === 'dark' ? 0 : 1]!;
+  const gold = golds[scheme];
   if (name === '--color-accent') return gold;
   if (name === '--color-accent-1' || name === '--color-accent-2') {
     const step = name.endsWith('-1') ? 1 : 2;
@@ -322,8 +323,6 @@ test.each(['dark', 'light'] as const)('%s content accents read on every specifie
     const color = hexToOklch(resolved(scheme, name));
     for (const [surface, background] of surfaces) {
       const measured = contrastEmitted(color, background);
-      // The Light single-callout exception is approved; page, selection and every Dark pair retain the floor.
-      if (scheme === 'light' && surface.endsWith(' callout')) continue;
       expect(measured, `${scheme} ${name} on ${surface}: ${measured.toFixed(2)}`)
         .toBeGreaterThanOrEqual(CONTRAST_FLOOR);
     }

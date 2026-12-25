@@ -129,10 +129,11 @@ terminal uses a matching ANSI set whose bright eight are byte-identical to the s
 
 ## Aion Light
 
-Aion Light is a daytime theme in its own right. The editor is the lightest surface, the
-surfaces around it deepen in small steps, and every syntax hue is solved again for a light
-background. Colours keep the roles they have in the dark theme: gold is still the interaction
-accent, and comments stay quiet. The [Light guide](docs/LIGHT.md) covers its design and
+Aion Light is a daytime theme in its own right. The editor is the lightest surface, a pale grey
+instead of white, so a full screen of code does not glare. The surfaces around it deepen in small
+steps. Every syntax hue is solved again for that background, and a test keeps each pair of colours
+far enough apart to tell by eye. Colours keep the roles they have in the dark theme: gold is still
+the interaction accent, and comments stay quiet. The [Light guide](docs/LIGHT.md) covers its design and
 availability.
 
 ## Beyond the editor
