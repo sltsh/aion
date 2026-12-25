@@ -999,9 +999,9 @@ at least 4.5:1 on the darkest editor surface and more on the page. Accent text o
 
 | Role | Hex | | Accent | Hex | Ratio |
 |---|---|---|---|---|---|
-| page | `#eceef4` | | coral | `#a60037` | 6.76 |
-| surface | `#e5e8ee` | | copper | `#8e3500` | 6.81 |
-| raised | `#dde0e6` | | gold | `#6c4c00` | 6.78 |
+| page | `#eceef4` | | coral | `#a40048` | 6.77 |
+| surface | `#e5e8ee` | | copper | `#972c00` | 6.76 |
+| raised | `#dde0e6` | | gold | `#694d00` | 6.80 |
 | input | `#d6d8de` | | green | `#00600e` | 6.76 |
 | hover | `#cccfd4` | | teal | `#005559` | 7.41 |
 | hairline | `#c3c6cb` | | blue | `#0043a2` | 7.79 |
@@ -1018,15 +1018,17 @@ floor against the page.
 Light accents read at least `LIGHT_ACCENT_MARGIN` (1.06) times the comment's contrast on
 the editor, so the comment stays the quietest text. Accents solved to one ratio share one
 lightness and differ by hue alone, so three rules keep neighbours apart, and a test holds every
-pair at least 0.08 apart in OKLab:
+pair at least 0.095 apart in OKLab:
 
 - `LIGHT_ACCENT_DEPTH` takes teal and blue deeper than the margin asks.
 - `LIGHT_CHROMA_CEILING` lifts coral, blue and violet above the shared ceilings, which left
   them greyer than sRGB allows.
-- `LIGHT_HUE_DRIFT` turns every accent by at most 8 degrees from its Dark hue: gold toward
-  orange, because 90 reads olive this dark; copper toward red, because 52 reads brown; coral
-  toward crimson, away from copper; teal toward blue, which puts it midway between green and
-  blue; violet away from blue; green and blue to where sRGB holds more chroma.
+- `LIGHT_HUE_DRIFT` turns every accent by at most 16 degrees from its Dark hue. Copper turns 14
+  toward red and reads as rust: at text darkness it and gold are both browns, and hue is what
+  tells a number from a type. Coral turns 16 toward crimson to keep its distance from copper.
+  Gold turns 4 toward orange, because 90 reads olive this dark. The rest turn at most 8: teal
+  toward blue, which puts it midway between green and blue; violet away from blue; green and
+  blue to where sRGB holds more chroma.
 
 Light decorations sit in three
 tiers by painted shift from the editor: the selection, then the word and find fills, then
@@ -1042,8 +1044,8 @@ not owe that ratio, so `LIGHT_SPLIT` gives them their own colour and the signatu
 
 | Accent | Text (`solid`) | `line` | `fill` | Text on the fill |
 |---|---|---|---|---|
-| gold | `#6c4c00` | `#9e7300` | `#dfb127` | 8.85 |
-| copper | `#8e3500` | `#c95800` | `#f2883f` | 7.08 |
+| gold | `#694d00` | `#9e7300` | `#dfb127` | 8.85 |
+| copper | `#972c00` | `#c95800` | `#f2883f` | 7.08 |
 | teal | `#005559` | `#01888d` | `#33c9c5` | 8.72 |
 
 `line` draws strokes, icons, focus rings and the cursor, and clears 3:1 on `input`, so not on

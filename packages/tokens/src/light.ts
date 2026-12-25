@@ -147,12 +147,13 @@ export const LIGHT_CHROMA_CEILING: Partial<Record<AccentName, number>> = {
 };
 
 // Degrees of hue an accent may move from its Dark hue where the gamut blocks the margin.
-// At text contrast gold at 90 reads olive and copper at 52 reads brown, so gold turns toward
-// orange and copper toward red. Coral moves toward crimson to keep its distance from copper.
+// At text contrast gold and copper are both browns. Copper turns far enough toward red to read
+// as rust beside gold, and coral moves toward crimson to keep its distance from copper. Gold
+// turns only a little toward orange: at 90 it reads olive, and further round it nears copper.
 // Teal turns toward blue, which puts it midway between green and blue; at 192 it sat closer to
 // green. Green and blue turn to where the gamut holds more chroma, and violet away from blue.
 export const LIGHT_HUE_DRIFT: Partial<Record<AccentName, number>> = {
-  coral: -8, copper: -8, gold: -8, green: -4, teal: 8, blue: 4, violet: 6,
+  coral: -16, copper: -14, gold: -4, green: -4, teal: 8, blue: 4, violet: 6,
 };
 
 const lightHue = (name: AccentName): number => ACCENTS[name][2] + (LIGHT_HUE_DRIFT[name] ?? 0);

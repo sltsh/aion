@@ -366,7 +366,7 @@ proposal's defaults. Focused tests measure every content accent on the page, the
 callout tints. Until 2026-12-25 Light heading and emphasis colours inside a single callout
 were an accepted exception to the 4.5:1 floor, with a minimum of 4.78:1. That exception is
 gone: the test holds single callouts to the floor in both modes, and the Light minimum is
-now 5.61:1 (green italic in a red callout). Nested callouts stack tints and remain outside the gate. Tests also cover folder
+now 5.62:1 (green italic in a red callout). Nested callouts stack tints and remain outside the gate. Tests also cover folder
 accents on the sidebar and their chevrons on the hover row, tags and tag hover, gold
 chrome marks and primary text on the highlight. `npm run build`, `npm run sync:design`,
 `npm run verify` (1,024 pass), `npm test` (343 pass), and `npm run typecheck` passed.
@@ -576,8 +576,9 @@ reading states in §3.1 of `DESIGN.md`, not every state a renderer can produce.
 On 2026-12-25 the owner chose a greyer Light editor background (`#eceef4`) with more distinct syntax
 colours, to cut glare and stop the colours blending. Text, accents, every decoration and the Obsidian
 Light surfaces were solved again on it, so all Light native acceptance above is a calculation again
-until the owner rechecks it. Gold and copper are the closest accent pair, at 0.082 in OKLab against
-0.090 before, and are worth a look in that check. The Light pictures in `screenshots` and
+until the owner rechecks it. The owner found gold and copper too similar in the first version, so copper
+was turned to rust and coral to crimson the same day: copper and gold went from 0.082 to 0.110 apart
+in OKLab. Coral and copper are now the closest pair, at 0.097. The Light pictures in `screenshots` and
 `apps/site/public` were retaken that day from the new themes: VS Code 1.151.1, Obsidian 1.16.2, T3 Code
 0.1.17 and the public Ovis demo. They show that each app paints the theme, not that anyone reviewed it.
 

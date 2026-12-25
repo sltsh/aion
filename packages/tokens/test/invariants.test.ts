@@ -479,7 +479,7 @@ test('every pair of light accents stays far enough apart to tell by eye', () => 
   for (const [i, a] of ACCENT_NAMES.entries()) {
     for (const b of ACCENT_NAMES.slice(i + 1)) {
       const gap = distanceEmitted(lightAccents[a], lightAccents[b]);
-      expect(gap, `light ${a} vs ${b} ${gap.toFixed(4)}`).toBeGreaterThanOrEqual(0.08);
+      expect(gap, `light ${a} vs ${b} ${gap.toFixed(4)}`).toBeGreaterThanOrEqual(0.095);
     }
   }
 });
@@ -492,7 +492,7 @@ test('the light comment stays apart from secondary text', () => {
 test('every light accent keeps its Dark hue within the drift allowance', () => {
   for (const name of ACCENT_NAMES) {
     const drift = Math.abs(lightAccents[name][2] - ACCENTS[name][2]);
-    expect(drift, `light ${name} hue drift`).toBeLessThanOrEqual(8);
+    expect(drift, `light ${name} hue drift`).toBeLessThanOrEqual(16);
     expect(drift, `light ${name} hue drift`).toBeCloseTo(Math.abs(LIGHT_HUE_DRIFT[name] ?? 0), 6);
   }
 });

@@ -26,7 +26,7 @@ remains primarily a syntax hue, comments are the quietest reading role, and noth
 italicised.
 
 Gold, copper and teal lose their colour when they are dark enough to read as text on a light
-page: gold turns olive and orange turns brown. Those three therefore have three values each. The
+page: gold turns bronze and orange turns to rust. Those three therefore have three values each. The
 `solid` is for text, the brighter `line` is for strokes, icons, focus rings and the cursor, and the
 `fill` goes under dark text on buttons and badges. The other accents keep their hue at text
 darkness, so their three values are the same, as they are for every accent in Dark.

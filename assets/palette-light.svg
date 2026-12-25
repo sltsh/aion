@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="864" height="192" viewBox="0 0 864 192" role="img" aria-label="Aion Light palette">
   <rect width="864" height="192" rx="16" fill="#eceef4"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">
-  <rect x="24" y="24" width="88" height="88" rx="12" fill="#a60037"/>
+  <rect x="24" y="24" width="88" height="88" rx="12" fill="#a40048"/>
   <text x="68" y="134" fill="#16181c" font-size="14">coral</text>
-  <text x="68" y="154" fill="#37393e" font-size="12">#a60037</text>
-  <rect x="128" y="24" width="88" height="88" rx="12" fill="#8e3500"/>
+  <text x="68" y="154" fill="#37393e" font-size="12">#a40048</text>
+  <rect x="128" y="24" width="88" height="88" rx="12" fill="#972c00"/>
   <text x="172" y="134" fill="#16181c" font-size="14">copper</text>
-  <text x="172" y="154" fill="#37393e" font-size="12">#8e3500</text>
-  <rect x="232" y="24" width="88" height="88" rx="12" fill="#6c4c00"/>
+  <text x="172" y="154" fill="#37393e" font-size="12">#972c00</text>
+  <rect x="232" y="24" width="88" height="88" rx="12" fill="#694d00"/>
   <text x="276" y="134" fill="#16181c" font-size="14">gold</text>
-  <text x="276" y="154" fill="#37393e" font-size="12">#6c4c00</text>
+  <text x="276" y="154" fill="#37393e" font-size="12">#694d00</text>
   <rect x="336" y="24" width="88" height="88" rx="12" fill="#00600e"/>
   <text x="380" y="134" fill="#16181c" font-size="14">green</text>
   <text x="380" y="154" fill="#37393e" font-size="12">#00600e</text>
