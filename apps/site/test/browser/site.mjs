@@ -226,6 +226,7 @@ async function engineRun(name) {
     await run('links-and-downloads', {}, async (p, _c, row) => {
       await seen(p); await p.goto(base); await settled(p);
       for (const id of ['install', 'palette']) { await p.locator(`header .site-nav a[href="#${id}"]`).click(); await p.waitForTimeout(100); assert.ok(await inView(p, id), id); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(100); }
+      await p.locator('.also a').click(); await p.waitForTimeout(100); const list = await p.locator('#more-apps').evaluate((e) => e.getBoundingClientRect().top); assert.ok(list >= 48 && list < 200, `the list of further apps landed at ${list}`);
       const links = await p.locator('main a[download]').evaluateAll((all) => all.map((link) => link.getAttribute('href'))); assert.equal(links.length, new Set(links).size); assert.ok(links.length > 3);
       for (const href of links) { const [file] = await Promise.all([p.waitForEvent('download'), p.locator(`a[href="${href}"]`).click()]); assert.equal(file.suggestedFilename(), href.split('/').at(-1)); const body = await (await p.request.get(base + href)).text(); assert.ok(body.length > 400 && !body.startsWith('<!doctype html'), href); if (href.endsWith('.json')) JSON.parse(body); /* Chromium drops the eleventh download in one burst. */ await p.waitForTimeout(150); }
       row.measurements = { links };

@@ -1,5 +1,8 @@
 .install { padding: 144px var(--site-gutter) 0; scroll-margin-top: -72px; }
-.install h2 { padding-bottom: 56px; }
+.install h2 { padding-bottom: 20px; }
+/* The apps without a picture come after seven tall panels, so they are named before them too. */
+.also { max-width: 60ch; padding-bottom: 52px; font-size: 18px; line-height: 1.5; color: var(--n-text-secondary); }
+.also a { text-decoration-color: var(--n-border); text-underline-offset: 4px; }
 /* The panels measure themselves in cqi, so a picture can be as tall as the window in it needs. */
 .apps { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; }
 /*
@@ -30,7 +33,7 @@
 .app .cut-button::after { inset: auto 20px 10px; }
 
 /* The apps without a picture: a plain list, so the panels above stay the first thing to choose from. */
-.more-title { margin-top: 88px; font-size: clamp(22px, 2vw, 30px); font-weight: 800; font-stretch: var(--site-wide); line-height: 1.1; letter-spacing: -.02em; }
+.more-title { margin-top: 88px; scroll-margin-top: 96px; font-size: clamp(22px, 2vw, 30px); font-weight: 800; font-stretch: var(--site-wide); line-height: 1.1; letter-spacing: -.02em; }
 .more-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; margin-top: 28px; }
 .more-apps li { padding: 20px 0 22px; border-top: 1px solid var(--n-divider); }
 .more-apps b { font-weight: 700; }
@@ -38,7 +41,7 @@
 /* Tall enough for a thumb without pushing the rows apart. */
 .more-apps a { padding: 6px 0; text-decoration-color: var(--n-border); text-underline-offset: 4px; }
 
-@media (hover: hover) { .more-apps a:hover { color: var(--n-text-primary); text-decoration-color: var(--a-gold-line); } }
+@media (hover: hover) { .also a:hover, .more-apps a:hover { color: var(--n-text-primary); text-decoration-color: var(--a-gold-line); } }
 @media (hover: hover) { .app-head p a:hover { text-decoration-color: var(--a-gold-line); } }
 @media (max-width: 1100px) {
   .apps { gap: 24px; }
@@ -52,7 +55,8 @@
 }
 @media (max-width: 760px) {
   .install { padding-top: 96px; scroll-margin-top: -48px; }
-  .install h2 { padding-bottom: 40px; }
+  .install h2 { padding-bottom: 16px; }
+  .also { padding-bottom: 36px; font-size: 17px; }
   .apps { gap: 20px; grid-template-columns: minmax(0, 1fr); }
   .install .app { grid-column: auto; }
   .more-title { margin-top: 64px; }

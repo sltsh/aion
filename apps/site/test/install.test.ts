@@ -37,6 +37,11 @@ describe('where Aion is available', () => {
       expect(item.match(/<a /g)!.length, name).toBe(item.split(`, ${name}</span></a>`).length - 1);
     }
   });
+  it('names the further apps before the pictures, with a link to their list', () => {
+    const html = renderInstall({ released: true }), apps = CONTENT.install.alsoApps.replace(' and more', '').split(', ');
+    expect(html.indexOf('<a href="#more-apps">')).toBeLessThan(html.indexOf('class="apps"')); expect(html).toContain('id="more-apps"');
+    for (const name of apps) expect(MORE.map((port) => port.name)).toContain(name);
+  });
   it('sends store links to the local build before a release and keeps the downloads', () => {
     const html = renderInstall({ released: false });
     for (const app of APPS) expect(html.includes(`href="${app.href}"`), app.id).toBe(app.href.startsWith('/'));

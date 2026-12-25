@@ -40,7 +40,8 @@ export const CONTENT = {
   },
   install: {
     title: 'One Aion for all your apps',
-    more: 'And in these', both: 'Both themes', guide: 'How to install',
+    also: 'Also for', alsoApps: 'Ghostty, kitty, Alacritty, WezTerm, iTerm2 and more',
+    more: 'More terminals and tools', both: 'Both themes', guide: 'How to install',
   },
   scenes: {
     terminal: {

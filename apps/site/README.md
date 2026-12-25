@@ -75,7 +75,9 @@ redraw or recolour them.
 
 The Vite plugin serves the files listed in `packages/terminal/ports.json` during development and
 emits identical bytes under `/downloads/`. An app with a tile links its file there; every other app
-is a row in the list below the tiles, which needs no change here when a port is added.
+is a row in the list below the tiles, which needs no change here when a port is added. The line above
+the tiles names some of those apps and links to the list, because the tiles are several
+screens tall.
 `released` selects published installation copy or local-build instructions; tests cover both.
 The public theme follows the system until a visitor chooses a scheme, then shares that choice
 between pages and tabs. Clipboard controls enhance selectable installation commands.

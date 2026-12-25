@@ -8,7 +8,7 @@ import { downloadAttribute, storeLink } from './links.js';
 import { SCENES } from './scenes.js';
 import { withLogo } from './shell.js';
 
-const { more, both, guide } = CONTENT.install;
+const { also, alsoApps, more, both, guide } = CONTENT.install;
 const TILES = new Set(APPS.map((app) => app.href));
 
 /** The apps that take a theme file and have no picture above. */
@@ -29,6 +29,6 @@ export function renderInstall(flags: SiteFlags): string {
     return `<li class="app app-${app.id}" data-app="${app.id}" data-hue="${app.hue}"><div class="app-head"><h3>${app.name}</h3><a class="cut-button" href="${storeLink(app.href, flags)}"${download}>${icon(download ? 'download' : 'external')}<span>${label}</span></a>${note}</div>
       <div class="app-picture" aria-hidden="true">${SCENES[app.id](app.schemes)}</div></li>`;
   };
-  return `<section class="install" id="install" aria-labelledby="install-title"><h2 id="install-title">${withLogo(CONTENT.install.title)}</h2><ul class="apps">${APPS.map(tile).join('')}</ul>
-    <h3 class="more-title">${more}</h3><ul class="more-apps">${MORE.map(row).join('')}</ul></section>`;
+  return `<section class="install" id="install" aria-labelledby="install-title"><h2 id="install-title">${withLogo(CONTENT.install.title)}</h2><p class="also">${also} <a href="#more-apps">${alsoApps}</a>.</p><ul class="apps">${APPS.map(tile).join('')}</ul>
+    <h3 class="more-title" id="more-apps">${more}</h3><ul class="more-apps">${MORE.map(row).join('')}</ul></section>`;
 }
