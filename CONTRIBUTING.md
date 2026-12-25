@@ -15,7 +15,7 @@ emitted values are right and the document is stale; run `pnpm run sync:design`.
 | ------------------- | ---------------------------------------------------------------------------------- |
 | `packages/tokens`   | `@sltsh/aion-tokens` — both scheme palettes, OKLCH definitions and the build gate  |
 | `packages/vscode`   | the VS Code extension: Aion, Aion Light, their gates and scope fixtures            |
-| `packages/terminal` | the dark Windows Terminal fragment, settings snippet and Herdr theme               |
+| `packages/terminal` | theme files for terminals and other apps, all generated from one list of ports     |
 | `packages/css`      | both schemes as custom properties and a Tailwind v4 `@theme` block                 |
 | `packages/obsidian` | generates the Dark and Light Obsidian community theme stylesheet                   |
 | `apps/lab`          | the surface gallery: five surfaces, one palette, six live sliders                  |
@@ -45,6 +45,24 @@ fails when a build or a `sync:design` changes a tracked file.
 
 The gate is a calculation. A palette change also needs checking in the applications
 themselves; `PLAN.md` records what was checked natively and when.
+
+## Adding a port
+
+An app that takes a theme file is one entry in `packages/terminal/src/ports.ts`:
+
+1. Write a generator that takes a scheme and returns the file. Read colours from
+   `buildSchemePalette`, or from `terminalColours` for a terminal.
+2. List the pairs of colours the app paints on each other. The tests hold every pair to its
+   contrast floor in both schemes.
+3. Add the entry with the app and version that loaded the file. Load it in the real app first, and
+   give that app a broken file too, to see that it complains.
+4. Add a heading with the port's name and its steps to `packages/terminal/README.md`. For a
+   terminal, add a reader to `test/terminals.test.ts`.
+5. Run `pnpm run build` and `pnpm run sync:design`, and commit what they write.
+
+The download on the site, the file on the GitHub release and the tables in the READMEs follow from
+the entry. A palette change needs no step here: the build rewrites every port, and CI fails when a
+committed file differs from a fresh build. CI cannot see an app change its own format.
 
 ## Releasing
 

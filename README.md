@@ -39,8 +39,8 @@ If you like it in VS Code, run this and pick **Aion** or **Aion Light** from
 code --install-extension sltsh.aion-theme
 ```
 
-Aion is also available for Cursor, Windsurf, VSCodium, T3 Code, Obsidian, Windows Terminal and
-more. [Find your app](#install).
+Aion is also available for Cursor, Windsurf, VSCodium, Obsidian, Ghostty, kitty, Windows Terminal
+and more. [Find your app](#install).
 
 <p align="center">
   <picture>
@@ -117,14 +117,28 @@ generated from the token package, so the copy cannot drift from what ships.
 | **VS Code** | `code --install-extension sltsh.aion-theme`, or install from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=sltsh.aion-theme). |
 | **Cursor, Windsurf, VSCodium** | Search for **Aion** in the extensions view; it is published to [Open VSX](https://open-vsx.org/extension/sltsh/aion-theme). |
 | **Obsidian** | [Install from the community directory](https://community.obsidian.md/themes/aion), or follow the [manual steps](packages/obsidian/README.md). |
-| **Windows Terminal** | [Download aion.json](https://aion.slt.sh/downloads/aion.json) and follow the [terminal guide](packages/terminal/README.md). |
-| **Herdr** | Merge the theme from the [terminal guide](packages/terminal/README.md#herdr) into your config. |
-| **Ovis** | [Download aion-ovis.json](https://aion.slt.sh/downloads/aion-ovis.json) and import it; see the [terminal guide](packages/terminal/README.md#ovis). |
-| **T3 Code** | [Download aion-t3code.json](https://aion.slt.sh/downloads/aion-t3code.json) and import it, or search for **Aion** under Add theme; see the [terminal guide](packages/terminal/README.md#t3-code). |
 | **CSS / Tailwind** | `npm install @sltsh/aion-css`; see the [CSS package](packages/css/README.md). |
 | **Anything else** | The [portable colour-mapping guide](docs/APP-THEMING.md) maps every role for native editors, desktop tools and dashboards. |
 
-The extension and the npm packages carry both **Aion** and **Aion Light**. The integrated
+These apps take a theme file. Download it, then follow the steps behind the app's name:
+
+| App | Theme file | Loaded in |
+|---|---|---|
+| [Windows Terminal](packages/terminal/README.md#windows-terminal) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-windows-terminal.json) | Windows Terminal, dark only |
+| [Ghostty](packages/terminal/README.md#ghostty) | [Aion](https://aion.slt.sh/downloads/aion-ghostty) · [Aion Light](https://aion.slt.sh/downloads/aion-light-ghostty) | Ghostty 1.4.0 |
+| [kitty](packages/terminal/README.md#kitty) | [Aion](https://aion.slt.sh/downloads/aion-kitty.conf) · [Aion Light](https://aion.slt.sh/downloads/aion-light-kitty.conf) | kitty 0.51.1 |
+| [Alacritty](packages/terminal/README.md#alacritty) | [Aion](https://aion.slt.sh/downloads/aion-alacritty.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-alacritty.toml) | Alacritty 0.13.2 |
+| [WezTerm](packages/terminal/README.md#wezterm) | [Aion](https://aion.slt.sh/downloads/aion-wezterm.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-wezterm.toml) | WezTerm 20240203 |
+| [iTerm2](packages/terminal/README.md#iterm2) | [Aion](https://aion.slt.sh/downloads/aion.itermcolors) · [Aion Light](https://aion.slt.sh/downloads/aion-light.itermcolors) | Not opened in iTerm2 yet |
+| [Herdr](packages/terminal/README.md#herdr) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-herdr.toml) | Herdr 0.9.5 |
+| [Ovis](packages/terminal/README.md#ovis) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-ovis.json) | The Ovis demo |
+| [T3 Code](packages/terminal/README.md#t3-code) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-t3code.json) | T3 Code 0.1.17 |
+| [bat, delta and Sublime Text](packages/terminal/README.md#bat-delta-and-sublime-text) | [Aion](https://aion.slt.sh/downloads/aion.tmTheme) · [Aion Light](https://aion.slt.sh/downloads/aion-light.tmTheme) | bat 0.27.0, delta 0.25.0 |
+| [Base16](packages/terminal/README.md#base16-and-base24) | [Aion](https://aion.slt.sh/downloads/aion-base16.yaml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-base16.yaml) | Tinty 0.35.0 |
+| [Base24](packages/terminal/README.md#base16-and-base24) | [Aion](https://aion.slt.sh/downloads/aion-base24.yaml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-base24.yaml) | Tinty 0.35.0 |
+| [Shiki](packages/terminal/README.md#shiki) | Aion, on npm · Aion Light, on npm | Shiki 4.8.2 |
+
+Everything above carries both **Aion** and **Aion Light**. The integrated
 terminal uses a matching ANSI set whose bright eight are byte-identical to the syntax accents.
 
 ## Aion Light

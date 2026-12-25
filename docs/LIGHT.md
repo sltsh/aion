@@ -65,7 +65,7 @@ the user switches themes.
 | CSS package | Dark and Light variables | Available from npm |
 | VS Code | **Aion** and **Aion Light** | Available from the Marketplace and Open VSX |
 | VS Code terminal | Light ANSI palette included in Aion Light | Included with Aion Light |
-| Windows Terminal | Dark standalone scheme only | Dark standalone scheme only |
+| Windows Terminal, Ghostty, kitty and the other [theme files](../packages/terminal/README.md) | Both schemes | Downloads follow `main` |
 | Lab | Dark and Light preview and tuning | Local development tool; not deployed |
 | Public site | Persistent Dark and Light switch | Live at https://aion.slt.sh |
 

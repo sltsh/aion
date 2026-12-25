@@ -16,7 +16,8 @@ tag exactly matches the manifest version; releases up to 1.1.2 were tagged both 
 | `@sltsh/aion-css` | npm | Dark and Light custom properties |
 | VS Code extension | Visual Studio Marketplace, Open VSX and the GitHub release | Aion and Aion Light in one VSIX |
 | Obsidian theme | The GitHub release, bare and as `aion-obsidian-X.Y.Z.zip`; community directory after separate submission | Dark and Light in one stylesheet |
-| Windows Terminal fragment | Repository and public-site download | Dark standalone scheme only |
+| Theme files for terminals and other apps | Public-site download on pushes to `main`; the GitHub release | Both schemes |
+| Shiki themes | npm, inside `@sltsh/aion-css` | Both schemes |
 | Public site | GitHub Pages on pushes to `main` | Persistent Dark and Light switch using both emitted palettes |
 | Lab | None | Local development tool only |
 

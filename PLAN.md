@@ -141,7 +141,7 @@ aion/
   packages/
     tokens/               # @sltsh/aion-tokens — the product
     vscode/               # the .vsix
-    terminal/             # Windows Terminal fragment plus snippet, and the Herdr, Ovis and T3 Code themes
+    terminal/             # one list of ports: a theme file for each terminal and app without a store
     obsidian/             # writes the root theme.css
     css/                  # custom properties and Tailwind v4 @theme
   .github/workflows/      # ci.yml on every branch (on main also the site and new version tags), release.yml on an X.Y.Z tag
@@ -219,6 +219,13 @@ calculations. Native light-editor rendering was checked and approved in VS Code 
 or copies the object inside its `schemes` array; a test holds the README to that shape and
 to the two directories the loader reads. A test asserts the bright eight are
 byte-identical to the syntax accents.
+
+Since 2026-12-25 every theme file comes from the list in `src/ports.ts`, and each ships both schemes.
+That day the files were loaded in Ghostty 1.4.0, kitty 0.51.1, Alacritty 0.13.2, WezTerm 20240203,
+Herdr 0.9.5, bat 0.27.0, delta 0.25.0, Tinty 0.35.0 and Shiki 4.8.2. A broken file was given to
+Ghostty, Alacritty, WezTerm and Herdr as a control, and each reported it. This shows that the apps
+accept the files, not that anyone reviewed how they look. iTerm2, Sublime Text and the Light scheme
+in Windows Terminal have not been opened.
 
 ## Task 5 — `packages/css` — done
 
@@ -712,7 +719,8 @@ Defects found and fixed in this round: Safari dropped the press on "Use your own
 field had focus, a resize animated the app tiles, and the wordmark was squashed at 320px.
 
 **Decisions:**
-- The Windows Terminal tile shows the dark scheme only, because the download is dark only.
+- The Windows Terminal tile showed the dark scheme only while the download was dark only. It has
+  followed the page since 2026-12-25.
 - The site gives the documented reason for Aion until the owner writes their own.
 
 **Owner review, same day:** a thin bar stays while scrolling and "Why" left the links; the logo
