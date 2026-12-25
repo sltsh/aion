@@ -1,7 +1,7 @@
 {
   "name": "@sltsh/aion-css",
-  "version": "1.6.0",
-  "description": "Aion as CSS custom properties and a Tailwind v4 @theme block.",
+  "version": "1.6.1",
+  "description": "The Aion colour theme for your own site: dark and light CSS custom properties and a Tailwind v4 @theme block.",
   "license": "MIT",
   "type": "module",
   "exports": {

@@ -5,10 +5,17 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.6.1
+
 ### Changed
 
 - Contributing: the repository uses pnpm instead of npm. Run `pnpm install`, then the same scripts
   as `pnpm run <script>`.
+- Listing: the extension's description and README present Aion as a theme for any editor that can
+  install it, with steps for VS Code, Cursor, Windsurf, VSCodium and T3 Code, and the README shows
+  both themes in screenshots.
+- READMEs and site: the introductions are rewritten to say sooner what Aion looks like and how to
+  try it.
 
 ## 1.6.0
 

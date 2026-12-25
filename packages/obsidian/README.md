@@ -1,9 +1,8 @@
 # Aion for Obsidian
 
-One community theme with **Dark** and **Light** modes. The repository-root
-[`theme.css`](../../theme.css) and [`manifest.json`](../../manifest.json) are the files
-Obsidian loads; this package generates the CSS from Aion's emitted palette. Do not edit
-colors in the generated sheet. Change `packages/tokens/src` and rebuild.
+Give your notes the same colours as your code. Headings step from gold to teal, copper and violet,
+each top-level folder gets its own colour, and your fonts and density settings stay as they are.
+One community theme covers **Dark** and **Light**.
 
 ![Aion Dark in Obsidian](../../screenshots/obsidian-dark.png)
 ![Aion Light in Obsidian](../../screenshots/obsidian-light.png)
@@ -31,7 +30,7 @@ both variants.
 
 The theme maps Obsidian's documented variables for surfaces, controls, text, Markdown,
 code, navigation, tabs and dialogs. It does not ship fonts, images, scripts or remote
-imports. Your existing font and density settings remain in control.
+imports, so your existing font and density settings still apply.
 
 Headings run gold, teal, copper and violet from H1 to H4; H5 and H6 stay secondary text.
 Bold is coral and italic green, except inside a highlight, which keeps primary text in
@@ -57,6 +56,10 @@ In Light, buttons and selected filters use a brighter gold with dark text than h
 links do; checkboxes, switches and the marks on tabs use a gold between the two.
 
 ## Build and release
+
+Obsidian loads [`theme.css`](../../theme.css) and [`manifest.json`](../../manifest.json) from the
+repository root. This package generates the CSS from Aion's emitted palette, so do not edit colours
+in the generated sheet. Change `packages/tokens/src` and rebuild.
 
 From the repository root, run `pnpm --filter @sltsh/aion-obsidian run build` after building the
 token and CSS packages. The normal `pnpm run build` handles dependency order. The root

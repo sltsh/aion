@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <strong>A theme where your code is the deepest thing on the screen.</strong><br>
-  Gold for focus, cool surfaces, the syntax colours your hands already know,<br>
-  and a contrast floor that CI enforces. No italics. Dark and Light.
+  <strong>Your code is the deepest thing on the screen.</strong><br>
+  Aion is a free dark and light theme for your editor, terminal and notes.<br>
+  Syntax colours you already know, comments you can read, gold for focus and no italics.
 </p>
 
 <p align="center">
@@ -29,11 +29,18 @@
   </picture>
 </p>
 
+**[Paste your own code into the live editor](https://aion.slt.sh)** to see it in Aion before you
+install anything. The code stays in your browser.
+
+If you like it in VS Code, run this and pick **Aion** or **Aion Light** from
+**Preferences: Color Theme**:
+
 ```bash
 code --install-extension sltsh.aion-theme
 ```
 
-Then pick **Aion** or **Aion Light** from **Preferences: Color Theme**.
+Aion is also available for Cursor, Windsurf, VSCodium, T3 Code, Obsidian, Windows Terminal and
+more. [Find your app](#install).
 
 <p align="center">
   <picture>
@@ -44,10 +51,9 @@ Then pick **Aion** or **Aion Light** from **Preferences: Color Theme**.
 
 ## Why Aion
 
-**Your code sits deepest.** In Aion the editor is the darkest surface. The sidebar,
-activity bar and status bar are raised one step above it, and the panel sits between the
-two, so the eye settles on the code rather than on the chrome around it. Of the four
-themes compared here, two do the opposite and two paint both one colour:
+**Your eye lands on the code.** The editor is the darkest surface in Aion. The sidebar,
+activity bar and status bar sit one step above it, and the panel sits between the two. Of the
+four themes compared here, two do the opposite and two use one colour for both:
 
 | Theme | Editor | Sidebar | Order |
 |---|---|---|---|
@@ -56,15 +62,15 @@ themes compared here, two do the opposite and two paint both one colour:
 | Nord | `#2e3440` | `#2e3440` | one surface |
 | Catppuccin Mocha | `#1e1e2e` | `#1e1e2e` | one surface |
 
-**Nothing to relearn.** Syntax follows the One Dark Pro role map: functions are blue,
-strings green, keywords violet, types gold. Each hue is solved again in OKLCH so that it
-clears its floor in every reading state the gate covers. Gold is the signature everywhere else: the
-cursor, the focus ring, the search hit and the active tab.
+**There's nothing to relearn.** Syntax follows the One Dark Pro role map: functions are blue,
+strings green, keywords violet and types gold. Each hue is solved again in OKLCH so that it
+clears its contrast floor in every reading state the gate covers. In the interface, gold marks
+where you are: the cursor, the focus ring, the search hit and the active tab.
 
-**The contrast floor is a gate, not a claim.** Every colour is checked against the surface
-it sits on, including under a current-line highlight, a selection, a word highlight and a
-diff fill, composited the way the renderer composites them. CI runs the gate on every
-branch, so a colour below its floor cannot ship.
+**You can read the comments.** They stay quiet without going faint. CI checks every colour against
+the surface it sits on, including under a current-line highlight, a selection, a word highlight
+and a diff fill, composited the way the renderer composites them. The check runs on every branch,
+so a colour below its floor cannot ship.
 
 Here is the lowest of eight syntax roles on a plain editor line, against each theme's own
 editor background:
@@ -78,8 +84,7 @@ editor background:
 | Catppuccin Mocha | 5.81 | none | [Catppuccin Mocha](https://github.com/catppuccin/vscode/blob/main/packages/catppuccin-vsc/src/theme/tokens/index.ts) @ `befc9e6` |
 
 That compares eight colours on one background, read on 2026-09-05 at the revision named;
-it is not a measure of accessibility or usability. Comments are the usual casualty, and in
-Aion they stay quiet without going faint.
+it is not a measure of accessibility or usability. Comments are the usual casualty.
 
 <details>
 <summary>What the gate checks</summary>
@@ -119,16 +124,16 @@ generated from the token package, so the copy cannot drift from what ships.
 | **CSS / Tailwind** | `npm install @sltsh/aion-css`; see the [CSS package](packages/css/README.md). |
 | **Anything else** | The [portable colour-mapping guide](docs/APP-THEMING.md) maps every role for native editors, desktop tools and dashboards. |
 
-The extension ships both **Aion** and **Aion Light**, and the npm packages expose both
-palettes. The integrated terminal uses a matching ANSI set whose bright eight are
-byte-identical to the syntax accents.
+The extension and the npm packages carry both **Aion** and **Aion Light**. The integrated
+terminal uses a matching ANSI set whose bright eight are byte-identical to the syntax accents.
 
 ## Aion Light
 
-Aion Light keeps the dark theme's roles rather than inverting its values. The editor is
-the cleanest, lightest canvas, supporting surfaces deepen around it, and every syntax hue
-is solved again for a light background. Gold stays the interaction accent and comments
-stay quiet. The [Light guide](docs/LIGHT.md) covers its design and availability.
+Aion Light is a daytime theme in its own right. The editor is the lightest surface, the
+surfaces around it deepen in small steps, and every syntax hue is solved again for a light
+background. Colours keep the roles they have in the dark theme: gold is still the interaction
+accent, and comments stay quiet. The [Light guide](docs/LIGHT.md) covers its design and
+availability.
 
 ## Beyond the editor
 
@@ -141,9 +146,8 @@ The same palette carries into Obsidian, in both modes:
   </tr>
 </table>
 
-The [public site](https://aion.slt.sh) is built on `@sltsh/aion-css` and switches between
-both palettes. Its editor shows your own code in Aion, and its
-[palette](https://aion.slt.sh/#palette) lists every colour with its name.
+The [Aion site](https://aion.slt.sh) is built on `@sltsh/aion-css` and switches between both
+palettes. Its [palette section](https://aion.slt.sh/#palette) lists every colour by name.
 
 The name comes from the Ancient Greek αἰών: an age, an epoch, a span of existence.
 
