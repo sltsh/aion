@@ -54,8 +54,7 @@
 }
 @media (max-width: 600px) {
   .diptych { --site-row: 24px; --site-gut: 16px; }
-  /* The seam's tab sits in this gap, clear of the file names. */
-  .hero-editor { position: relative; inset: auto; width: auto; height: 712px; margin: 0 8px; padding-top: 72px; }
+  .hero-editor { position: relative; inset: auto; width: auto; height: 664px; margin: 0 8px; padding-top: 24px; }
   /* 16px keeps iOS from zooming the page on focus, so long lines wrap here instead of scrolling. */
   .code-view, .code-input { font-size: 16px; }
   .code-view .code-line::before { content: ''; padding: 0; }

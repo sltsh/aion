@@ -187,6 +187,7 @@ async function engineRun(name) {
       });
       assert.deepEqual(hero.apart, [], 'the two layers do not line up'); assert.equal(hero.weight, '800'); assert.equal(hero.stretch, '125%'); assert.equal(hero.farIds, 0);
       assert.ok(Math.abs(Number([...hero.clip.matchAll(/(-?[\d.]+)px/g)].at(-1)[1]) - hero.size[3]) < .02, 'clip height differs from the hero');
+      assert.equal(hero.handle[2] > 0, width > 600, 'the seam handle belongs to screens wider than a phone');
       assert.ok(hero.handle[0] >= 0 && hero.handle[0] + hero.handle[2] <= width + 1, `seam handle leaves the page ${hero.handle}`);
       const covered = hero.controls.filter(({ box: [x, y, w, h] }) => { const [hx, hy, hw, hh] = hero.handle; return hx < x + w - 1 && hx + hw > x + 1 && hy < y + h - 1 && hy + hh > y + 1; });
       assert.deepEqual(covered.map((control) => control.name), [], 'the seam handle covers a control');
@@ -445,7 +446,7 @@ async function engineRun(name) {
     });
 
     // The seam's physics, the intro and its handoff.
-    if(name==='chromium')for(const input of ['pointer','touch'])await run(`throw-flick-${input}`,{hasTouch:input==='touch',viewport:{width:input==='touch'?390:1440,height:1000},reducedMotion:'no-preference'},async(p,c,row)=>{
+    if(name==='chromium')for(const input of ['pointer','touch'])await run(`throw-flick-${input}`,{hasTouch:input==='touch',viewport:{width:input==='touch'?768:1440,height:1000},reducedMotion:'no-preference'},async(p,c,row)=>{
       await seen(p);await p.addInitScript(motionProbe);
       await p.goto(base);await settled(p);await p.waitForTimeout(900);
       const geometry=await p.locator('[data-hero]').evaluate(h=>{const r=h.getBoundingClientRect();return {width:r.width,height:r.height,bottom:r.bottom,share:Number(h.dataset.heroShare)};});
@@ -498,6 +499,13 @@ async function engineRun(name) {
     });
     await run('splash-first-skip-reload',{reducedMotion:'no-preference'},async(p,_c,row)=>{
       await p.goto(base,{waitUntil:'domcontentloaded'});await p.waitForTimeout(200);assert.equal(await p.locator('html').getAttribute('data-intro'),'pending');await p.keyboard.press('Escape');await settled(p);await p.reload({waitUntil:'domcontentloaded'});assert.equal(await p.locator('html').getAttribute('data-intro'),'pending');assert.equal(await p.locator('.splash-intro').count(),1);row.measurements={session:await p.evaluate(()=>sessionStorage.getItem('aion-site-intro'))};
+    });
+    await run('splash-tap-skip',{hasTouch:true,...(name==='firefox'?{}:{isMobile:true}),reducedMotion:'no-preference',viewport:{width:390,height:780}},async(p,_c,row)=>{
+      await p.goto(base,{waitUntil:'domcontentloaded'});await p.locator('.splash-intro').waitFor();await p.waitForTimeout(300);const hint=await p.locator('.splash-intro__skip').innerText();await p.touchscreen.tap(200,600);await settled(p);
+      row.measurements=await p.evaluate(()=>({under:document.elementFromPoint(200,600).className,active:document.activeElement.tagName}));
+      assert.equal(row.measurements.under,'code-input','the tap was not over the editor');assert.equal(row.measurements.active,'BODY','the tap that skipped the intro went on into the page');
+      // Playwright's Firefox cannot emulate a phone.
+      if(name!=='firefox')assert.equal(hint,'Tap to skip');
     });
     await run('intro-reload',{reducedMotion:'no-preference'},async(p,_c,row,capture)=>{
       await p.addInitScript(introProbe);await p.goto(base,{waitUntil:'domcontentloaded'});

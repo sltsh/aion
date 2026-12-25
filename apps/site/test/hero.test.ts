@@ -167,8 +167,8 @@ describe('release physics', () => {
     }
     expect(h.frames.size).toBe(0); h.hero.dispose(); control.hero.dispose();
   });
-  it('a flick started at zero and on a phone commits once, and resize preserves its velocity timeline', () => {
-    for (const [width, height] of [[1440, 900], [390, 500]]) {
+  it('a flick started at zero and in a narrow window commits once, and resize preserves its velocity timeline', () => {
+    for (const [width, height] of [[1440, 900], [620, 500]]) {
       const h = harness(); const control = harness();
       const release = releaseAt(h, 0.1, 0.004, width, height); releaseAt(control, 0.1, 0.004, width, height);
       h.advance(100); control.advance(100); expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(glide(release.from, release.velocity)(100), 6);
@@ -301,6 +301,13 @@ describe('Diptych controller', () => {
     expect(h.root.setPointerCapture).toHaveBeenCalledTimes(1); h.advance(1000);
     expect(h.pointer('pointerdown', (1 - Number(h.root.dataset['heroShare'])) * 1400 - 356, over('textarea')).defaultPrevented).toBe(true);
     expect(h.root.setPointerCapture).toHaveBeenCalledTimes(2); h.hero.dispose();
+  });
+  it('nothing drags the seam at phone width, and the switch still throws it', async () => {
+    const h = harness(); h.setWidth(600); h.resize.dispatchEvent(new Event('resize')); h.hero.arrive(); h.advance(720);
+    const seam = (1 - 0.42) * 1200 - 360;
+    for (const target of [h.root, h.handle]) expect(h.pointer('pointerdown', seam, target).defaultPrevented).toBe(false);
+    expect(h.root.setPointerCapture).not.toHaveBeenCalled();
+    const thrown = h.hero.throwAcross(); h.advance(720); expect(await thrown).toBe('committed'); expect(h.controller.theme).toBe('light'); h.hero.dispose();
   });
   it('presses on links do not grab and pointercancel releases capture and settles', () => {
     const h = harness(); const link = new Node(); link.closest = () => link; h.pointer('pointerdown', 300, link); expect(h.root.setPointerCapture).not.toHaveBeenCalled();
