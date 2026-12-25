@@ -55,7 +55,7 @@ export const PORTS: readonly Port[] = [
   {
     id: 'alacritty',
     name: 'Alacritty',
-    checked: 'Alacritty 0.13.2',
+    checked: 'Alacritty 0.13.2 and 0.15.1',
     pairs: alacrittyPairs,
     files: each((name, scheme) => ({
       path: `packages/terminal/alacritty/${name}.toml`, download: `${name}-alacritty.toml`, format: 'toml', render: () => alacrittyTheme(scheme),

@@ -127,7 +127,7 @@ These apps take a theme file. Download it, then follow the steps behind the app'
 | [Windows Terminal](packages/terminal/README.md#windows-terminal) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-windows-terminal.json) | Windows Terminal, dark only |
 | [Ghostty](packages/terminal/README.md#ghostty) | [Aion](https://aion.slt.sh/downloads/aion-ghostty) · [Aion Light](https://aion.slt.sh/downloads/aion-light-ghostty) | Ghostty 1.4.0 |
 | [kitty](packages/terminal/README.md#kitty) | [Aion](https://aion.slt.sh/downloads/aion-kitty.conf) · [Aion Light](https://aion.slt.sh/downloads/aion-light-kitty.conf) | kitty 0.51.1 |
-| [Alacritty](packages/terminal/README.md#alacritty) | [Aion](https://aion.slt.sh/downloads/aion-alacritty.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-alacritty.toml) | Alacritty 0.13.2 |
+| [Alacritty](packages/terminal/README.md#alacritty) | [Aion](https://aion.slt.sh/downloads/aion-alacritty.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-alacritty.toml) | Alacritty 0.13.2 and 0.15.1 |
 | [WezTerm](packages/terminal/README.md#wezterm) | [Aion](https://aion.slt.sh/downloads/aion-wezterm.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-wezterm.toml) | WezTerm 20240203 |
 | [iTerm2](packages/terminal/README.md#iterm2) | [Aion](https://aion.slt.sh/downloads/aion.itermcolors) · [Aion Light](https://aion.slt.sh/downloads/aion-light.itermcolors) | Not opened in iTerm2 yet |
 | [Herdr](packages/terminal/README.md#herdr) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-herdr.toml) | Herdr 0.9.5 |

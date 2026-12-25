@@ -9,7 +9,7 @@ colour that changes there changes here in the same commit.
 | [Windows Terminal](#windows-terminal) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-windows-terminal.json) | Windows Terminal, dark only |
 | [Ghostty](#ghostty) | [Aion](https://aion.slt.sh/downloads/aion-ghostty) · [Aion Light](https://aion.slt.sh/downloads/aion-light-ghostty) | Ghostty 1.4.0 |
 | [kitty](#kitty) | [Aion](https://aion.slt.sh/downloads/aion-kitty.conf) · [Aion Light](https://aion.slt.sh/downloads/aion-light-kitty.conf) | kitty 0.51.1 |
-| [Alacritty](#alacritty) | [Aion](https://aion.slt.sh/downloads/aion-alacritty.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-alacritty.toml) | Alacritty 0.13.2 |
+| [Alacritty](#alacritty) | [Aion](https://aion.slt.sh/downloads/aion-alacritty.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-alacritty.toml) | Alacritty 0.13.2 and 0.15.1 |
 | [WezTerm](#wezterm) | [Aion](https://aion.slt.sh/downloads/aion-wezterm.toml) · [Aion Light](https://aion.slt.sh/downloads/aion-light-wezterm.toml) | WezTerm 20240203 |
 | [iTerm2](#iterm2) | [Aion](https://aion.slt.sh/downloads/aion.itermcolors) · [Aion Light](https://aion.slt.sh/downloads/aion-light.itermcolors) | Not opened in iTerm2 yet |
 | [Herdr](#herdr) | [Aion and Aion Light](https://aion.slt.sh/downloads/aion-herdr.toml) | Herdr 0.9.5 |
@@ -102,6 +102,7 @@ light one. The files colour the tabs and window borders as well.
 ## Alacritty
 
 ```sh
+mkdir -p ~/.config/alacritty
 curl -fL https://aion.slt.sh/downloads/aion-alacritty.toml -o ~/.config/alacritty/aion.toml
 ```
 
@@ -112,6 +113,8 @@ Import it at the top of `alacritty.toml`. Alacritty has no light and dark switch
 [general]
 import = ["~/.config/alacritty/aion.toml"]
 ```
+
+Alacritty 0.13 ignores that table and shows no change. There, leave out the `[general]` line.
 
 ## WezTerm
 

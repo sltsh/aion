@@ -71,7 +71,7 @@
     "id": "alacritty",
     "name": "Alacritty",
     "guide": "alacritty",
-    "checked": "Alacritty 0.13.2",
+    "checked": "Alacritty 0.13.2 and 0.15.1",
     "files": [
       {
         "path": "packages/terminal/alacritty/aion.toml",
