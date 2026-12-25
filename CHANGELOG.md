@@ -8,8 +8,9 @@ the versions follow Semantic Versioning.
 ### Added
 
 - Theme files for Ghostty, kitty, Alacritty, WezTerm, iTerm2, bat, delta, Sublime Text, Base16 and
-  Base24, each in Aion and Aion Light. The [guide](packages/terminal/README.md) has the steps for
-  each app, and the site lists every download.
+  Base24, each in Aion and Aion Light. The
+  [guide](https://github.com/sltsh/aion/blob/main/packages/terminal/README.md) has the steps for each
+  app, and the site lists every download.
 - CSS: `@sltsh/aion-css` carries both schemes as Shiki themes, `shiki/aion.json` and
   `shiki/aion-light.json`.
 - Windows Terminal: Aion Light, in the same file as Aion.

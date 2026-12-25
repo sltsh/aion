@@ -82,7 +82,7 @@ config.color_scheme = dark and 'Aion' or 'Aion Light'`]],
   {
     id: 'alacritty', name: 'Alacritty', kind: 'Terminals and tools', picture: 'terminal', port: 'alacritty',
     steps: [['Save the theme.', `mkdir -p ~/.config/alacritty
-curl -fL https://aion.slt.sh/downloads/aion-alacritty.toml -o ~/.config/alacritty/aion.toml`], ['Import it at the top of alacritty.toml.', `[general]
+curl -fL https://aion.slt.sh/downloads/aion-alacritty.toml -o ~/.config/alacritty/aion.toml`], ['Import it at the top of alacritty.toml. On Alacritty 0.13, leave out the [general] line.', `[general]
 import = ["~/.config/alacritty/aion.toml"]`]],
   },
   { id: 'iterm2', name: 'iTerm2', kind: 'Terminals and tools', picture: 'terminal', port: 'iterm2', words: 'mac', steps: [['Open Settings, Profiles, Colors.'], ['Under Color Presets, choose Import and pick both files. Then choose one from the same menu.']] },
