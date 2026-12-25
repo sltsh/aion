@@ -7,17 +7,15 @@
   </picture>
 </p>
 
-Aion Light is the daylight counterpart to Aion, not an inverted dark palette. It keeps
-the same semantic roles, syntax mapping and restraint, then solves each colour again for
-light surfaces.
+Aion Light is Aion for a bright room. Each colour keeps the role it has in the dark theme and is
+solved again for light surfaces, so nothing is simply inverted.
 
 ## Design intent
 
-The dark theme makes the editor the deepest surface and raises the surrounding chrome.
-Copying that numeric order into a light theme would make the workspace feel muddy, so
-Aion Light preserves the relationship instead: the editor is the cleanest, lightest
-canvas, while the sidebar, panels, widgets and inputs deepen in small steps. Code remains
-the visual focus and adjacent regions remain distinct.
+The dark theme makes the editor the deepest surface and raises everything around it. Copying that
+order into a light theme would make the workspace feel muddy. In Aion Light the editor is the
+lightest surface, and the sidebar, panels, widgets and inputs deepen in small steps. Code is still
+the visual focus, and adjacent regions stay distinct.
 
 The syntax hues retain the One Dark Pro role map, but their lightness and chroma are
 solved independently for the light editor. Gold still marks focus and navigation, violet
@@ -30,7 +28,7 @@ page: gold turns olive and orange turns brown. Those three therefore have three 
 `fill` goes under dark text on buttons and badges. The other accents keep their hue at text
 darkness, so their three values are the same, as they are for every accent in Dark.
 
-Decorations follow the same evidence-first rules as the dark theme. Accent text is solved
+Decorations follow the same rules as the dark theme. Accent text is solved
 against the darkest light surface on which it can appear. Translucent overlays are
 measured after emitted-byte compositing, and each is searched for visibility inside the
 floor, with a test holding it to a minimum: the editor is too light for an overlay to

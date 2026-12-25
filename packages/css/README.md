@@ -1,6 +1,7 @@
 # @sltsh/aion-css
 
-Aion as CSS custom properties and a Tailwind v4 `@theme` block.
+Use the [Aion](https://aion.slt.sh) colours in your own site or app. You get the dark and light
+schemes as CSS custom properties, plus a Tailwind v4 `@theme` block.
 
 ```css
 @import "@sltsh/aion-css/aion.css";
@@ -22,9 +23,8 @@ utility or component layer overrides them.
 
 An explicit `data-theme` always wins over the system preference.
 
-The Light values are authored and contrast-checked independently; the browser does not
-derive them by filtering or inverting the dark variables. The current source palette and
-its release status are described in the [Light variant guide](../../docs/LIGHT.md).
+The light values are written and contrast-checked separately, not derived from the dark ones. For
+the palette and its release status, see the [Light variant guide](../../docs/LIGHT.md).
 
 ## Variables
 
@@ -60,7 +60,7 @@ Import Tailwind first, then both Aion files:
 @import "@sltsh/aion-css/aion.theme.css";
 ```
 
-The order is not a preference. Tailwind's preflight and Aion's element rules are both in
+The order matters. Tailwind's preflight and Aion's element rules are both in
 the `base` layer, so whichever comes last wins: with Aion first, preflight resets the
 button background Aion just set. `aion.theme.css` reads the variables `aion.css` defines,
 so it comes after it.

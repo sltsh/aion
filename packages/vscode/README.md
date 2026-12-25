@@ -2,23 +2,44 @@
 
 # Aion
 
-Dark and light themes with a measured contrast floor. Familiar syntax, distinct chrome.
+**Your code is the deepest thing on the screen.**
 
-Syntax follows the One Dark Pro role map, so muscle memory survives. Identity comes from
-the base, the gold chrome and the structure.
+Aion is a free dark and light theme with syntax colours you already know and comments you can
+read. Gold marks where you are: the cursor, the focus ring, the search hit and the active tab.
+There are no italics.
 
-## Two things make Aion different
+**[Try it on your own code](https://aion.slt.sh)** before you install it. Paste a file into the
+live editor to see it in both themes. The code stays in your browser.
 
-**The editor is the darkest surface in Aion.** The sidebar, the activity bar and the status bar
-sit one step above it, and the panel sits between the two. Your code is the deepest thing
-on the screen. Of the four themes compared below, two put the sidebar under the editor and
-two use one colour for both.
+## Works in your editor
 
-**The contrast floor is a gate, not a claim.** Every colour is defined in OKLCH and
-checked against the surface it sits on. `pnpm run verify` exits non-zero on a colour below
-4.5:1, and on a syntax colour that falls below it under a current line, a selection, a
-word highlight or a diff fill. CI runs that gate on every branch, so no release can carry
-a colour under the floor. Those decorated states are the part no comparison below covers.
+| App | How to get Aion |
+|---|---|
+| VS Code | Search for **Aion** in the extensions view, then pick it under **Preferences: Color Theme**. |
+| Cursor, Windsurf, VSCodium | Search for **Aion** in the extensions view. |
+| T3 Code | Search for **Aion** under **Settings > Appearance > Add theme**. T3 Code converts the theme and keeps its own green and blue for success, information and added lines. The [T3 Code theme file](https://aion.slt.sh/downloads/aion-t3code.json) is made for it. |
+
+Other apps that can import VS Code colour themes can use this package too, though they may
+convert some colours. Obsidian, Windows Terminal, Ovis and CSS have
+[their own versions](https://aion.slt.sh/#install).
+
+## Why try Aion?
+
+**There's nothing to relearn.** Syntax follows the One Dark Pro role map: functions are blue,
+strings green, keywords violet and types gold.
+
+**Your eye lands on the code.** In the dark theme the editor is the darkest surface. The sidebar,
+the activity bar and the status bar sit one step above it, and the panel sits between the two. Of
+the four themes compared below, two put the sidebar under the editor and two use one colour for
+both. In Aion Light the editor is the lightest surface instead.
+
+**You can read the comments.** Every colour is defined in OKLCH and checked against the surface it
+sits on. The check fails on a syntax colour below 4.5:1, whether on a plain line or under a
+current line, a selection, a word highlight or a diff fill. CI runs it on every branch, so no
+release can carry a colour under its floor. The [few exemptions](#what-the-contrast-floor-covers)
+are listed below.
+
+## How the contrast compares
 
 Measured across the same eight syntax roles, against each theme's own editor background,
 on a plain editor line:
@@ -31,22 +52,21 @@ on a plain editor line:
 | Nord | 2.43 | comment, number | [Nord](https://github.com/nordtheme/visual-studio-code/blob/develop/themes/nord-color-theme.json) @ `8ead098` |
 | Catppuccin Mocha | 5.81 | none | [Catppuccin Mocha](https://github.com/catppuccin/vscode/blob/main/packages/catppuccin-vsc/src/theme/tokens/index.ts) @ `befc9e6` |
 
-This compares eight syntax roles on one background. It is not a measure of a theme's
-accessibility or of its usability, and two of the four clear the floor on this test.
-The values were read from each definition on 2026-09-05, at the revision named. A theme
-changes: One Dark Pro's comment and Catppuccin's comment both moved between this table and
-the one before it, which is why the revision is recorded.
+This compares eight syntax roles on one background, without the highlights and diff fills Aion is
+also checked under. It is not a measure of a theme's accessibility or usability. The values were
+read from each definition on 2026-09-05, at the revision named, because themes change: One Dark
+Pro's comment and Catppuccin's comment both moved between this table and the one before it.
 
 ## The palettes
 
-The extension contributes **Aion** (`vs-dark`) and **Aion Light** (`vs`). They share the
-same syntax selectors and semantic-token names, while each scheme supplies its own
-measured surfaces, accents, overlays, diff washes and integrated-terminal values. The
-dark palette below is the listing reference; the light palette is independently solved
-against its light editor and panel surfaces.
+You get two themes, **Aion** (`vs-dark`) and **Aion Light** (`vs`). They share the same syntax
+selectors and semantic-token names. Each has its own measured surfaces, accents, overlays, diff
+washes and integrated-terminal colours, and the light palette is solved separately against its
+light editor and panel. The [Aion Light guide](https://github.com/sltsh/aion/blob/main/docs/LIGHT.md)
+covers its design and availability.
 
-The repository's [Light variant guide](../../docs/LIGHT.md) explains the philosophy, package
-coverage, availability and native acceptance.
+These are the main colours of the dark theme. The site lists
+[every colour in both](https://aion.slt.sh/#palette).
 
 | | Hex | | | Hex |
 |---|---|---|---|---|
@@ -58,16 +78,15 @@ coverage, availability and native acceptance.
 | secondary text | `#a7acb7` | | blue, functions | `#7db2f7` |
 | comment | `#98a0af` | | violet, keywords | `#bd96e9` |
 
-Gold is the signature: the cursor, the focus ring, the search hit and the active tab
-marker. Blue is the secondary accent: quote bars, the remote indicator and extension badges.
-Violet is a syntax hue. It reaches five interface keys and no others: the two
+Gold is the main accent. Blue is the secondary one, on quote bars, the remote indicator and
+extension badges. Violet is a syntax hue and reaches only five interface keys: the two
 bracket-cycle steps, the keyword symbol icon that mirrors the syntax colour, `charts.purple`
 where an extension asks for the hue by name, and ANSI slot 13.
 
 ## What is inside
 
-- Every interface key in the table below. VS Code still falls back to its own default for
-  any key a theme does not set.
+- The interface keys counted in the table below. The editor uses its own default for any key a
+  theme does not set.
 - TextMate rules and semantic tokens, kept in step with each other.
 - Language overrides for Markdown, JSON, YAML, HTML, CSS and JSX/TSX.
 - Bracket pairs that nest gold → teal → violet.
@@ -76,10 +95,10 @@ where an extension asks for the hue by name, and ANSI slot 13.
 
 ## Matching terminal
 
-The dark palette's same sixteen ANSI slots ship for Windows Terminal, as a fragment
-extension that needs no settings edit. Aion Light has a separate integrated-terminal ANSI
-set measured on its light panel; the standalone Windows Terminal fragment remains dark.
-See the repository.
+Windows Terminal can use the dark theme's sixteen ANSI colours too, through a
+[fragment extension](https://github.com/sltsh/aion/blob/main/packages/terminal/README.md) that needs
+no settings edit. Aion Light has its own ANSI set for the integrated terminal, measured on its
+light panel. The Windows Terminal version is dark only.
 
 ## What the contrast floor covers
 
@@ -102,20 +121,21 @@ their own.
 | TextMate rules | 64 |
 | Semantic tokens | 32 |
 
-The set is exact rather than approximate for both schemes. §3.1 of `DESIGN.md` names every state and the
-foreground that reads worst on it. A state outside that table is outside the claim: the
+[§3.1 of the design specification](https://github.com/sltsh/aion/blob/main/DESIGN.md#31-the-states-the-floor-covers)
+names every state, for both schemes, and the foreground that reads worst on it. A state outside
+that table is outside the claim: the
 current line and a selection are not stacked, because VS Code draws the current-line
 background only while every selection is empty, and a diff wash is measured on a plain
 line, a current line and a selection rather than on every decoration in the editor.
 
-Three kinds of exemption are named rather than hidden:
+There are three kinds of exemption:
 
 - The inactive line number sits at 4.25:1 in the dark theme. It is decorative. The light
   theme's corresponding line-number value clears the text floor.
 - Hairline and divider borders sit below 3:1. They separate regions that already read as
   separate; the edges of controls do not use them.
-- ANSI slot 0 reads 1.17:1 as a foreground on the panel. SGR 30 does select it, so that is a real
-  limitation and not a claim that no application uses it. No dark scheme can fix it and
+- ANSI slot 0 reads 1.17:1 as a foreground on the panel. Applications can select it with SGR 30,
+  so this is a real limitation. No dark scheme can fix it and
   keep slot 0 usable as a background, which is what SGR 40 and reverse video need. What
   slot 0 does guarantee is the other direction: ANSI white reads 6.66:1 on it and bright
   white 12.33:1, and black badge text clears the floor on every colour slot.
@@ -124,8 +144,8 @@ Three kinds of exemption are named rather than hidden:
 
 Success and error separate by 0.06 in OKLCH lightness as well as by hue, and so do the
 two diff gutter strips. A test asserts that gap on the pair that can hold it: the strips
-are opaque, always drawn and never covered. The line washes cannot hold it and do not
-claim to — both are lighter than the editor and about 0.02 apart, because a green wash
+are opaque, always drawn and never covered. The line washes cannot hold it: both are
+lighter than the editor and about 0.02 apart, because a green wash
 dark enough to open a 0.06 gap under a red one is invisible.
 
 That is a palette invariant, not a claim of deuteranopia usability: it has not been

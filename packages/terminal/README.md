@@ -1,7 +1,11 @@
-# Aion for Windows Terminal
+# Aion for Windows Terminal, Herdr, Ovis and T3 Code
 
-The Aion colour scheme, shipped two ways. Both carry the same sixteen ANSI slots as the
-VS Code integrated terminal, so a shell looks the same in either place.
+Take Aion beyond the editor. Jump to [Herdr](#herdr), [Ovis](#ovis) or [T3 Code](#t3-code), or start
+here for Windows Terminal.
+
+The Windows Terminal scheme comes as a fragment extension or a settings snippet. Both carry the
+same sixteen ANSI slots as Aion in the VS Code integrated terminal, so a shell looks the same in
+either place.
 
 The background is `#11151c`, the editor value. The VS Code panel sits one step lighter at
 `#14181f`, because a panel inside a window needs to separate from the editor and a
@@ -110,7 +114,7 @@ Every slot except slot 0 clears 4.5:1 on both supported backgrounds: the standal
 lighter of the two and under a selection or a find-match wash as well, because a prompt
 puts the time and the git status in it and a terminal has no foreground override key.
 
-**Slot 0 is the one exemption, and it is a real limitation.** It reads 1.17:1 as a
+**Slot 0 is the one exemption.** It reads 1.17:1 as a
 foreground on the panel and 1.21:1 on the standalone background. `SGR 30` does select it,
 so an application that writes black text on the default background is not legible. No dark
 scheme can fix that and keep slot 0 dark enough to serve as a background, which is what

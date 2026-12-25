@@ -19,7 +19,7 @@ export const CONTENT = {
   intro: { label: 'Aion syntax colours', wordmark: 'Aion', skip: 'Any key skips' },
   hero: {
     headline: ['Your code is', 'the deepest thing', 'on the screen.'],
-    sub: 'Aion is a free colour theme for your editor, terminal and notes. Dark and light.',
+    sub: 'Aion is a free dark and light theme for your editor, terminal and notes.',
     install: 'Install for VS Code', preview: 'Try it in your browser', apps: 'All apps',
     slider: 'Share of the hero shown in the other scheme', darkName: SHELL.darkName, lightName: SHELL.lightName,
   },
@@ -62,7 +62,7 @@ export const CONTENT = {
   },
   why: {
     title: 'Why it exists',
-    body: 'Aion keeps the colours many people already know: blue functions, green strings, violet keywords. Comments are often too faint in themes like that. In Aion you can read them.',
+    body: 'Blue functions, green strings, violet keywords: Aion keeps the colours many people already know. Themes like that often leave comments too faint to read. In Aion you can read them.',
   },
   how: {
     title: 'How it was made',
