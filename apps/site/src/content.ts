@@ -1,5 +1,7 @@
 export const REPO = 'https://github.com/sltsh/aion';
 export const MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=sltsh.aion-theme';
+/** Opens a new issue with the name filled in, until the site can take a request itself. */
+export const portRequest = (app = ''): string => `${REPO}/issues/new?title=${encodeURIComponent(`Port request: ${app}`)}`;
 export const COMMAND = 'code --install-extension sltsh.aion-theme';
 /** VS Code for the Web opens the published extension on sample files, with nothing to install. */
 export const PREVIEW = 'https://vscode.dev/theme/sltsh.aion-theme';
@@ -38,13 +40,12 @@ export const CONTENT = {
     all: (count: number): string => `All ${count} colours by name`,
     copy: (name: string, scheme: string, hex: string): string => `Copy ${name} in ${scheme}, ${hex}`,
   },
+  windows: { title: 'One theme for every window' },
   install: {
     title: 'Aion for', every: 'your apps', change: 'Choose another app',
     find: 'Find your app', matches: (count: number): string => count === 1 ? '1 app' : `${count} apps`,
     download: (name: string): string => `Download ${name}`, both: 'both themes', orDownload: (files: string): string => `Or download ${files}.`, guide: 'Full guide',
-    missing: 'No Aion for your app yet?', none: 'There is no Aion for “*” yet',
-    instead: (formats: string, guide: string): string => `See if it can load ${formats} files. Aion comes in all three. If it only lets you set colours by hand, the ${guide} shows which one goes where.`,
-    colourGuide: 'colour guide',
+    missing: 'Can’t find your app?', none: 'Nothing found for “*”', request: 'Request a port on GitHub',
   },
   scenes: {
     terminal: {

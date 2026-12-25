@@ -21,7 +21,10 @@ the versions follow Semantic Versioning.
 - Site: the install section shows one app at a time. Press its name in the heading to search every app
   Aion supports, then copy the steps or download the files. Each app has its own link, such as
   `https://aion.slt.sh/#ghostty`.
-- Site: a search for an app Aion has no theme for says so and names the shared formats to try.
+- Site: a row of whole windows, Obsidian, T3 Code and Ovis, stands above the install section. Press one
+  to get its steps.
+- Site: a visitor whose app is missing can request a port. The link opens a GitHub issue, with the name
+  filled in after a search.
 - Porting guide: the terminal section gives the text, caret and selection colours Aion's own terminal
   files use. It used to ask for a brighter default text.
 - Site: the Windows Terminal download is named `aion-windows-terminal.json`. The old address,

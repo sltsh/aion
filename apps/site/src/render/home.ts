@@ -7,6 +7,7 @@ import { renderInstall } from './install.js';
 import { storeLink } from './links.js';
 import { renderPalette } from './palette.js';
 import { renderBar, renderFooter } from './shell.js';
+import { renderWindows } from './windows.js';
 
 const reasons = (): string => `<section class="reasons" id="why">${[CONTENT.why, CONTENT.how].map(({ title, body }) => `<div><h2>${title}</h2><p>${body}</p></div>`).join('')}</section>`;
 
@@ -15,5 +16,5 @@ const close = (flags: SiteFlags): string => `<section class="close" data-theme="
     ? `<div class="command"><code>${COMMAND}</code><button type="button" data-copy data-text="${COMMAND}" disabled><span class="command-copy">${icon('copy')}${CONTENT.copy.label}</span><span class="command-copied is-copied">${CONTENT.copy.copied}</span></button></div>` : ''}</div>
   <p class="close-note">${CONTENT.close.name}</p></section>`;
 
-export const landing = (flags: SiteFlags): string => `${renderBar()}${renderHero(flags)}<main id="content" tabindex="-1">${renderPalette()}${renderInstall(flags)}${reasons()}${close(flags)}</main>
+export const landing = (flags: SiteFlags): string => `${renderBar()}${renderHero(flags)}<main id="content" tabindex="-1">${renderPalette()}${renderWindows()}${renderInstall(flags)}${reasons()}${close(flags)}</main>
 ${renderFooter()}<p class="page-status" role="status"></p>${rulesIsland()}`;

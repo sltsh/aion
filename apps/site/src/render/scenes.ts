@@ -21,9 +21,11 @@ const shots = (name: string, width: number, height: number): string => SCHEMES.m
 const vscode = (): string => `<div class="vscode window">${SCHEMES.map((scheme) =>
   `<div class="shot-half" data-theme="${scheme}">${shot('vscode', scheme, 2000, 1251)}</div>`).join('')}</div>`;
 
-const obsidian = (): string => `<div class="obsidian window">${shots('obsidian', 1440, 1350)}</div>`;
-const t3code = (): string => `<div class="t3code window">${shots('t3code', 1800, 1350)}</div>`;
-const ovis = (): string => `<div class="ovis window">${shots('ovis', 1500, 1033)}</div><div class="ovis-phone window">${shots('ovis-phone', 780, 1688)}</div>`;
+/** The whole windows, also shown in a row above the steps. */
+export const CAPTURES = { obsidian: shots('obsidian', 1440, 1350), t3code: shots('t3code', 1800, 1350), ovis: shots('ovis', 1500, 1033) } as const;
+const obsidian = (): string => `<div class="obsidian window">${CAPTURES.obsidian}</div>`;
+const t3code = (): string => `<div class="t3code window">${CAPTURES.t3code}</div>`;
+const ovis = (): string => `<div class="ovis window">${CAPTURES.ovis}</div><div class="ovis-phone window">${shots('ovis-phone', 780, 1688)}</div>`;
 
 /** Water level over three days, about two highs a day and each a little higher. */
 const COLUMNS = 72;

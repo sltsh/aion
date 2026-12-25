@@ -1,4 +1,4 @@
-import { CONTENT } from './content.js';
+import { CONTENT, portRequest } from './content.js';
 
 export interface PickerEnv {
   readonly reducedMotion: MediaQueryList;
@@ -41,7 +41,7 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
     for (const kind of kinds) kind.hidden = !kind.querySelector('li:not([hidden])');
     if (typed) best?.link.setAttribute('data-best', '');
     const missing = CONTENT.install.none.replace('*', () => typed);
-    none.hidden = count > 0; none.querySelector('b')!.textContent = missing;
+    none.hidden = count > 0; none.querySelector('b')!.textContent = missing; none.querySelector('a')!.href = portRequest(typed);
     if (typed) announce(count ? CONTENT.install.matches(count) : missing);
   };
   const toggle = (open: boolean): void => {
@@ -60,12 +60,12 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
     // The last picture stays underneath until the new one covers it.
     if (!reducedMotion.matches) { from.setAttribute('data-leaving', ''); to.setAttribute('data-arriving', ''); to.addEventListener('animationend', settle, { once: true, signal }); }
   };
-  const choose = (id: string): void => {
+  const choose = (id: string, entry: 'pushState' | 'replaceState' = 'replaceState'): void => {
     toggle(false); show(id);
-    view.history.replaceState(view.history.state, '', `#${id}`);
+    view.history[entry](view.history.state, '', `#${id}`);
     button.focus({ preventScroll: true });
   };
-  /** The address names an app: from a link on another site, or from one further down this page. */
+  /** The address names an app: from a link on another site, or after going back. */
   const follow = (): boolean => {
     const id = view.location.hash.slice(1);
     if (!links.some((link) => link.dataset['app'] === id)) return false;
@@ -96,6 +96,12 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
       const best = links.find((link) => link.hasAttribute('data-best'));
       if (event.key === 'Enter' && best) { event.preventDefault(); choose(best.dataset['app']!); }
     } else if (event.key.length === 1 && event.key !== ' ') field.focus();
+  }, { signal });
+  // Left to the browser, a second press on the same window does nothing and Chromium leaves the focus up there.
+  find('[data-windows]').addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); choose(link.hash.slice(1), link.hash === view.location.hash ? 'replaceState' : 'pushState'); scroll();
   }, { signal });
   view.addEventListener('hashchange', () => { if (follow()) { announce(`${CONTENT.install.title} ${name.textContent}`); scroll(); } }, { signal });
   button.disabled = false;

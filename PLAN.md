@@ -485,10 +485,9 @@ Open work, in the order it unblocks the rest:
       on every match but the current one) read faint in the 1.2.0 check. Not pressing: it
       sits at three quarters of the selection, so a louder one needs the selection raised
       with it or an exception to that rule.
-- [ ] **Ask for a port from the site.** The install section already says when Aion has no theme for an
-      app. Let the visitor send that name in. The site is static, so the smallest version is a link
-      that opens a GitHub issue with the name filled in; a form that needs no GitHub account needs a
-      service to receive it.
+- [ ] **Request a port on the site itself.** The install section links to a GitHub issue with the name
+      filled in, which needs a GitHub account. A form without one needs a service to receive it, because
+      the site is static.
 
 ## Order and parallelism
 
@@ -762,14 +761,19 @@ file clears the field's undo history. On about 2,000 real source files the guess
 The section had seven tall panels and a list below them, so nothing near the heading said that Ghostty
 or kitty was covered. Of three designs, the owner chose one panel with the app's name in the heading as
 the control, and asked for a better list than the browser's own. The list takes the panel's place, all
-23 entries grouped by kind, with a search field. A search that finds nothing points to Base16, Base24,
-`.tmTheme` and the porting guide.
+23 entries grouped by kind, with a search field. A search that finds nothing offers to request a port
+in a GitHub issue. The first version pointed to Base16, Base24 and `.tmTheme` there, and the owner
+dropped that because visitors do not look for those formats.
+
+The page looked empty with one panel in it, so a row of three whole windows leads into the section:
+Obsidian, T3 Code and Ovis. Pressing one picks it in the heading. VS Code is left out because the panel
+right below opens on it.
 
 App icons were looked at and left out. Simple Icons has a usable one for twelve of the 23. It has none
 for VS Code or Windows Terminal, its "Delta" is the airline, and its kitty icon is GPL-3.0. Microsoft's
 brand page rules out the VS Code icon for promoting another product.
 
-**Browser:** every case passed, 73 in Chromium 153 and 71 each in Firefox 155 and WebKit 26.6. All 23
+**Browser:** every case passed, 75 in Chromium 153 and 73 each in Firefox 155 and WebKit 26.6. All 23
 entries were also opened at six widths from 1920 to 320px in Chromium, with nothing cut off. No real
 phone was used. Owner visual approval is not recorded.
 

@@ -47,7 +47,11 @@ on the page is pressed, so the Tab key and the back button still move at once.
 page. The heading of the install section names one app; `src/picker.ts` turns it into a button that
 swaps the panel for a list of all of them, with a search field. Choosing an app shows its steps and
 puts it in the address, so `/#ghostty` opens on Ghostty. Without JavaScript there is no list, and
-every app's steps stand one under another.
+every app's steps stand one under another. A missing app is requested in a GitHub issue; `portRequest`
+in `src/content.ts` writes the link.
+
+`src/render/windows.ts` puts three whole windows in a row above that section, and pressing one chooses
+its app. They run off both edges of a wide page and are swiped on a narrow one.
 
 `src/render/scenes.ts` holds the pictures beside the steps: captures of VS Code, Obsidian, T3 Code
 and Ovis running Aion, and drawings that apps of one kind share. An accent stays on the button.
@@ -117,6 +121,7 @@ drawn code, and the seam's handle covers no control and is gone at phone widths.
 - `resize-*`: a resize or a late font starts no motion and moves nothing afterwards.
 - `picker-*`: the list of apps, its search, the keyboard, a link to one app and a search that finds
   nothing.
+- `windows-*`: the row of windows, pressed, tapped and reached by keyboard, and the way back.
 - `keyboard-*`, `no-js-*`, `forced-colours`, `copy`, `links-and-downloads`, `pointer-feedback`,
   `old-palette-address`, `touch-scroll`.
 

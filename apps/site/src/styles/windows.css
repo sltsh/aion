@@ -1,0 +1,25 @@
+/* Whole windows across the page. The middle one stands in the centre and the outer two run off the edges. */
+.windows { --site-row: clamp(320px, 31vw, 560px); padding-top: 128px; overflow: clip; }
+.windows h2 { padding: 0 var(--site-gutter) 56px; text-align: center; }
+.windows ul { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 28px; padding-bottom: 8px; }
+.windows li { justify-self: center; }
+.windows li:first-child { justify-self: end; text-align: right; }
+.windows li:last-child { justify-self: start; text-align: left; }
+.windows a { display: block; text-align: inherit; text-decoration: none; }
+.windows li:nth-child(2) a { text-align: center; }
+.windows .window { display: block; position: relative; inset: auto; width: auto; height: var(--site-row); }
+.windows .shot { width: auto; max-width: none; }
+.windows b { display: inline-block; margin-top: 20px; font-size: 20px; font-weight: 700; font-stretch: var(--site-wide); line-height: 1.4; letter-spacing: -.02em; text-decoration: underline 2px var(--n-border); text-underline-offset: 6px; }
+
+@media (hover: hover) {
+  .windows a:hover b { text-decoration-color: var(--a-gold-line); }
+}
+@media (max-width: 900px) {
+  .windows { --site-row: max(44vw, min(68vw, 260px)); padding-top: 88px; }
+  .windows h2 { padding-bottom: 32px; text-align: left; }
+  /* The windows are swiped here, and the next one looks in from the edge. */
+  .windows ul { display: flex; gap: 16px; padding: 8px var(--site-gutter) 20px; overflow-x: auto; scroll-padding: 0 var(--site-gutter); scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--n-border) transparent; }
+  .windows li, .windows li:first-child, .windows li:nth-child(2) a { flex: none; text-align: left; }
+  .windows li { scroll-snap-align: start; }
+  .windows b { margin-top: 14px; font-size: 17px; }
+}

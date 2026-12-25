@@ -4,6 +4,7 @@ import './styles/shell.css';
 import './styles/hero.css';
 import './styles/editor.css';
 import './styles/palette.css';
+import './styles/windows.css';
 import './styles/install.css';
 import './styles/pictures.css';
 import './styles/close.css';

@@ -37,7 +37,7 @@
 .step p { max-width: 48ch; text-wrap: pretty; }
 .how pre { margin: 8px 0 0; padding: 14px 16px; overflow-x: auto; background: var(--n-editor); border: 0; font: 400 14px/1.7 var(--site-mono); scrollbar-width: thin; }
 .how pre:focus-visible { outline-offset: 0; }
-.how-more, .missing p, .picker-none p { font-size: 16px; color: var(--n-text-secondary); }
+.how-more { font-size: 16px; color: var(--n-text-secondary); }
 .how-more a, .missing a, .picker-none a { text-decoration-color: var(--n-border); text-underline-offset: 4px; }
 
 /* Both labels share a cell, so the button keeps its width while it confirms. */
@@ -65,13 +65,14 @@
 .picker:has([data-best]) a[aria-current]:not([data-best])::after { transform: scaleX(0); }
 .picker-none { padding-top: 32px; }
 .picker-none b { display: block; font-size: 24px; font-weight: 800; font-stretch: var(--site-wide); line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.picker-none p { max-width: 62ch; margin-top: 14px; font-size: 18px; text-wrap: pretty; }
+.picker-none a, .missing a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 18px; }
+.picker-none a { margin-top: 6px; }
+.picker-none .icon, .missing .icon { flex: none; width: 20px; height: 20px; }
 
 /* On the columns of the panel above. */
-.missing { display: grid; grid-template-columns: 5fr 7fr; gap: 12px 48px; padding: 36px 40px 0; }
+.missing { display: grid; grid-template-columns: 5fr 7fr; align-items: center; justify-items: start; gap: 4px 48px; padding: 28px 40px 0; }
 .missing h3 { font-size: 24px; font-weight: 800; font-stretch: var(--site-wide); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
-.missing p { max-width: 62ch; text-wrap: balance; }
-/* The list gives the same advice when it finds nothing. */
+/* The list has the same link when it finds nothing. */
 .install:has(.picker-none:not([hidden])) .missing { display: none; }
 
 @keyframes panel-in { from { clip-path: polygon(0 0, 0 0, -45% 100%, -45% 100%); } to { clip-path: polygon(0 0, 145% 0, 100% 100%, -45% 100%); } }
@@ -101,7 +102,7 @@
   .stage, .picker { min-height: 0; padding: 28px; }
   .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 420px; gap: 32px; }
   .picker-kind { grid-template-columns: 180px minmax(0, 1fr); }
-  .missing { padding: 28px 28px 0; }
+  .missing { padding: 20px 28px 0; }
 }
 @media (max-width: 760px) {
   .install { padding-top: 96px; scroll-margin-top: -48px; }
@@ -115,8 +116,7 @@
   .picker-kind p { padding: 0; font-size: 15px; line-height: 20px; }
   .picker-kind ul { gap: 0 18px; }
   .picker-kind a { min-height: 44px; font-size: 17px; }
-  .picker-none p { font-size: 17px; }
-  .missing { grid-template-columns: minmax(0, 1fr); padding: 28px 20px 0; }
+  .missing { grid-template-columns: minmax(0, 1fr); padding: 24px 20px 0; }
 }
 @media (max-width: 360px) {
   .how .cut-button { padding: 0 14px; }

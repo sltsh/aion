@@ -161,7 +161,7 @@ describe('the page', () => {
   for (const released of [true, false]) it(`leads through its sections in order, released=${released}`, () => {
     const html = landing({ released });
     expect([...html.matchAll(/<h[12]\b[^>]*>(.*?)<\/h[12]>/gs)].map((match) => spoken(match[1]!))).toEqual([
-      CONTENT.hero.headline.join(' '), CONTENT.palette.title, `${CONTENT.install.title} ${CONTENT.install.every}VS Code`, CONTENT.why.title, CONTENT.how.title, CONTENT.close.title,
+      CONTENT.hero.headline.join(' '), CONTENT.palette.title, CONTENT.windows.title, `${CONTENT.install.title} ${CONTENT.install.every}VS Code`, CONTENT.why.title, CONTENT.how.title, CONTENT.close.title,
     ]);
     for (const id of [...SHELL.nav.map((link) => link.id), 'why']) expect(html.match(new RegExp(` id="${id}"`, 'g')), id).toHaveLength(1);
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]); expect(new Set(ids).size).toBe(ids.length);

@@ -1,6 +1,6 @@
 import { KINDS, listed, PICTURES, portGuide } from '../apps.js';
 import type { App, PictureId, Step } from '../apps.js';
-import { CONTENT, REPO, SHELL } from '../content.js';
+import { CONTENT, portRequest, SHELL } from '../content.js';
 import { PORTS } from '../downloads.js';
 import type { SiteFlags } from '../flags.js';
 import { escapeAttr, escapeHtml } from './html.js';
@@ -38,11 +38,11 @@ const kinds = (): string => KINDS.map((kind, index) => `<div class="picker-kind"
 
 const picture = (id: PictureId): string => `<div class="app-${id}" data-shows="${id}"${id === OPENING.picture ? ' data-on' : ''}><div class="app-picture">${SCENES[id]()}</div></div>`;
 
-const missing = install.instead('<a href="#base16">Base16</a>, <a href="#base24">Base24</a> or <a href="#tmtheme">.tmTheme</a>', `<a href="${REPO}/blob/main/docs/APP-THEMING.md">${install.colourGuide}</a>`);
+const request = `<a href="${portRequest()}">${icon('github')}${install.request}</a>`;
 
 /** The heading picks the app. Every app's steps are in the page, and without JavaScript they stand one under another. */
 export const renderInstall = (flags: SiteFlags): string => `<section class="install" id="install" aria-labelledby="install-title" data-install>
   <h2 id="install-title">${withLogo(install.title)} <span class="pick-all">${install.every}</span><button type="button" class="pick" data-pick aria-expanded="false" aria-controls="picker" aria-describedby="pick-hint" disabled><b data-pick-name>${OPENING.name}</b>${icon('more')}</button></h2><span id="pick-hint" hidden>${install.change}</span>
-  <div class="picker" id="picker" data-picker hidden><div class="picker-field">${icon('search')}<input type="text" data-picker-field aria-label="${install.find}" placeholder="${install.find}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>${kinds()}<div class="picker-none" data-picker-none hidden><b></b><p>${missing}</p></div></div>
+  <div class="picker" id="picker" data-picker hidden><div class="picker-field">${icon('search')}<input type="text" data-picker-field aria-label="${install.find}" placeholder="${install.find}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>${kinds()}<div class="picker-none" data-picker-none hidden><b></b>${request}</div></div>
   <div class="stage" data-stage><div class="stage-steps">${LISTED.map((app) => how(app, flags)).join('')}</div><div class="stage-view" aria-hidden="true">${(Object.keys(PICTURES) as PictureId[]).map(picture).join('')}</div></div>
-  <div class="missing"><h3>${install.missing}</h3><p>${missing}</p></div></section>`;
+  <div class="missing"><h3>${install.missing}</h3>${request}</div></section>`;

@@ -2,13 +2,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { APPS, KINDS, listed, PICTURES, portGuide } from '../src/apps.js';
-import { COMMAND, CONTENT } from '../src/content.js';
+import { COMMAND, CONTENT, portRequest } from '../src/content.js';
 import { mountCopy } from '../src/copy.js';
 import { DOWNLOADS, PORTS } from '../src/downloads.js';
 import type { Port } from '../src/downloads.js';
 import { rank } from '../src/picker.js';
 import { landing } from '../src/render/home.js';
 import { renderInstall } from '../src/render/install.js';
+import { renderWindows } from '../src/render/windows.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path: string): string => readFileSync(`${root}../../${path}`, 'utf8');
@@ -52,9 +53,17 @@ describe('where Aion is available', () => {
     const added: Port = { id: 'new-shell', name: 'New Shell', guide: 'new-shell', files: [{ path: 'new', download: 'aion-new', schemes: ['dark', 'light'] }] };
     expect(listed(PORTS)).toEqual(APPS); expect(listed([...PORTS, added]).at(-1)).toMatchObject({ id: 'new-shell', name: 'New Shell', port: 'new-shell' });
   });
-  it('leads somewhere when an app is not listed, below the panel and in an empty search', () => {
+  it('asks for a missing app in a GitHub issue, below the panel and in an empty search', () => {
     const none = html.slice(html.indexOf('data-picker-none'), html.indexOf('data-stage')), below = html.slice(html.indexOf('class="missing"'));
-    for (const place of [none, below]) for (const href of ['#base16', '#base24', '#tmtheme', 'https://github.com/sltsh/aion/blob/main/docs/APP-THEMING.md']) expect(place).toContain(`href="${href}"`);
+    for (const place of [none, below]) expect([...place.matchAll(/ href="([^"]+)"/g)].map((match) => match[1])).toEqual([portRequest()]);
+    const asked = new URL(portRequest('Zed & "co"')); expect(asked.origin + asked.pathname).toBe('https://github.com/sltsh/aion/issues/new'); expect([...asked.searchParams]).toEqual([['title', 'Port request: Zed & "co"']]);
+  });
+  it('shows whole windows above the steps, each a link to its app with the captures of that app', () => {
+    const windows = [...renderWindows().matchAll(/<li><a href="#([^"]+)">(.*?)<b>([^<]+)<\/b><\/a><\/li>/g)]; expect(windows.map((match) => match[1])).toEqual(['obsidian', 't3code', 'ovis']);
+    for (const [, id, view, name] of windows) {
+      expect(APPS.find((app) => app.id === id)?.name).toBe(name); expect(view!.match(/<img /g)).toHaveLength(2);
+      for (const [image] of view!.matchAll(/<img [^>]+>/g)) { expect(pictures[id!], id).toContain(image); expect(image).toContain('alt=""'); }
+    }
   });
   it('sends store links to the local build before a release and keeps the downloads', () => {
     const local = renderInstall({ released: false }), shown = steps(local);
