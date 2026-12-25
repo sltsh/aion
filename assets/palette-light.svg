@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="864" height="192" viewBox="0 0 864 192" role="img" aria-label="Aion Light palette">
-  <rect width="864" height="192" rx="16" fill="#f6f8fd"/>
+  <rect width="864" height="192" rx="16" fill="#eceef4"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">
-  <rect x="24" y="24" width="88" height="88" rx="12" fill="#a02e34"/>
+  <rect x="24" y="24" width="88" height="88" rx="12" fill="#a60037"/>
   <text x="68" y="134" fill="#16181c" font-size="14">coral</text>
-  <text x="68" y="154" fill="#505357" font-size="12">#a02e34</text>
-  <rect x="128" y="24" width="88" height="88" rx="12" fill="#993900"/>
+  <text x="68" y="154" fill="#37393e" font-size="12">#a60037</text>
+  <rect x="128" y="24" width="88" height="88" rx="12" fill="#8e3500"/>
   <text x="172" y="134" fill="#16181c" font-size="14">copper</text>
-  <text x="172" y="154" fill="#505357" font-size="12">#993900</text>
-  <rect x="232" y="24" width="88" height="88" rx="12" fill="#735200"/>
+  <text x="172" y="154" fill="#37393e" font-size="12">#8e3500</text>
+  <rect x="232" y="24" width="88" height="88" rx="12" fill="#6c4c00"/>
   <text x="276" y="134" fill="#16181c" font-size="14">gold</text>
-  <text x="276" y="154" fill="#505357" font-size="12">#735200</text>
-  <rect x="336" y="24" width="88" height="88" rx="12" fill="#006624"/>
+  <text x="276" y="154" fill="#37393e" font-size="12">#6c4c00</text>
+  <rect x="336" y="24" width="88" height="88" rx="12" fill="#00600e"/>
   <text x="380" y="134" fill="#16181c" font-size="14">green</text>
-  <text x="380" y="154" fill="#505357" font-size="12">#006624</text>
-  <rect x="440" y="24" width="88" height="88" rx="12" fill="#006267"/>
+  <text x="380" y="154" fill="#37393e" font-size="12">#00600e</text>
+  <rect x="440" y="24" width="88" height="88" rx="12" fill="#005559"/>
   <text x="484" y="134" fill="#16181c" font-size="14">teal</text>
-  <text x="484" y="154" fill="#505357" font-size="12">#006267</text>
-  <rect x="544" y="24" width="88" height="88" rx="12" fill="#1b589f"/>
+  <text x="484" y="154" fill="#37393e" font-size="12">#005559</text>
+  <rect x="544" y="24" width="88" height="88" rx="12" fill="#0043a2"/>
   <text x="588" y="134" fill="#16181c" font-size="14">blue</text>
-  <text x="588" y="154" fill="#505357" font-size="12">#1b589f</text>
-  <rect x="648" y="24" width="88" height="88" rx="12" fill="#6d4596"/>
+  <text x="588" y="154" fill="#37393e" font-size="12">#0043a2</text>
+  <rect x="648" y="24" width="88" height="88" rx="12" fill="#772da0"/>
   <text x="692" y="134" fill="#16181c" font-size="14">violet</text>
-  <text x="692" y="154" fill="#505357" font-size="12">#6d4596</text>
-  <rect x="752" y="24" width="88" height="88" rx="12" fill="#595c60"/>
+  <text x="692" y="154" fill="#37393e" font-size="12">#772da0</text>
+  <rect x="752" y="24" width="88" height="88" rx="12" fill="#53565a"/>
   <text x="796" y="134" fill="#16181c" font-size="14">comment</text>
-  <text x="796" y="154" fill="#505357" font-size="12">#595c60</text>
+  <text x="796" y="154" fill="#37393e" font-size="12">#53565a</text>
   </g>
 </svg>

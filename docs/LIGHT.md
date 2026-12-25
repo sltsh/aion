@@ -15,10 +15,13 @@ solved again for light surfaces, so nothing is simply inverted.
 The dark theme makes the editor the deepest surface and raises everything around it. Copying that
 order into a light theme would make the workspace feel muddy. In Aion Light the editor is the
 lightest surface, and the sidebar, panels, widgets and inputs deepen in small steps. Code is still
-the visual focus, and adjacent regions stay distinct.
+the visual focus, and adjacent regions stay distinct. The editor is a pale grey rather than white,
+to keep a full screen of it from glaring.
 
 The syntax hues retain the One Dark Pro role map, but their lightness and chroma are
-solved independently for the light editor. Gold still marks focus and navigation, violet
+solved independently for the light editor. Coral, blue and violet carry more chroma than
+the dark theme allows them, and every pair of accents keeps a tested distance, so neighbouring
+syntax colours do not blend. Gold still marks focus and navigation, violet
 remains primarily a syntax hue, comments are the quietest reading role, and nothing is
 italicised.
 
@@ -106,7 +109,8 @@ minimap and inline Git blame adjustments. Any later palette change requires fres
 acceptance. The 2026-09-29 Light changes (darker comment, re-tiered accents, decoration tiers,
 diff hues, coverage gutters) were checked and approved in VS Code on 2026-09-29, in 1.3.0.
 The gold, copper and teal values with their `line` and `fill` were checked and approved in VS Code
-on 2026-12-23, for 1.6.0.
+on 2026-12-23, for 1.6.0. The darker page and the re-solved text, accents and decorations of
+2026-12-25 are not yet checked in any application.
 
 See [RELEASING.md](RELEASING.md) for the publication process and
 [DESIGN.md](../DESIGN.md) for the complete colour and contrast specification.

@@ -11,7 +11,7 @@ import {
   lightCoverageGutter, lightAccent, lightAccentScale, lightAnsi, lightDiff, lightDiffWash, lightEditorNeutral,
   lightAnsiBrightBlack, lightAnsiWhite, lightComment, lightDecoration, lightDimText, lightNeutral,
   lightOverlay, lightSecondaryDecoration,
-  LIGHT_CHROMA_FLOOR_EXCEPTION, lightTerminalSelection, lightAccents, LIGHT_ACCENT_MARGIN,
+  LIGHT_CHROMA_CEILING, LIGHT_CHROMA_FLOOR_EXCEPTION, lightTerminalSelection, lightAccents, LIGHT_ACCENT_MARGIN,
   LIGHT_HUE_DRIFT, LIGHT_SPLIT, LIGHT_SYNTAX_FLOOR,
 } from '../src/light.js';
 import { lightPalette } from '../src/preview.js';
@@ -211,7 +211,7 @@ test('light reading roles retain distinct emitted values', () => {
 test('light accent chroma honors its band, with only the documented teal exception', () => {
   for (const name of ACCENT_NAMES) {
     const chroma = lightAccent(name)[1];
-    const ceiling = CHROMA_CEILING[name] ?? CHROMA_DEFAULT[1];
+    const ceiling = LIGHT_CHROMA_CEILING[name] ?? CHROMA_CEILING[name] ?? CHROMA_DEFAULT[1];
     const minimum = LIGHT_CHROMA_FLOOR_EXCEPTION[name] ?? CHROMA_DEFAULT[0];
     expect(chroma, `${name} chroma ${chroma} above ceiling ${ceiling}`).toBeLessThanOrEqual(ceiling);
     expect(chroma, `${name} chroma ${chroma} below floor ${minimum}`).toBeGreaterThanOrEqual(minimum);
@@ -469,6 +469,16 @@ test('every light accent sits the approved margin above the comment', () => {
     const onInput = contrastEmitted(accent, lightNeutral.input);
     expect(onInput, `light ${name} on input ${onInput.toFixed(3)}`)
       .toBeGreaterThanOrEqual(LIGHT_SYNTAX_FLOOR);
+  }
+});
+
+// Coral and copper once sat 0.053 apart, against 0.073 in Dark, and variables read as numbers.
+test('every pair of light accents stays far enough apart to tell by eye', () => {
+  for (const [i, a] of ACCENT_NAMES.entries()) {
+    for (const b of ACCENT_NAMES.slice(i + 1)) {
+      const gap = distanceEmitted(lightAccents[a], lightAccents[b]);
+      expect(gap, `light ${a} vs ${b} ${gap.toFixed(4)}`).toBeGreaterThanOrEqual(0.08);
+    }
   }
 });
 

@@ -557,8 +557,10 @@ The 2026-12-22 split of Light gold, copper and teal into text, line and fill was
 with Aion Light and approved by the owner on 2026-12-23, for 1.6.0. The approval was recorded as a
 whole, not item by item. In Obsidian, T3 Code and Ovis the Light keys that use them are a calculation
 again: the captures of 2026-12-22 show each app painting them, but the owner has not reviewed them
-there. The owner still finds Light weak in contrast overall. An editor background slightly greyer
-than the present near-white is an idea to explore later; nothing is decided.
+there. The owner still finds Light weak in contrast overall. On 2026-12-25 the
+owner chose a greyer editor background (`#eceef4`) with more distinct syntax colours, to cut glare and
+stop the colours blending. Text, accents, every decoration and the Obsidian Light surfaces were solved
+again on it, so all Light native acceptance above is a calculation again until the owner rechecks it.
 In Obsidian 1.16.2 the settings window was measured that day in both schemes, with the default
 accent, a chosen gold and a chosen dark blue: text on accent, error and success fills was at least
 6.8:1. Before, a chosen gold left Dark buttons at 1.4:1. In T3 Code 0.1.17 the Light send button and a
@@ -566,6 +568,7 @@ dialog's main button painted dark text on the bright gold.
 The listing screenshots, `screenshots/vscode-{dark,light}.png`, are VS Code
 1.151.1 renders of both themes from the 2026-12-22 tokens (Linux, Xvfb, 2x, via
 `scripts/vscode-screenshots.sh`): evidence that the theme renders, not a legibility review.
+`vscode-light.png` was retaken the same way from the 2026-12-25 tokens.
 The T3 Code theme was imported into T3 Code 0.1.17 in Chromium on 2026-12-22, in both
 schemes. The lowest contrast painted in a one-file diff was 4.68:1 on Dark and 4.85:1 on
 Light. Settings, the composer, the terminal and one destructive button were looked at; chat

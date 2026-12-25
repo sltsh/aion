@@ -5,6 +5,19 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Aion Light: the editor background is a pale grey (`#eceef4`) instead of near-white, and every
+  other surface moves down with it. Highlights, selections and diff colours are solved again on it.
+- Aion Light: syntax colours are easier to tell apart. Coral, blue and violet are more saturated,
+  coral is closer to crimson and further from orange, and plain text is darker. Errors and
+  removed lines use the new coral.
+- Aion Light: the new colours apply in VS Code, Obsidian, T3 Code, Ovis, CSS and the site.
+
+### Added
+
+- Tokens: `LIGHT_CHROMA_CEILING` and `LIGHT_ACCENT_DEPTH`.
+
 ## 1.6.1
 
 ### Changed
