@@ -37,7 +37,7 @@ export function introMarkup(measures: SchemeMeasures): string {
     const value = measures.syntax.find((entry) => entry.role === role)!;
     return `<div class="splash-intro__slat" data-intro-slat data-index="${index}" style="background:var(--s-${role})" aria-label="${role} ${value.ratio.toFixed(2)}"><span class="splash-intro__label" data-intro-role="${role}">${role}<b>${value.ratio.toFixed(2)}</b></span></div>`;
   }).join('');
-  return `<div class="splash-intro" data-theme="dark" role="img" aria-label="${CONTENT.intro.label}"><div class="splash-intro__backdrop" aria-hidden="true"></div><div class="splash-intro__slats">${slats}</div><div class="splash-intro__center"><div class="splash-intro__plate"><img class="splash-intro__wordmark" src="/aion-wordmark-light.webp" alt="${CONTENT.intro.wordmark}" width="144" height="48"></div></div><span class="splash-intro__skip">${CONTENT.intro.skip}</span></div>`;
+  return `<div class="splash-intro" data-theme="dark" role="img" aria-label="${CONTENT.intro.label}"><div class="splash-intro__backdrop" aria-hidden="true"></div><div class="splash-intro__slats">${slats}</div><div class="splash-intro__center"><div class="splash-intro__plate"><img class="splash-intro__wordmark" src="/aion-wordmark-light.webp" alt="${CONTENT.intro.wordmark}" width="144" height="48"></div></div><span class="splash-intro__skip"><span class="on-keys">${CONTENT.intro.skip}</span><span class="on-touch">${CONTENT.intro.skipTouch}</span></span></div>`;
 }
 
 export function runIntro(doc: Document, measures: SchemeMeasures, scheme: Theme, env: IntroEnv): Promise<void> {
@@ -59,7 +59,6 @@ export function runIntro(doc: Document, measures: SchemeMeasures, scheme: Theme,
       done = true;
       clearTimers();
       doc.removeEventListener('keydown', finish);
-      doc.removeEventListener('pointerdown', finish);
       doc.removeEventListener('visibilitychange', onVisibility);
       env.reducedMotion.removeEventListener('change', onMotion);
       unsubscribeTheme();
@@ -107,7 +106,11 @@ export function runIntro(doc: Document, measures: SchemeMeasures, scheme: Theme,
         }
       });
       doc.addEventListener('keydown', finish);
-      doc.addEventListener('pointerdown', finish);
+      // Leaving on pointerdown would hand the rest of the tap to the editor beneath, and a phone opens its keyboard.
+      // The listeners sit on the overlay because iOS sends no click to the document for a plain element.
+      overlay.addEventListener('click', finish);
+      // A swipe ends in pointercancel instead of a click.
+      overlay.addEventListener('pointercancel', finish);
       doc.addEventListener('visibilitychange', onVisibility);
       env.reducedMotion.addEventListener('change', onMotion);
       unsubscribeTheme = env.subscribeTheme(() => {

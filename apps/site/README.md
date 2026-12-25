@@ -99,7 +99,7 @@ Retain the original run and put retries in a fresh evidence directory.
 
 The matrix covers both schemes at 1920, 1440, 1100, 900, 768, 600, 390 and 320px (`page-*`):
 nothing scrolls sideways or is cut off, the two hero layers line up, the text field lies on the
-drawn code, and the seam's handle covers no control. Focused cases cover the rest:
+drawn code, and the seam's handle covers no control and is gone at phone widths. Focused cases cover the rest:
 
 - `editor-*`: the files, pasted code and its language, typing in 3000 lines, selecting beside the
   seam, a blocked highlighter, and that pasted code causes no request and never runs as markup.

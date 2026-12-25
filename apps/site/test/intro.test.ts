@@ -39,13 +39,13 @@ function introHarness() {
   const slats = Array.from({ length: 8 }, () => ({ style: {}, querySelector: () => ({ style: {} }) }));
   const backdrop = {};
   const plate = {};
-  const overlay = {
+  const overlay = Object.assign(new EventTarget(), {
     setAttribute: vi.fn(),
     innerHTML: '',
     querySelectorAll: () => slats,
     querySelector: (selector: string) => selector === '.splash-intro__backdrop' ? backdrop : plate,
     remove: vi.fn(),
-  };
+  });
   const document = Object.assign(new EventTarget(), {
     hidden: false,
     defaultView: Object.assign(new EventTarget(), { innerWidth: 1440, innerHeight: 900 }),
@@ -269,7 +269,7 @@ describe('splash markup and animation lifecycle', () => {
     }
   });
 
-  it.each(['keydown', 'pointerdown', 'motion', 'theme'] as const)('settles an exiting intro on %s without replay or pending timers', async (trigger) => {
+  it.each(['keydown', 'click', 'motion', 'theme'] as const)('settles an exiting intro on %s without replay or pending timers', async (trigger) => {
     vi.useFakeTimers();
     try {
       const h = introHarness();
@@ -279,7 +279,7 @@ describe('splash markup and animation lifecycle', () => {
         Object.assign(h.env.reducedMotion, { matches: true });
         h.reducedMotion.dispatchEvent(new Event('change'));
       } else if (trigger === 'theme') h.changeTheme();
-      else h.document.dispatchEvent(new Event(trigger));
+      else (trigger === 'click' ? h.overlay : h.document).dispatchEvent(new Event(trigger));
       await expect(pending).resolves.toBeUndefined();
       expect(h.overlay.remove).toHaveBeenCalledOnce();
       expect(h.animations.every((animation) => animation.cancel.mock.calls.length === 1)).toBe(true);
@@ -346,7 +346,12 @@ describe('splash markup and animation lifecycle', () => {
     }
   });
 
-  it('any key or press skips, cancels animations, removes the overlay and resolves', async () => {
+  it('names the way to skip for keys and for touch', () => {
+    const markup = introMarkup(measures('dark'));
+    expect(markup).toContain('<span class="on-keys">Any key skips</span><span class="on-touch">Tap to skip</span>');
+  });
+
+  it('any key skips, cancels animations, removes the overlay and resolves', async () => {
     vi.useFakeTimers();
     const h = introHarness();
     const pending = runIntro(h.document, measures('dark'), 'dark', h.env);
@@ -357,6 +362,18 @@ describe('splash markup and animation lifecycle', () => {
     expect(h.overlay.remove).toHaveBeenCalledOnce();
     expect(h.removeAttribute).toHaveBeenCalledWith('data-intro');
     expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it.each(['click', 'pointercancel'])('a press holds the overlay until its %s, so the page beneath never gets the tap', async (end) => {
+    vi.useFakeTimers();
+    const h = introHarness();
+    const pending = runIntro(h.document, measures('dark'), 'dark', h.env);
+    for (const type of ['pointerdown', 'pointerup']) { h.document.dispatchEvent(new Event(type)); h.overlay.dispatchEvent(new Event(type)); }
+    expect(h.overlay.remove).not.toHaveBeenCalled();
+    h.overlay.dispatchEvent(new Event(end));
+    await expect(pending).resolves.toBeUndefined();
+    expect(h.overlay.remove).toHaveBeenCalledOnce();
     vi.useRealTimers();
   });
 

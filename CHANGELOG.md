@@ -5,6 +5,15 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Site: phones no longer show the handle on the hero's seam. The scheme switch still moves it.
+- Site: on touch screens the intro says "Tap to skip".
+
+### Fixed
+
+- Site: a tap that skips the intro no longer lands in the editor and opens the phone's keyboard.
+
 ## 1.6.1
 
 ### Changed
