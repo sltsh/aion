@@ -19,7 +19,7 @@ export const RIVALS: readonly Rival[] = [
   {
     name: 'One Dark Pro',
     variant: 'One Dark Pro',
-    source: 'https://github.com/Binaryify/OneDark-Pro/blob/main/themes/OneDark-Pro.json',
+    source: 'https://github.com/Binaryify/OneDark-Pro/blob/master/themes/OneDark-Pro.json',
     revision: '54c3280b29f2c2ed9751e5ca4e071380b7b42205',
     read: '2026-09-05',
     background: '#282c34',

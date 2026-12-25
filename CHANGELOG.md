@@ -23,6 +23,10 @@ the versions follow Semantic Versioning.
 - Contributing: every app that takes a theme file is one entry in `packages/terminal/src/ports.ts`.
   The build, tests, release, site and README tables read that list.
 
+### Fixed
+
+- READMEs: the source link for One Dark Pro in the contrast table opens again.
+
 ## 1.7.0
 
 ### Changed
