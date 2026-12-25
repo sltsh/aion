@@ -363,10 +363,10 @@ Obsidian 1.13.7 computed styles confirmed both modes in a scratch vault.
 
 The Obsidian colour proposal is generated from `packages/obsidian/src/theme.ts` at the
 proposal's defaults. Focused tests measure every content accent on the page, the selection and all eight single
-callout tints. Light heading and emphasis colours inside callouts are an accepted
-exception to the 4.5:1 floor, including a single callout; Dark single callouts remain
-gated. The current Light single-callout minimum is 4.78:1 (copper H3 in a quote
-callout); since 2026-12-25 a test holds every Light single callout to the floor too. Nested callouts stack tints and remain outside the gate. Tests also cover folder
+callout tints. Until 2026-12-25 Light heading and emphasis colours inside a single callout
+were an accepted exception to the 4.5:1 floor, with a minimum of 4.78:1. That exception is
+gone: the test holds single callouts to the floor in both modes, and the Light minimum is
+now 5.61:1 (green italic in a red callout). Nested callouts stack tints and remain outside the gate. Tests also cover folder
 accents on the sidebar and their chevrons on the hover row, tags and tag hover, gold
 chrome marks and primary text on the highlight. `npm run build`, `npm run sync:design`,
 `npm run verify` (1,024 pass), `npm test` (343 pass), and `npm run typecheck` passed.
