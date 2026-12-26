@@ -126,7 +126,7 @@ aion/
     APP-THEMING.md        # portable colour mapping; tables written by sync:design
     LIGHT.md              # the Light variant
     RELEASING.md          # secrets, the tag procedure, the dry run
-  AGENTS.md  CLAUDE.md    # git-ignored; CLAUDE.md imports AGENTS.md
+  AGENTS.md               # working rules for coding agents
   assets/                 # Aion artwork and the derivation note; SLT brand guidance lives in its own private repo
   test/                   # bootstrap, release, release notes and workflow tests
   scripts/
