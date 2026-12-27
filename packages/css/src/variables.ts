@@ -3,7 +3,7 @@ import {
   findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightCursor, lightDimText,
   lightNeutral,
   neutral, overlay, status, statusLight, STATUS,
-  webDisabledFill, webDisabledText, webDivider, webHairline, webPrimaryHover, webSelected, webSubtle,
+  webDisabledFill, webDisabledText, webDivider, webHairline, webLightSurface, webPrimaryHover, webSelected, webSubtle,
 } from '@sltsh/aion-tokens';
 import type { AccentName, AccentScale, Oklch, Overlay, SyntaxRole } from '@sltsh/aion-tokens';
 
@@ -11,15 +11,14 @@ export type Variables = Record<string, string>;
 
 const kebab = (value: string): string => value.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
-// A web page names its surfaces by depth, not by editor part. Both schemes stay monotonic.
+// A web page names its surfaces by depth, not by editor part.
 const DARK_SURFACE: Record<string, Oklch> = {
   page: neutral.editor, surface: neutral.terminal, raised: neutral.widget,
   input: neutral.input, hover: neutral.hover,
 };
 
 const LIGHT_SURFACE: Record<string, Oklch> = {
-  page: lightNeutral.page, surface: lightNeutral.surface, raised: lightNeutral.raised,
-  input: lightNeutral.input, hover: lightNeutral.hover,
+  page: lightNeutral.page, surface: lightNeutral.surface, ...webLightSurface,
 };
 
 const wash = ({ color, alpha }: Overlay): string => hexAlpha(color, alpha);

@@ -1088,7 +1088,7 @@ The light claim is therefore foreground-only for slot 0.
 
 ### The web layer
 
-`packages/tokens/src/web.ts` changes four things for `@sltsh/aion-css`. An editor and a web page use
+`packages/tokens/src/web.ts` changes five things for `@sltsh/aion-css`. An editor and a web page use
 lines and tints differently, so the editor themes keep the values above.
 
 - **Lines are an alpha of the text colour.** An editor draws one line between two bars; a page rules
@@ -1097,6 +1097,8 @@ lines and tints differently, so the editor themes keep the values above.
 - **A Dark tint is the accent laid over a neutral.** A dark yellow is brown whatever its hue, so gold
   and copper cannot be darkened in place.
 - **The selected row is a blue wash**, because the hover step is neutral and the two have to differ.
+- **Light cards and fields sit above the page.** The editor's Light surfaces darken as they rise, which
+  makes a card look sunken and a field look disabled. Hover is darker than the page, so it shows on both.
 - **Disabled text sits near 2.5:1.** It is exempt from the floor, and a test holds it between 2.2 and 3.
 
 ## 12. Naming

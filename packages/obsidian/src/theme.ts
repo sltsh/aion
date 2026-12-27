@@ -40,14 +40,18 @@ const tagColors = (colors: Variables): Record<string, string> => ({
   '--tag-background-hover': value(colors, 'blue-subtle'),
 });
 
-// The web layer softens its lines and tints. Obsidian is an editor and keeps the editor's.
+// The web layer softens its lines and tints and lifts its Light cards. Obsidian is an editor and keeps the editor's.
 const editorColors = (scheme: Scheme): Variables => scheme === 'dark'
   ? {
     ...dark(),
     '--aion-border-hairline': hex(neutral.hairline), '--aion-border-divider': hex(neutral.divider),
     '--aion-gold-subtle': hex(accentScale('gold').subtle), '--aion-blue-subtle': hex(accentScale('blue').subtle),
   }
-  : { ...light(), '--aion-border-hairline': hex(lightNeutral.hairline), '--aion-border-divider': hex(lightNeutral.divider) };
+  : {
+    ...light(),
+    '--aion-bg-raised': hex(lightNeutral.raised), '--aion-bg-input': hex(lightNeutral.input), '--aion-bg-hover': hex(lightNeutral.hover),
+    '--aion-border-hairline': hex(lightNeutral.hairline), '--aion-border-divider': hex(lightNeutral.divider),
+  };
 
 export const obsidianColors = (scheme: Scheme): Record<string, string> => {
   const colors = editorColors(scheme);

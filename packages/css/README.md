@@ -70,7 +70,13 @@ text. `--aion-<accent>-subtle` is for badges and alerts.
 `--aion-border-hairline` and `--aion-border-divider` are see-through, so a line looks equally strong on
 every surface. They only separate. For the edge of a field or button, use `--aion-border-ui`.
 
-Surfaces stay monotonic in both schemes: `page`, `surface`, `raised`, `input`, `hover`.
+| Surface | Use it for | Against the page, Dark | Light |
+|---|---|---|---|
+| `page` | The page | | |
+| `surface` | A sidebar, band or code block | a little lighter | a little darker |
+| `raised` | A card, menu or dialog | lighter | lighter |
+| `input` | A field or plain button | lighter still | lighter still |
+| `hover` | A hovered row or button | the lightest | darker |
 
 ## Buttons and fields
 

@@ -19,6 +19,8 @@ the versions follow Semantic Versioning.
 - CSS: a plain `<button>` is neutral. **Add `data-variant="primary"` to keep a gold one.**
 - CSS: hairlines and dividers are softer and equally strong on every surface. They are now see-through.
 - CSS: Dark tints for badges and alerts are greyer, so gold and copper no longer look brown.
+- CSS: Aion Light cards and fields are lighter than the page, where they used to be darker. Hover is
+  lighter too. Aion Light in editors, Obsidian and terminals is unchanged.
 - CSS: `<mark>` is dark text on gold.
 - CSS: a section with its own `data-theme` gets that scheme's background and text colour. Give it
   `background: none` if it should stay see-through.

@@ -14,7 +14,7 @@ import {
 import { status, statusLight } from './status.js';
 import { BOUNDARY_PAIRS, BOUNDARY_PAIRS_LIGHT, bg, bgLight, border, borderLight } from './semantic.js';
 import { LIGHT_SHIPPED, readingForegrounds, readingStates } from './states.js';
-import { webPrimaryHover, webSelected, webSubtle } from './web.js';
+import { webLightSurface, webPrimaryHover, webSelected, webSubtle } from './web.js';
 import { RIVALS, contrastHex, measure, surfaceOrder } from './rivals.js';
 
 export type CheckState = 'pass' | 'fail' | 'exempt' | 'info';
@@ -260,7 +260,7 @@ export function checks(): Check[] {
       onFill: accentScale('gold').onFill,
     },
     light: {
-      surfaces: { page: lightNeutral.page, surface: lightNeutral.surface, raised: lightNeutral.raised },
+      surfaces: { page: lightNeutral.page, surface: lightNeutral.surface, raised: webLightSurface.raised },
       text: {
         primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary,
         gold: lightAccentScale('gold').solid, link: lightAccentScale('blue').solid,

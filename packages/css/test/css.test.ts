@@ -145,15 +145,16 @@ test('the Tailwind theme maps every colour variable except the overlays', () => 
   }
 });
 
-test('surfaces stay monotonic in both schemes', () => {
-  const order = ['page', 'surface', 'raised', 'input', 'hover'];
+test('a card and a field sit above the page in both schemes, and hover shows on each', () => {
   const lightness = (variables: Record<string, string>, name: string): number =>
     hexToOklch(variables[`--aion-bg-${name}`]!)[0];
-  const darkValues = order.map((name) => lightness(dark(), name));
-  const lightValues = order.map((name) => lightness(light(), name));
-  for (let i = 1; i < order.length; i += 1) {
-    expect(darkValues[i]!, `dark ${order[i]}`).toBeGreaterThan(darkValues[i - 1]!);
-    expect(lightValues[i]!, `light ${order[i]}`).toBeLessThan(lightValues[i - 1]!);
+  for (const [name, variables] of [['dark', dark()], ['light', light()]] as const) {
+    expect(lightness(variables, 'raised'), name).toBeGreaterThan(lightness(variables, 'page'));
+    expect(lightness(variables, 'input'), name).toBeGreaterThan(lightness(variables, 'raised'));
+    for (const surface of ['page', 'surface', 'raised', 'input']) {
+      expect(distanceEmitted(hexToOklch(variables['--aion-bg-hover']!), hexToOklch(variables[`--aion-bg-${surface}`]!)), `${name} ${surface}`)
+        .toBeGreaterThanOrEqual(0.02);
+    }
   }
 });
 
