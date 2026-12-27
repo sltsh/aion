@@ -9,7 +9,7 @@
     "build:tokens": "pnpm --filter @sltsh/aion-tokens run build",
     "build": "pnpm -r --sequential --config.enable-pre-post-scripts=false run build",
     "test": "vitest run && pnpm -r --sequential run test",
-    "typecheck": "pnpm run build:tokens && tsc -p tsconfig.json --noEmit && pnpm -r --sequential run typecheck",
+    "typecheck": "pnpm run build:tokens && tsc -p tsconfig.json --noEmit --incremental --tsBuildInfoFile node_modules/.cache/typecheck.tsbuildinfo && pnpm -r --sequential run typecheck",
     "prepare": "pnpm run build:tokens",
     "verify": "pnpm -r run verify",
     "sync:design": "pnpm run build:tokens && node scripts/sync-design.mjs",

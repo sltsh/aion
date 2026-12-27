@@ -28,7 +28,7 @@
     "build:render": "tsc -p tsconfig.render.json && mkdir -p dist/render && cp src/render/editor.css dist/render/editor.css",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit --incremental --tsBuildInfoFile node_modules/.cache/typecheck.tsbuildinfo"
   },
   "dependencies": {
     "@sltsh/aion-tokens": "workspace:*"
