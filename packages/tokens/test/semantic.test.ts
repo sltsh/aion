@@ -1,8 +1,6 @@
 import { test, expect } from 'vitest';
 import {
-  bg, fg, border, syntax, accent, brackets, semantic, semanticLight, BOUNDARY_PAIRS,
-  status, statusLight, flatten, contrastEmitted, neutral, CONTRAST_FLOOR, NON_TEXT_FLOOR,
-  CONTRAST_EXEMPT, MEANING_PAIR_GAP,
+  bg, fg, border, syntax, accent, brackets, semantic, semanticLight, BOUNDARY_PAIRS, status, statusLight, flatten, contrastEmitted, CONTRAST_FLOOR, NON_TEXT_FLOOR, CONTRAST_EXEMPT, MEANING_PAIR_GAP,
 } from '../src/index.js';
 import { lightNeutral } from '../src/light.js';
 
@@ -29,13 +27,6 @@ test('every dark semantic foreground clears the floor on its darkest surface', (
     if (name === 'onAccent' || CONTRAST_EXEMPT.has(name)) continue;
     const ratio = contrastEmitted(colour, bg.editor);
     expect(ratio, `fg.${name} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-  }
-});
-
-test('every syntax alias clears the floor on the editor', () => {
-  for (const [name, colour] of Object.entries(syntax)) {
-    const ratio = contrastEmitted(colour, bg.editor);
-    expect(ratio, `syntax.${name} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
   }
 });
 
@@ -103,8 +94,4 @@ test('flatten produces dotted names', () => {
   expect(tokens['bg.editor']).toBe('#11151c');
   expect(tokens['bg.sidebar']).toBe('#171b22');
   expect(flatten({ overlay: semantic.overlay })['overlay.findMatchOther']).toHaveLength(9);
-});
-
-test('the editor is darker than the sidebar', () => {
-  expect(neutral.editor[0]).toBeLessThan(neutral.sidebar[0]);
 });

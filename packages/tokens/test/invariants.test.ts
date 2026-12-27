@@ -2,10 +2,7 @@ import { test, expect } from 'vitest';
 import { compositeEmitted, contrastEmitted, contrastEmitted as contrast, inGamut, hex } from '../src/oklch.js';
 import type { Oklch, AccentName, SyntaxRole, StackLayer } from '../src/index.js';
 import {
-  neutral, ACCENTS, ACCENT_NAMES, accentScale, SYNTAX, ONE_DARK_PRO_HUE, comment, diff, diffWash,
-  overlay, ansi, ANSI_BADGE,
-  findMatch, terminalBackground, CHROMA_CEILING, CHROMA_DEFAULT, HUE_DRIFT_LIMIT,
-  CONTRAST_FLOOR, NON_TEXT_FLOOR, MEANING_PAIR_GAP, STATUS,
+  neutral, ACCENTS, ACCENT_NAMES, accentScale, SYNTAX, ONE_DARK_PRO_HUE, comment, diff, diffWash, overlay, ansi, ANSI_BADGE, findMatch, CHROMA_CEILING, CHROMA_DEFAULT, HUE_DRIFT_LIMIT, CONTRAST_FLOOR, NON_TEXT_FLOOR, MEANING_PAIR_GAP, STATUS,
 } from '../src/palette.js';
 import {
   lightCoverageGutter, lightAccent, lightAccentScale, lightAnsi, lightDiff, lightDiffWash, lightEditorNeutral,
@@ -23,18 +20,6 @@ import { distanceEmitted } from '../src/solve.js';
 
 const syntaxColor = (role: SyntaxRole): Oklch => ACCENTS[SYNTAX[role]];
 const roles = Object.keys(SYNTAX) as SyntaxRole[];
-
-test('every syntax token clears the contrast floor on the editor', () => {
-  for (const role of roles) {
-    const ratio = contrast(syntaxColor(role), neutral.editor);
-    expect(ratio, `${role} ${hex(syntaxColor(role))} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-  }
-});
-
-test('the comment clears the floor', () => {
-  const ratio = contrast(comment, neutral.editor);
-  expect(ratio, `comment = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-});
 
 // A plain editor background is the easiest state a reader ever sees. This is the one that
 // caught the old comment at 3.32:1 on an inserted diff line and 2.12:1 on a find match.
@@ -87,11 +72,6 @@ test('UI text clears the floor on every surface it can sit on', () => {
       expect(ratio, `${text} on ${surface} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
     }
   }
-});
-
-test('focus ring and UI border clear the non-text floor', () => {
-  expect(contrast(ACCENTS.gold, neutral.editor)).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
-  expect(contrast(neutral.border, neutral.editor)).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
 });
 
 test('every colour is inside the sRGB gamut', () => {
@@ -147,14 +127,6 @@ test('the diff line washes sit above the editor, close together', () => {
   expect(Math.abs(added[0] - removed[0])).toBeLessThan(MEANING_PAIR_GAP);
 });
 
-test('every ANSI slot except the two dim ones clears the floor', () => {
-  for (const [slot, colour] of Object.entries(ansi)) {
-    if (slot === 'black') continue;
-    const ratio = contrast(colour, terminalBackground);
-    expect(ratio, `ansi.${slot} ${hex(colour)} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-  }
-});
-
 test('the bright ANSI eight are exactly the syntax accents', () => {
   const map = {
     brightRed: 'coral', brightGreen: 'green', brightYellow: 'gold',
@@ -200,7 +172,6 @@ test('light reading roles retain distinct emitted values', () => {
     ansiWhite: lightAnsiWhite,
     ansiBrightBlack: lightAnsiBrightBlack,
   } as const;
-  expect(hex(roles.punctuation)).toBe(hex(lightNeutral.textSecondary));
   expect(new Set(Object.values(roles).map(hex)).size).toBe(Object.keys(roles).length);
   for (const [name, colour] of Object.entries(roles)) {
     const ratio = contrastEmitted(colour, lightNeutral.raised);

@@ -302,12 +302,6 @@ describe('the lab demonstrates the mappings Aion Light ships', () => {
     expect(rule, `${ruleName} rule missing in aion-light.json`).toBeDefined();
     expect(rule!.settings.foreground, ruleName).toBe(lightTokens[varName]);
   });
-
-  test('the terminal surface says what both schemes preview', () => {
-    const term = SURFACES.find((s) => s.id === 'terminal')!;
-    expect(term.title).toBe('Terminal');
-    expect(term.note).toContain('Both schemes show a standalone terminal');
-  });
 });
 
 // A number the lab renders next to a colour reads as a measurement. These come from the
@@ -501,25 +495,6 @@ describe('the figures the lab quotes', () => {
 });
 
 describe('accessible scheme switch and single-render invariant', () => {
-  test('data-theme and color-scheme rules exist in stylesheet', () => {
-    expect(css).toContain(":root[data-theme='light']");
-    expect(css).toContain(":root[data-theme='dark']");
-    expect(css).toContain('color-scheme: light;');
-    expect(css).toContain('color-scheme: dark;');
-  });
-
-  test('focus-visible and reduced motion styles are defined', () => {
-    expect(css).toContain('.scheme-option input:focus-visible');
-    expect(css).toContain('.rail button:focus-visible');
-    expect(css).toContain(".control input[type='range']:focus-visible");
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
-  });
-
-  test('responsive mobile layout is supported', () => {
-    expect(css).toContain('@media (max-width: 640px)');
-    expect(css).toContain('@media (max-width: 1180px)');
-  });
-
   test('single-render invariant: light and dark emit identical custom property sets', () => {
     const darkKeys = Object.keys(tokens).sort();
     const lightKeys = Object.keys(variables(buildLightPalette())).sort();

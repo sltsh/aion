@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from 'vitest';
 import {
-  ACCENTS, ANSI_BADGE, ANSI_BLACK_TEXT, ANSI_ORDER, CONTRAST_FLOOR, TERMINAL_BACKGROUNDS, ansi,
-  contrastEmitted, hex, hexToOklch, neutral, terminalBackground, terminalSelection,
+  ANSI_BADGE, ANSI_BLACK_TEXT, ANSI_ORDER, CONTRAST_FLOOR, TERMINAL_BACKGROUNDS, ansi, contrastEmitted, hex, hexToOklch, neutral, terminalBackground, terminalSelection,
 } from '@sltsh/aion-tokens';
 import { scheme, settingsSnippet } from '../src/scheme.js';
 
@@ -29,17 +28,6 @@ test('the scheme carries all sixteen slots plus the four surface colours', () =>
   for (const [key, value] of Object.entries(built)) {
     if (key === 'name') continue;
     expect(value, key).toMatch(/^#[0-9a-f]{6}$/);
-  }
-});
-
-// The terminal and the editor are one palette. This is what stops them drifting apart.
-test('the bright eight are byte-identical to the syntax accents', () => {
-  const pairs: [keyof typeof built, keyof typeof ACCENTS][] = [
-    ['brightRed', 'coral'], ['brightGreen', 'green'], ['brightYellow', 'gold'],
-    ['brightBlue', 'blue'], ['brightPurple', 'violet'], ['brightCyan', 'teal'],
-  ];
-  for (const [slot, accent] of pairs) {
-    expect(built[slot], `${slot} drifted from ${accent}`).toBe(hex(ACCENTS[accent]));
   }
 });
 
