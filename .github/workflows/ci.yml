@@ -17,12 +17,14 @@ concurrency:
 
 jobs:
   gate:
-    name: Node ${{ matrix.node }}
+    name: Node ${{ matrix.node }}, ${{ matrix.part }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         node: ['22', '24']
+        # The tests of the tokens package take about as long as all the others together
+        part: [checks, tokens, tests]
     steps:
       - uses: actions/checkout@v4
 
@@ -36,15 +38,23 @@ jobs:
         run: pnpm run build
 
       - name: Typecheck
+        if: matrix.part == 'checks'
         run: pnpm run typecheck
 
       - name: Contrast gate
+        if: matrix.part == 'checks'
         run: pnpm run verify
 
-      - name: Test
-        run: pnpm test
+      - name: Test the tokens package
+        if: matrix.part == 'tokens'
+        run: pnpm --filter @sltsh/aion-tokens run test
+
+      - name: Test everything else
+        if: matrix.part == 'tests'
+        run: pnpm exec vitest run && pnpm -r --sequential --filter '!@sltsh/aion-tokens' run test
 
       - name: Sync DESIGN.md
+        if: matrix.part == 'checks'
         run: pnpm run sync:design
 
       - name: Generated files match the commit
@@ -57,18 +67,18 @@ jobs:
           fi
 
       - name: Package the extension
-        if: matrix.node == '24'
+        if: matrix.part == 'checks' && matrix.node == '24'
         run: pnpm --filter ./packages/vscode run package
 
       - uses: actions/upload-artifact@v4
-        if: matrix.node == '24'
+        if: matrix.part == 'checks' && matrix.node == '24'
         with:
           name: aion-vsix
           path: packages/vscode/*.vsix
           if-no-files-found: error
 
       - uses: actions/upload-pages-artifact@v3
-        if: matrix.node == '24' && github.ref == 'refs/heads/main'
+        if: matrix.part == 'checks' && matrix.node == '24' && github.ref == 'refs/heads/main'
         with:
           path: apps/site/dist
 
