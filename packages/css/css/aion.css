@@ -7,75 +7,94 @@
   --aion-bg-raised: #1e222a;
   --aion-bg-input: #262a32;
   --aion-bg-hover: #2f333b;
+  --aion-bg-selected: #7db2f729;
+  --aion-bg-disabled: #e2e8f30d;
   --aion-fg-primary: #e2e8f3;
   --aion-fg-secondary: #a7acb7;
   --aion-fg-dim: #848993;
   --aion-fg-muted: #757a84;
   --aion-fg-on-accent: #11151c;
-  --aion-border-hairline: #3d414a;
-  --aion-border-divider: #4e535c;
+  --aion-fg-disabled: #5f636d;
+  --aion-border-hairline: #e2e8f317;
+  --aion-border-divider: #e2e8f326;
   --aion-border-ui: #70757e;
   --aion-border-focus: #e4c058;
-  --aion-coral-subtle: #391716;
+  --aion-coral-subtle: #33272c;
   --aion-coral-border: #935553;
+  --aion-coral-text: #ed807e;
   --aion-coral-solid: #ed807e;
   --aion-coral-line: #ed807e;
   --aion-coral-fill: #ed807e;
   --aion-coral-on-fill: #11151c;
-  --aion-copper-subtle: #361b08;
+  --aion-copper-subtle: #322a28;
   --aion-copper-border: #8c5c3e;
+  --aion-copper-text: #ea955f;
   --aion-copper-solid: #ea955f;
   --aion-copper-line: #ea955f;
   --aion-copper-fill: #ea955f;
   --aion-copper-on-fill: #11151c;
-  --aion-gold-subtle: #2d2100;
+  --aion-gold-subtle: #313027;
   --aion-gold-border: #7b672e;
+  --aion-gold-text: #e4c058;
   --aion-gold-solid: #e4c058;
   --aion-gold-line: #e4c058;
   --aion-gold-fill: #e4c058;
   --aion-gold-on-fill: #11151c;
-  --aion-green-subtle: #0e2a13;
+  --aion-green-subtle: #23322e;
   --aion-green-border: #47764e;
+  --aion-green-text: #7bce88;
   --aion-green-solid: #7bce88;
   --aion-green-line: #7bce88;
   --aion-green-fill: #7bce88;
   --aion-green-on-fill: #11151c;
-  --aion-teal-subtle: #002928;
+  --aion-teal-subtle: #1e3237;
   --aion-teal-border: #367572;
+  --aion-teal-text: #59cdc8;
   --aion-teal-solid: #59cdc8;
   --aion-teal-line: #59cdc8;
   --aion-teal-fill: #59cdc8;
   --aion-teal-on-fill: #11151c;
-  --aion-blue-subtle: #122339;
+  --aion-blue-subtle: #232e3d;
   --aion-blue-border: #4d6b91;
+  --aion-blue-text: #7db2f7;
   --aion-blue-solid: #7db2f7;
   --aion-blue-line: #7db2f7;
   --aion-blue-fill: #7db2f7;
   --aion-blue-on-fill: #11151c;
-  --aion-violet-subtle: #291c37;
+  --aion-violet-subtle: #2c2a3c;
   --aion-violet-border: #735d8d;
+  --aion-violet-text: #bd96e9;
   --aion-violet-solid: #bd96e9;
   --aion-violet-line: #bd96e9;
   --aion-violet-fill: #bd96e9;
   --aion-violet-on-fill: #11151c;
+  --aion-gold-fill-hover: #f2cd66;
   --aion-status-success-text: #7bce88;
+  --aion-status-success-fill: #7bce88;
+  --aion-status-success-on-fill: #11151c;
   --aion-status-success-solid: #7bce88;
-  --aion-status-success-subtle: #0e2a13;
+  --aion-status-success-subtle: #23322e;
   --aion-status-success-border: #47764e;
   --aion-status-success-on-solid: #11151c;
   --aion-status-warning-text: #ea955f;
+  --aion-status-warning-fill: #ea955f;
+  --aion-status-warning-on-fill: #11151c;
   --aion-status-warning-solid: #ea955f;
-  --aion-status-warning-subtle: #361b08;
+  --aion-status-warning-subtle: #322a28;
   --aion-status-warning-border: #8c5c3e;
   --aion-status-warning-on-solid: #11151c;
   --aion-status-error-text: #ed807e;
+  --aion-status-error-fill: #ed807e;
+  --aion-status-error-on-fill: #11151c;
   --aion-status-error-solid: #ed807e;
-  --aion-status-error-subtle: #391716;
+  --aion-status-error-subtle: #33272c;
   --aion-status-error-border: #935553;
   --aion-status-error-on-solid: #11151c;
   --aion-status-info-text: #7db2f7;
+  --aion-status-info-fill: #7db2f7;
+  --aion-status-info-on-fill: #11151c;
   --aion-status-info-solid: #7db2f7;
-  --aion-status-info-subtle: #122339;
+  --aion-status-info-subtle: #232e3d;
   --aion-status-info-border: #4d6b91;
   --aion-status-info-on-solid: #11151c;
   --aion-syntax-variable: #ed807e;
@@ -124,73 +143,92 @@
     --aion-bg-raised: #dde0e6;
     --aion-bg-input: #d6d8de;
     --aion-bg-hover: #cccfd4;
+    --aion-bg-selected: #0043a21f;
+    --aion-bg-disabled: #16181c0d;
     --aion-fg-primary: #16181c;
     --aion-fg-secondary: #37393e;
     --aion-fg-dim: #5f6166;
     --aion-fg-muted: #696c71;
     --aion-fg-on-accent: #eceef4;
-    --aion-border-hairline: #c3c6cb;
-    --aion-border-divider: #b3b6bb;
+    --aion-fg-disabled: #8a8c91;
+    --aion-border-hairline: #16181c1c;
+    --aion-border-divider: #16181c2b;
     --aion-border-ui: #76797e;
     --aion-border-focus: #9e7300;
     --aion-coral-subtle: #ffdedc;
     --aion-coral-border: #a36a76;
+    --aion-coral-text: #a40048;
     --aion-coral-solid: #a40048;
     --aion-coral-line: #a40048;
     --aion-coral-fill: #a40048;
     --aion-coral-on-fill: #eceef4;
     --aion-copper-subtle: #ffe0ce;
     --aion-copper-border: #a06e5f;
+    --aion-copper-text: #972c00;
     --aion-copper-solid: #972c00;
     --aion-copper-line: #c95800;
     --aion-copper-fill: #f2883f;
     --aion-copper-on-fill: #16181c;
     --aion-gold-subtle: #f3e6c3;
     --aion-gold-border: #8d7747;
+    --aion-gold-text: #694d00;
     --aion-gold-solid: #694d00;
     --aion-gold-line: #9e7300;
     --aion-gold-fill: #dfb127;
     --aion-gold-on-fill: #16181c;
     --aion-green-subtle: #d2f0d5;
     --aion-green-border: #5e835e;
+    --aion-green-text: #00600e;
     --aion-green-solid: #00600e;
     --aion-green-line: #00600e;
     --aion-green-fill: #00600e;
     --aion-green-on-fill: #eceef4;
     --aion-teal-subtle: #c9f0ed;
     --aion-teal-border: #4d8386;
+    --aion-teal-text: #005559;
     --aion-teal-solid: #005559;
     --aion-teal-line: #01888d;
     --aion-teal-fill: #33c9c5;
     --aion-teal-on-fill: #16181c;
     --aion-blue-subtle: #d7e8ff;
     --aion-blue-border: #647ba0;
+    --aion-blue-text: #0043a2;
     --aion-blue-solid: #0043a2;
     --aion-blue-line: #0043a2;
     --aion-blue-fill: #0043a2;
     --aion-blue-on-fill: #eceef4;
     --aion-violet-subtle: #ede0ff;
     --aion-violet-border: #89719b;
+    --aion-violet-text: #772da0;
     --aion-violet-solid: #772da0;
     --aion-violet-line: #772da0;
     --aion-violet-fill: #772da0;
     --aion-violet-on-fill: #eceef4;
+    --aion-gold-fill-hover: #ecbd3a;
     --aion-status-success-text: #00600e;
+    --aion-status-success-fill: #00600e;
+    --aion-status-success-on-fill: #eceef4;
     --aion-status-success-solid: #00600e;
     --aion-status-success-subtle: #d2f0d5;
     --aion-status-success-border: #5e835e;
     --aion-status-success-on-solid: #eceef4;
     --aion-status-warning-text: #972c00;
+    --aion-status-warning-fill: #f2883f;
+    --aion-status-warning-on-fill: #16181c;
     --aion-status-warning-solid: #f2883f;
     --aion-status-warning-subtle: #ffe0ce;
     --aion-status-warning-border: #a06e5f;
     --aion-status-warning-on-solid: #16181c;
     --aion-status-error-text: #780032;
+    --aion-status-error-fill: #780032;
+    --aion-status-error-on-fill: #eceef4;
     --aion-status-error-solid: #780032;
     --aion-status-error-subtle: #ffdedc;
     --aion-status-error-border: #a36a76;
     --aion-status-error-on-solid: #eceef4;
     --aion-status-info-text: #0043a2;
+    --aion-status-info-fill: #0043a2;
+    --aion-status-info-on-fill: #eceef4;
     --aion-status-info-solid: #0043a2;
     --aion-status-info-subtle: #d7e8ff;
     --aion-status-info-border: #647ba0;
@@ -241,73 +279,92 @@
   --aion-bg-raised: #dde0e6;
   --aion-bg-input: #d6d8de;
   --aion-bg-hover: #cccfd4;
+  --aion-bg-selected: #0043a21f;
+  --aion-bg-disabled: #16181c0d;
   --aion-fg-primary: #16181c;
   --aion-fg-secondary: #37393e;
   --aion-fg-dim: #5f6166;
   --aion-fg-muted: #696c71;
   --aion-fg-on-accent: #eceef4;
-  --aion-border-hairline: #c3c6cb;
-  --aion-border-divider: #b3b6bb;
+  --aion-fg-disabled: #8a8c91;
+  --aion-border-hairline: #16181c1c;
+  --aion-border-divider: #16181c2b;
   --aion-border-ui: #76797e;
   --aion-border-focus: #9e7300;
   --aion-coral-subtle: #ffdedc;
   --aion-coral-border: #a36a76;
+  --aion-coral-text: #a40048;
   --aion-coral-solid: #a40048;
   --aion-coral-line: #a40048;
   --aion-coral-fill: #a40048;
   --aion-coral-on-fill: #eceef4;
   --aion-copper-subtle: #ffe0ce;
   --aion-copper-border: #a06e5f;
+  --aion-copper-text: #972c00;
   --aion-copper-solid: #972c00;
   --aion-copper-line: #c95800;
   --aion-copper-fill: #f2883f;
   --aion-copper-on-fill: #16181c;
   --aion-gold-subtle: #f3e6c3;
   --aion-gold-border: #8d7747;
+  --aion-gold-text: #694d00;
   --aion-gold-solid: #694d00;
   --aion-gold-line: #9e7300;
   --aion-gold-fill: #dfb127;
   --aion-gold-on-fill: #16181c;
   --aion-green-subtle: #d2f0d5;
   --aion-green-border: #5e835e;
+  --aion-green-text: #00600e;
   --aion-green-solid: #00600e;
   --aion-green-line: #00600e;
   --aion-green-fill: #00600e;
   --aion-green-on-fill: #eceef4;
   --aion-teal-subtle: #c9f0ed;
   --aion-teal-border: #4d8386;
+  --aion-teal-text: #005559;
   --aion-teal-solid: #005559;
   --aion-teal-line: #01888d;
   --aion-teal-fill: #33c9c5;
   --aion-teal-on-fill: #16181c;
   --aion-blue-subtle: #d7e8ff;
   --aion-blue-border: #647ba0;
+  --aion-blue-text: #0043a2;
   --aion-blue-solid: #0043a2;
   --aion-blue-line: #0043a2;
   --aion-blue-fill: #0043a2;
   --aion-blue-on-fill: #eceef4;
   --aion-violet-subtle: #ede0ff;
   --aion-violet-border: #89719b;
+  --aion-violet-text: #772da0;
   --aion-violet-solid: #772da0;
   --aion-violet-line: #772da0;
   --aion-violet-fill: #772da0;
   --aion-violet-on-fill: #eceef4;
+  --aion-gold-fill-hover: #ecbd3a;
   --aion-status-success-text: #00600e;
+  --aion-status-success-fill: #00600e;
+  --aion-status-success-on-fill: #eceef4;
   --aion-status-success-solid: #00600e;
   --aion-status-success-subtle: #d2f0d5;
   --aion-status-success-border: #5e835e;
   --aion-status-success-on-solid: #eceef4;
   --aion-status-warning-text: #972c00;
+  --aion-status-warning-fill: #f2883f;
+  --aion-status-warning-on-fill: #16181c;
   --aion-status-warning-solid: #f2883f;
   --aion-status-warning-subtle: #ffe0ce;
   --aion-status-warning-border: #a06e5f;
   --aion-status-warning-on-solid: #16181c;
   --aion-status-error-text: #780032;
+  --aion-status-error-fill: #780032;
+  --aion-status-error-on-fill: #eceef4;
   --aion-status-error-solid: #780032;
   --aion-status-error-subtle: #ffdedc;
   --aion-status-error-border: #a36a76;
   --aion-status-error-on-solid: #eceef4;
   --aion-status-info-text: #0043a2;
+  --aion-status-info-fill: #0043a2;
+  --aion-status-info-on-fill: #eceef4;
   --aion-status-info-solid: #0043a2;
   --aion-status-info-subtle: #d7e8ff;
   --aion-status-info-border: #647ba0;
@@ -357,75 +414,94 @@
   --aion-bg-raised: #1e222a;
   --aion-bg-input: #262a32;
   --aion-bg-hover: #2f333b;
+  --aion-bg-selected: #7db2f729;
+  --aion-bg-disabled: #e2e8f30d;
   --aion-fg-primary: #e2e8f3;
   --aion-fg-secondary: #a7acb7;
   --aion-fg-dim: #848993;
   --aion-fg-muted: #757a84;
   --aion-fg-on-accent: #11151c;
-  --aion-border-hairline: #3d414a;
-  --aion-border-divider: #4e535c;
+  --aion-fg-disabled: #5f636d;
+  --aion-border-hairline: #e2e8f317;
+  --aion-border-divider: #e2e8f326;
   --aion-border-ui: #70757e;
   --aion-border-focus: #e4c058;
-  --aion-coral-subtle: #391716;
+  --aion-coral-subtle: #33272c;
   --aion-coral-border: #935553;
+  --aion-coral-text: #ed807e;
   --aion-coral-solid: #ed807e;
   --aion-coral-line: #ed807e;
   --aion-coral-fill: #ed807e;
   --aion-coral-on-fill: #11151c;
-  --aion-copper-subtle: #361b08;
+  --aion-copper-subtle: #322a28;
   --aion-copper-border: #8c5c3e;
+  --aion-copper-text: #ea955f;
   --aion-copper-solid: #ea955f;
   --aion-copper-line: #ea955f;
   --aion-copper-fill: #ea955f;
   --aion-copper-on-fill: #11151c;
-  --aion-gold-subtle: #2d2100;
+  --aion-gold-subtle: #313027;
   --aion-gold-border: #7b672e;
+  --aion-gold-text: #e4c058;
   --aion-gold-solid: #e4c058;
   --aion-gold-line: #e4c058;
   --aion-gold-fill: #e4c058;
   --aion-gold-on-fill: #11151c;
-  --aion-green-subtle: #0e2a13;
+  --aion-green-subtle: #23322e;
   --aion-green-border: #47764e;
+  --aion-green-text: #7bce88;
   --aion-green-solid: #7bce88;
   --aion-green-line: #7bce88;
   --aion-green-fill: #7bce88;
   --aion-green-on-fill: #11151c;
-  --aion-teal-subtle: #002928;
+  --aion-teal-subtle: #1e3237;
   --aion-teal-border: #367572;
+  --aion-teal-text: #59cdc8;
   --aion-teal-solid: #59cdc8;
   --aion-teal-line: #59cdc8;
   --aion-teal-fill: #59cdc8;
   --aion-teal-on-fill: #11151c;
-  --aion-blue-subtle: #122339;
+  --aion-blue-subtle: #232e3d;
   --aion-blue-border: #4d6b91;
+  --aion-blue-text: #7db2f7;
   --aion-blue-solid: #7db2f7;
   --aion-blue-line: #7db2f7;
   --aion-blue-fill: #7db2f7;
   --aion-blue-on-fill: #11151c;
-  --aion-violet-subtle: #291c37;
+  --aion-violet-subtle: #2c2a3c;
   --aion-violet-border: #735d8d;
+  --aion-violet-text: #bd96e9;
   --aion-violet-solid: #bd96e9;
   --aion-violet-line: #bd96e9;
   --aion-violet-fill: #bd96e9;
   --aion-violet-on-fill: #11151c;
+  --aion-gold-fill-hover: #f2cd66;
   --aion-status-success-text: #7bce88;
+  --aion-status-success-fill: #7bce88;
+  --aion-status-success-on-fill: #11151c;
   --aion-status-success-solid: #7bce88;
-  --aion-status-success-subtle: #0e2a13;
+  --aion-status-success-subtle: #23322e;
   --aion-status-success-border: #47764e;
   --aion-status-success-on-solid: #11151c;
   --aion-status-warning-text: #ea955f;
+  --aion-status-warning-fill: #ea955f;
+  --aion-status-warning-on-fill: #11151c;
   --aion-status-warning-solid: #ea955f;
-  --aion-status-warning-subtle: #361b08;
+  --aion-status-warning-subtle: #322a28;
   --aion-status-warning-border: #8c5c3e;
   --aion-status-warning-on-solid: #11151c;
   --aion-status-error-text: #ed807e;
+  --aion-status-error-fill: #ed807e;
+  --aion-status-error-on-fill: #11151c;
   --aion-status-error-solid: #ed807e;
-  --aion-status-error-subtle: #391716;
+  --aion-status-error-subtle: #33272c;
   --aion-status-error-border: #935553;
   --aion-status-error-on-solid: #11151c;
   --aion-status-info-text: #7db2f7;
+  --aion-status-info-fill: #7db2f7;
+  --aion-status-info-on-fill: #11151c;
   --aion-status-info-solid: #7db2f7;
-  --aion-status-info-subtle: #122339;
+  --aion-status-info-subtle: #232e3d;
   --aion-status-info-border: #4d6b91;
   --aion-status-info-on-solid: #11151c;
   --aion-syntax-variable: #ed807e;
@@ -467,9 +543,14 @@
 }
 
 @layer base {
-  html {
+  html, [data-theme] {
     background-color: var(--aion-bg-page);
     color: var(--aion-fg-primary);
+  }
+}
+
+@layer base {
+  html, [data-theme] {
     accent-color: var(--aion-gold-line);
     caret-color: var(--aion-caret);
   }
@@ -512,8 +593,8 @@
   }
 
   mark {
-    background-color: var(--aion-overlay-find-match);
-    color: var(--aion-fg-primary);
+    background-color: var(--aion-gold-fill);
+    color: var(--aion-gold-on-fill);
   }
 
   blockquote {
@@ -535,17 +616,38 @@
     border: 1px solid var(--aion-border-ui);
   }
 
-  button {
-    background-color: var(--aion-gold-fill);
-    color: var(--aion-gold-on-fill);
-    border: 1px solid transparent;
-  }
-
-  button:hover { background-color: var(--aion-gold-fill); filter: brightness(1.08); }
-
-  button[data-variant="secondary"] {
+  /* A plain button is neutral, because most buttons on a page are tabs, menus and icons.
+     Gold is one action and has to be asked for. The edge moves to dim text on hover: the UI
+     border drops to 2.7:1 there. */
+  button, input:is([type="submit"], [type="button"], [type="reset"]) {
     background-color: var(--aion-bg-input);
     color: var(--aion-fg-primary);
-    border-color: var(--aion-border-ui);
+    border: 1px solid var(--aion-border-ui);
+  }
+
+  :is(button, input:is([type="submit"], [type="button"], [type="reset"])):hover:not(:disabled) {
+    background-color: var(--aion-bg-hover);
+    border-color: var(--aion-fg-dim);
+  }
+
+  :is(button, input)[data-variant="primary"] {
+    background-color: var(--aion-gold-fill);
+    color: var(--aion-gold-on-fill);
+    border-color: transparent;
+  }
+
+  :is(button, input)[data-variant="primary"]:hover:not(:disabled) {
+    background-color: var(--aion-gold-fill-hover);
+    border-color: transparent;
+  }
+
+  :is(input, textarea, select):is([aria-invalid="true"], :user-invalid) {
+    border-color: var(--aion-status-error-text);
+  }
+
+  :is(button, input, textarea, select):disabled {
+    background-color: var(--aion-bg-disabled);
+    color: var(--aion-fg-disabled);
+    border-color: var(--aion-border-hairline);
   }
 }

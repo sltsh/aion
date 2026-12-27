@@ -14,6 +14,7 @@ import {
 import { status, statusLight } from './status.js';
 import { BOUNDARY_PAIRS, BOUNDARY_PAIRS_LIGHT, bg, bgLight, border, borderLight } from './semantic.js';
 import { LIGHT_SHIPPED, readingForegrounds, readingStates } from './states.js';
+import { webPrimaryHover, webSelected, webSubtle } from './web.js';
 import { RIVALS, contrastHex, measure, surfaceOrder } from './rivals.js';
 
 export type CheckState = 'pass' | 'fail' | 'exempt' | 'info';
@@ -245,6 +246,37 @@ export function checks(): Check[] {
     rows.push(build('light', `light.status.${name}.onSolid`, scale.onSolid, `${name}.solid`, scale.solid, CONTRAST_FLOOR));
     rows.push(build('light', `light.status.${name}.border`, scale.border, 'page', lightNeutral.page, NON_TEXT_FLOOR));
     rows.push(build('light', `light.status.${name}.border`, scale.border, 'input', lightNeutral.input, NON_TEXT_FLOOR));
+  }
+
+  // The web layer: accent and body text on its own tints, selected row and button hover.
+  for (const name of ACCENT_NAMES) {
+    rows.push(build('web', `${name}.solid`, ACCENTS[name], `web.${name}.subtle`, webSubtle[name], CONTRAST_FLOOR));
+    rows.push(build('web', 'secondary text', neutral.textSecondary, `web.${name}.subtle`, webSubtle[name], CONTRAST_FLOOR));
+  }
+  const web = {
+    dark: {
+      surfaces: { page: neutral.editor, surface: neutral.terminal, raised: neutral.widget },
+      text: { primary: neutral.textPrimary, secondary: neutral.textSecondary, gold: ACCENTS.gold, link: ACCENTS.blue },
+      onFill: accentScale('gold').onFill,
+    },
+    light: {
+      surfaces: { page: lightNeutral.page, surface: lightNeutral.surface, raised: lightNeutral.raised },
+      text: {
+        primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary,
+        gold: lightAccentScale('gold').solid, link: lightAccentScale('blue').solid,
+      },
+      onFill: lightAccentScale('gold').onFill,
+    },
+  } as const;
+  for (const mode of ['dark', 'light'] as const) {
+    const { surfaces, text, onFill } = web[mode];
+    for (const [surface, under] of Object.entries(surfaces)) {
+      const selected = compositeEmitted(webSelected[mode].color, webSelected[mode].alpha, under);
+      for (const [role, colour] of Object.entries(text)) {
+        rows.push(build('web', `${mode} ${role} text`, colour, `selected on ${surface}`, selected, CONTRAST_FLOOR));
+      }
+    }
+    rows.push(build('web', `${mode} text on primary hover`, onFill, 'primary hover', webPrimaryHover[mode], CONTRAST_FLOOR));
   }
 
   return rows;

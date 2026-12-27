@@ -1,7 +1,7 @@
 import { dark, light } from '@sltsh/aion-css';
 import type { Variables } from '@sltsh/aion-css';
 import {
-  compositeEmitted, hex, hexToOklch, lightNeutral, neutral, obsidianCodeBackground, obsidianHoverEdge, obsidianLightActiveRow,
+  accentScale, compositeEmitted, hex, hexToOklch, lightNeutral, neutral, obsidianCodeBackground, obsidianHoverEdge, obsidianLightActiveRow,
   obsidianLightHighlight, obsidianLightLink, obsidianLightSelection, obsidianPink,
 } from '@sltsh/aion-tokens';
 
@@ -40,8 +40,17 @@ const tagColors = (colors: Variables): Record<string, string> => ({
   '--tag-background-hover': value(colors, 'blue-subtle'),
 });
 
+// The web layer softens its lines and tints. Obsidian is an editor and keeps the editor's.
+const editorColors = (scheme: Scheme): Variables => scheme === 'dark'
+  ? {
+    ...dark(),
+    '--aion-border-hairline': hex(neutral.hairline), '--aion-border-divider': hex(neutral.divider),
+    '--aion-gold-subtle': hex(accentScale('gold').subtle), '--aion-blue-subtle': hex(accentScale('blue').subtle),
+  }
+  : { ...light(), '--aion-border-hairline': hex(lightNeutral.hairline), '--aion-border-divider': hex(lightNeutral.divider) };
+
 export const obsidianColors = (scheme: Scheme): Record<string, string> => {
-  const colors = scheme === 'dark' ? dark() : light();
+  const colors = editorColors(scheme);
   const c = (name: string): string => value(colors, name);
   const sidebar = scheme === 'dark' ? hex(neutral.sidebar) : hex(lightNeutral.surface);
   const [accentHue, accentSaturation, accentLightness] = hslChannels(c('gold-solid'));
@@ -182,7 +191,7 @@ const block = (selector: string, scheme: Scheme): string =>
 
 // Obsidian's .is-mobile.theme-dark sets --tag-background and outranks .theme-dark.
 const mobileTags = (scheme: Scheme): string =>
-  `.is-mobile.theme-${scheme} {\n${declarations(tagColors(scheme === 'dark' ? dark() : light()))}\n}`;
+  `.is-mobile.theme-${scheme} {\n${declarations(tagColors(editorColors(scheme)))}\n}`;
 
 // Obsidian writes a chosen accent as inline variables on the body. These rules must not outrank it.
 const CHOSEN_ACCENT = '[style*="--accent-h"]';

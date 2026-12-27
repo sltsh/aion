@@ -2,9 +2,10 @@ import {
   ACCENTS, ACCENT_NAMES, ANSI_ORDER, SYNTAX, accentScale, ansi, comment, cursor, dimText, diff, diffWash,
   findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightCursor, lightDimText,
   lightNeutral,
-  neutral, overlay, status, statusLight,
+  neutral, overlay, status, statusLight, STATUS,
+  webDisabledFill, webDisabledText, webDivider, webHairline, webPrimaryHover, webSelected, webSubtle,
 } from '@sltsh/aion-tokens';
-import type { AccentName, AccentScale, Oklch, SyntaxRole } from '@sltsh/aion-tokens';
+import type { AccentName, AccentScale, Oklch, Overlay, SyntaxRole } from '@sltsh/aion-tokens';
 
 export type Variables = Record<string, string>;
 
@@ -21,28 +22,49 @@ const LIGHT_SURFACE: Record<string, Oklch> = {
   input: lightNeutral.input, hover: lightNeutral.hover,
 };
 
+const wash = ({ color, alpha }: Overlay): string => hexAlpha(color, alpha);
+
+const webAccentScale = (name: AccentName): AccentScale => ({ ...accentScale(name), subtle: webSubtle[name] });
+
+const webStatus: typeof status = {
+  success: { ...status.success, subtle: webSubtle[STATUS.success] },
+  warning: { ...status.warning, subtle: webSubtle[STATUS.warning] },
+  error: { ...status.error, subtle: webSubtle[STATUS.error] },
+  info: { ...status.info, subtle: webSubtle[STATUS.info] },
+};
+
 const scheme = (
+  mode: 'dark' | 'light',
   surfaces: Record<string, Oklch>,
   text: { primary: Oklch; secondary: Oklch; dim: Oklch; muted: Oklch; onAccent: Oklch },
-  borders: { hairline: Oklch; divider: Oklch; ui: Oklch; focus: Oklch },
+  borders: { ui: Oklch; focus: Oklch },
   accent: (name: AccentName) => AccentScale,
   statuses: typeof status,
 ): Variables => {
   const out: Variables = {};
   for (const [name, colour] of Object.entries(surfaces)) out[`--aion-bg-${name}`] = hex(colour);
+  out['--aion-bg-selected'] = wash(webSelected[mode]);
+  out['--aion-bg-disabled'] = wash(webDisabledFill[mode]);
   for (const [name, colour] of Object.entries(text)) out[`--aion-fg-${kebab(name)}`] = hex(colour);
+  out['--aion-fg-disabled'] = hex(webDisabledText[mode]);
+  out['--aion-border-hairline'] = wash(webHairline[mode]);
+  out['--aion-border-divider'] = wash(webDivider[mode]);
   for (const [name, colour] of Object.entries(borders)) out[`--aion-border-${name}`] = hex(colour);
   for (const name of ACCENT_NAMES) {
     const scale = accent(name);
     out[`--aion-${name}-subtle`] = hex(scale.subtle);
     out[`--aion-${name}-border`] = hex(scale.border);
+    out[`--aion-${name}-text`] = hex(scale.solid);
     out[`--aion-${name}-solid`] = hex(scale.solid);
     out[`--aion-${name}-line`] = hex(scale.line);
     out[`--aion-${name}-fill`] = hex(scale.fill);
     out[`--aion-${name}-on-fill`] = hex(scale.onFill);
   }
+  out['--aion-gold-fill-hover'] = hex(webPrimaryHover[mode]);
   for (const [name, scale] of Object.entries(statuses)) {
     out[`--aion-status-${name}-text`] = hex(scale.text);
+    out[`--aion-status-${name}-fill`] = hex(scale.solid);
+    out[`--aion-status-${name}-on-fill`] = hex(scale.onSolid);
     out[`--aion-status-${name}-solid`] = hex(scale.solid);
     out[`--aion-status-${name}-subtle`] = hex(scale.subtle);
     out[`--aion-status-${name}-border`] = hex(scale.border);
@@ -61,11 +83,12 @@ const syntax = (colour: (role: SyntaxRole) => Oklch, commentColour: Oklch, punct
 
 export const dark = (): Variables => ({
   ...scheme(
+    'dark',
     DARK_SURFACE,
     { primary: neutral.textPrimary, secondary: neutral.textSecondary, dim: dimText, muted: neutral.muted, onAccent: neutral.editor },
-    { hairline: neutral.hairline, divider: neutral.divider, ui: neutral.border, focus: ACCENTS.gold },
-    accentScale,
-    status,
+    { ui: neutral.border, focus: ACCENTS.gold },
+    webAccentScale,
+    webStatus,
   ),
   ...syntax((role) => ACCENTS[SYNTAX[role]], comment, neutral.textSecondary),
   '--aion-fg-link': hex(ACCENTS.blue),
@@ -82,9 +105,10 @@ export const dark = (): Variables => ({
 
 export const light = (): Variables => ({
   ...scheme(
+    'light',
     LIGHT_SURFACE,
     { primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary, dim: lightDimText, muted: lightNeutral.muted, onAccent: lightNeutral.page },
-    { hairline: lightNeutral.hairline, divider: lightNeutral.divider, ui: lightNeutral.border, focus: lightAccentScale('gold').line },
+    { ui: lightNeutral.border, focus: lightAccentScale('gold').line },
     lightAccentScale,
     statusLight,
   ),

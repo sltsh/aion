@@ -73,7 +73,7 @@ ANSI slots are measured separately on the light panel and its terminal selection
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12647 |
+| Rows measured | 12687 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |
@@ -1085,6 +1085,19 @@ foreground and is gated on both the light panel and the opaque terminal selectio
 scheme's `ANSI_BLACK_TEXT` background guarantee does not carry over: the light white slots
 cannot clear 4.5:1 on both a pale panel and a conventional dark slot-0 background.
 The light claim is therefore foreground-only for slot 0.
+
+### The web layer
+
+`packages/tokens/src/web.ts` changes four things for `@sltsh/aion-css`. An editor and a web page use
+lines and tints differently, so the editor themes keep the values above.
+
+- **Lines are an alpha of the text colour.** An editor draws one line between two bars; a page rules
+  every card and row. The hairline lands near 1.25:1 and the divider near 1.45:1 on every surface.
+  Control edges keep `border` and its 3:1.
+- **A Dark tint is the accent laid over a neutral.** A dark yellow is brown whatever its hue, so gold
+  and copper cannot be darkened in place.
+- **The selected row is a blue wash**, because the hover step is neutral and the two have to differ.
+- **Disabled text sits near 2.5:1.** It is exempt from the floor, and a test holds it between 2.2 and 3.
 
 ## 12. Naming
 

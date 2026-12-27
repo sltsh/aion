@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { formatHex } from 'culori';
 import {
-  CONTRAST_FLOOR, NON_TEXT_FLOOR, compositeEmitted, contrastEmitted, hex,
+  accentScale, CONTRAST_FLOOR, NON_TEXT_FLOOR, compositeEmitted, contrastEmitted, hex,
   distanceEmitted, hexToOklch, lightNeutral, obsidianCodeBackground, obsidianLightActiveRow,
   obsidianLightHighlight, obsidianLightLink, obsidianLightSelection,
 } from '@sltsh/aion-tokens';
@@ -348,7 +348,8 @@ test.each(['dark', 'light'] as const)('%s tags are blue pills that brighten on h
   const c = obsidianColors(scheme);
   const palette = scheme === 'dark' ? dark() : light();
   expect(c['--tag-color']).toBe(palette['--aion-blue-solid']);
-  expect(c['--tag-background']).toBe(palette['--aion-blue-subtle']);
+  // Dark keeps the editor's tint: the web layer's is greyer.
+  expect(c['--tag-background']).toBe(scheme === 'dark' ? hex(accentScale('blue').subtle) : palette['--aion-blue-subtle']);
   expect(c['--tag-color-hover']).toBe('var(--text-normal)');
   expect(c['--tag-background-hover']).toBe(c['--tag-background']);
   for (const [foreground, background] of [

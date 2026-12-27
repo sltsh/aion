@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from 'vitest';
 import {
-  CONTRAST_FLOOR, NON_TEXT_FLOOR, compositeEmitted, contrastEmitted, hexToOklch,
+  ACCENT_NAMES, CONTRAST_FLOOR, NON_TEXT_FLOOR, compositeEmitted, contrastEmitted, distanceEmitted, hexToOklch,
 } from '@sltsh/aion-tokens';
 import type { Oklch } from '@sltsh/aion-tokens';
 import { dark, light } from '../src/variables.js';
@@ -10,6 +10,7 @@ const read = (name: string): string =>
   readFileSync(new URL(`../css/${name}`, import.meta.url), 'utf8');
 
 const sheet = read('aion.css');
+const vars = read('aion.vars.css');
 const tailwind = read('aion.theme.css');
 const opaque = (value: string): boolean => value.length === 7;
 
@@ -41,7 +42,7 @@ test('the committed stylesheet contains every generated variable', () => {
 });
 
 test('the base layer styles a page that sets no colours of its own', () => {
-  for (const selector of ['html {', 'body {', '::selection', '::placeholder', ':focus-visible', 'a {', 'pre {', 'input, textarea, select {', 'button {']) {
+  for (const selector of ['html, [data-theme] {', 'body {', '::selection', '::placeholder', ':focus-visible', 'a {', 'pre {', 'input, textarea, select {', 'button, input:is(']) {
     expect(sheet, selector).toContain(selector);
   }
   expect(sheet).toContain('background-color: var(--aion-bg-page)');
@@ -71,7 +72,7 @@ test('every element rule is inside the base cascade layer', () => {
   const base = sheet.slice(sheet.indexOf('@layer base {'));
   const outside = sheet.slice(0, sheet.indexOf('@layer base {'));
   expect(base, 'the base layer is not emitted').toContain('@layer base {');
-  for (const selector of ['html', 'body', '::selection', 'input, textarea, select', 'button']) {
+  for (const selector of ['html, [data-theme]', 'body', '::selection', 'input, textarea, select']) {
     expect(base, selector).toContain(`${selector} {`);
   }
   // Only the four scheme blocks may sit outside a layer, and they define variables alone.
@@ -117,8 +118,10 @@ test('blue frames a quote and gold marks a hovered link, readable on every page 
   }
 });
 
+const PLAIN_BUTTON = 'button, input:is([type="submit"], [type="button"], [type="reset"])';
+
 test('the control rules use a functional border and clear the non-text floor', () => {
-  for (const selector of ['input, textarea, select', 'button[data-variant="secondary"]']) {
+  for (const selector of ['input, textarea, select', PLAIN_BUTTON]) {
     expect(rule(selector), selector).toContain('var(--aion-border-ui)');
   }
   for (const [name, variables] of [['dark', dark()], ['light', light()]] as const) {
@@ -160,7 +163,7 @@ test('text and syntax clear the floor on the page in both schemes', () => {
     const text = Object.entries(variables).filter(([key]) =>
       key.startsWith('--aion-fg-') || key.startsWith('--aion-syntax-'));
     for (const [key, value] of text) {
-      if (key === '--aion-fg-on-accent' || key === '--aion-fg-muted') continue;
+      if (key === '--aion-fg-on-accent' || key === '--aion-fg-muted' || key === '--aion-fg-disabled') continue;
       const ratio = contrastEmitted(hexToOklch(value), page);
       expect(ratio, `${name} ${key} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
     }
@@ -211,4 +214,105 @@ test('the package root export emits the same names in both schemes', async () =>
   const lightKeys = Object.keys(entry.light()).sort();
   expect(darkKeys).toEqual(lightKeys);
   expect(darkKeys.length).toBeGreaterThan(0);
+});
+
+const SCHEMES = [['dark', dark()], ['light', light()]] as const;
+const DEPTH = ['page', 'surface', 'raised'] as const;
+
+test('the variables file holds the schemes and the page colours, and no other element rule', () => {
+  expect(sheet.startsWith(vars)).toBe(true);
+  const layered = vars.slice(vars.indexOf('@layer base {'));
+  expect([...layered.matchAll(/^  (\S[^{\n]*) \{/gm)].map((m) => m[1])).toEqual(['html, [data-theme]']);
+});
+
+test('gold is a button that asks for it', () => {
+  expect(rule(PLAIN_BUTTON)).not.toContain('gold');
+  expect(rule(':is(button, input)[data-variant="primary"]')).toContain('var(--aion-gold-fill)');
+  expect(sheet).not.toContain('filter:');
+});
+
+test('a hovered button keeps an edge above the non-text floor', () => {
+  expect(rule(`:is(${PLAIN_BUTTON}):hover:not(:disabled)`)).toContain('border-color: var(--aion-fg-dim)');
+  for (const [name, variables] of SCHEMES) {
+    const ratio = contrastEmitted(hexToOklch(variables['--aion-fg-dim']!), hexToOklch(variables['--aion-bg-hover']!));
+    expect(ratio, name).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+  }
+});
+
+test('an invalid field has an edge above the non-text floor and unlike a valid one', () => {
+  expect(rule(':is(input, textarea, select):is([aria-invalid="true"], :user-invalid)')).toContain('var(--aion-status-error-text)');
+  for (const [name, variables] of SCHEMES) {
+    const edge = hexToOklch(variables['--aion-status-error-text']!);
+    for (const surface of ['input', ...DEPTH]) {
+      expect(contrastEmitted(edge, hexToOklch(variables[`--aion-bg-${surface}`]!)), `${name} ${surface}`).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+    }
+    expect(distanceEmitted(edge, hexToOklch(variables['--aion-border-ui']!)), name).toBeGreaterThan(0.1);
+  }
+});
+
+// Disabled text is exempt from the contrast floor. It still has to be legible, and duller than live text.
+test('a disabled control is legible and clearly duller than a live one', () => {
+  for (const [name, variables] of SCHEMES) {
+    for (const surface of DEPTH) {
+      const fill = over(variables['--aion-bg-disabled']!, hexToOklch(variables[`--aion-bg-${surface}`]!));
+      const ratio = contrastEmitted(hexToOklch(variables['--aion-fg-disabled']!), fill);
+      expect(ratio, `${name} ${surface}`).toBeGreaterThan(2.2);
+      expect(ratio, `${name} ${surface}`).toBeLessThan(3);
+    }
+  }
+});
+
+test('a line keeps one quiet strength on every surface, and the divider is the stronger', () => {
+  for (const [name, variables] of SCHEMES) {
+    for (const surface of SURFACES) {
+      const under = hexToOklch(variables[`--aion-bg-${surface}`]!);
+      const [hairline, divider] = ['hairline', 'divider'].map((line) =>
+        contrastEmitted(over(variables[`--aion-border-${line}`]!, under), under)) as [number, number];
+      expect(hairline, `${name} hairline on ${surface}`).toBeGreaterThan(1.2);
+      expect(hairline, `${name} hairline on ${surface}`).toBeLessThan(1.35);
+      expect(divider, `${name} divider on ${surface}`).toBeGreaterThan(hairline + 0.1);
+      expect(divider, `${name} divider on ${surface}`).toBeLessThan(1.6);
+    }
+  }
+});
+
+test('a selected row shows on its surface and apart from a hovered one', () => {
+  for (const [name, variables] of SCHEMES) {
+    for (const surface of DEPTH) {
+      const under = hexToOklch(variables[`--aion-bg-${surface}`]!);
+      const selected = over(variables['--aion-bg-selected']!, under);
+      expect(distanceEmitted(selected, under), `${name} ${surface}`).toBeGreaterThanOrEqual(0.03);
+      expect(distanceEmitted(selected, hexToOklch(variables['--aion-bg-hover']!)), `${name} ${surface}`).toBeGreaterThanOrEqual(0.02);
+    }
+  }
+});
+
+test('a dark tint shows on every surface and is a grey rather than a brown', () => {
+  const variables = dark();
+  for (const accent of ACCENT_NAMES) {
+    const tint = hexToOklch(variables[`--aion-${accent}-subtle`]!);
+    for (const surface of DEPTH) {
+      expect(distanceEmitted(tint, hexToOklch(variables[`--aion-bg-${surface}`]!)), `${accent} ${surface}`).toBeGreaterThanOrEqual(0.03);
+    }
+    if (accent === 'gold' || accent === 'copper') expect(tint[1], accent).toBeLessThan(0.02);
+  }
+});
+
+test('the text and fill names carry the values of the names they replace', () => {
+  for (const [, variables] of SCHEMES) {
+    for (const accent of ACCENT_NAMES) expect(variables[`--aion-${accent}-text`]).toBe(variables[`--aion-${accent}-solid`]);
+    for (const level of ['success', 'warning', 'error', 'info']) {
+      expect(variables[`--aion-status-${level}-fill`]).toBe(variables[`--aion-status-${level}-solid`]);
+      expect(variables[`--aion-status-${level}-on-fill`]).toBe(variables[`--aion-status-${level}-on-solid`]);
+    }
+  }
+});
+
+test('every fill carries its own label above the floor', () => {
+  for (const [name, variables] of SCHEMES) {
+    for (const key of [...ACCENT_NAMES, 'status-success', 'status-warning', 'status-error', 'status-info']) {
+      const ratio = contrastEmitted(hexToOklch(variables[`--aion-${key}-on-fill`]!), hexToOklch(variables[`--aion-${key}-fill`]!));
+      expect(ratio, `${name} ${key}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+    }
+  }
 });

@@ -107,8 +107,8 @@ bat cache --build`], ['Add this to your bat config.', `--theme-dark="aion"
   { id: 'css', name: 'CSS', kind: 'Your own site', picture: 'css', words: 'variables website html', store: { label: 'Open on npm', href: NPM }, guide: CSS_GUIDE, steps: [['Add the package.', PACKAGE], ['Import it in your stylesheet.', '@import "@sltsh/aion-css/aion.css";']] },
   {
     id: 'tailwind', name: 'Tailwind', kind: 'Your own site', picture: 'css', store: { label: 'Open on npm', href: NPM }, guide: `${CSS_GUIDE}#tailwind`,
-    steps: [['Add the package.', PACKAGE], ['Import it after Tailwind.', `@import "tailwindcss";
-@import "@sltsh/aion-css/aion.css";
+    steps: [['Add the package. The variables file is in versions after 1.8.0.', PACKAGE], ['Import it after Tailwind.', `@import "tailwindcss";
+@import "@sltsh/aion-css/aion.vars.css";
 @import "@sltsh/aion-css/aion.theme.css";`]],
   },
   {

@@ -10,6 +10,7 @@
       "default": "./dist/variables.js"
     },
     "./aion.css": "./css/aion.css",
+    "./aion.vars.css": "./css/aion.vars.css",
     "./aion.theme.css": "./css/aion.theme.css",
     "./shiki/aion.json": {
       "types": "./shiki.d.ts",

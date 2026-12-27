@@ -5,6 +5,29 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- CSS: `aion.vars.css` has the colours without the rules for plain HTML. Use it with Tailwind or a
+  component library.
+- CSS: `--aion-bg-selected` for a selected row or menu item, `--aion-bg-disabled` and
+  `--aion-fg-disabled` for a disabled control, and `--aion-gold-fill-hover`.
+- CSS: `--aion-<accent>-text`, `--aion-status-<status>-fill` and `-on-fill` say what each colour is for.
+  The `solid` names still work.
+
+### Changed
+
+- CSS: a plain `<button>` is neutral. **Add `data-variant="primary"` to keep a gold one.**
+- CSS: hairlines and dividers are softer and equally strong on every surface. They are now see-through.
+- CSS: Dark tints for badges and alerts are greyer, so gold and copper no longer look brown.
+- CSS: `<mark>` is dark text on gold.
+- CSS: a section with its own `data-theme` gets that scheme's background and text colour. Give it
+  `background: none` if it should stay see-through.
+
+### Fixed
+
+- CSS: disabled buttons and fields, and invalid fields, look different from normal ones.
+- CSS: a button no longer brightens its text on hover, or the background you gave it.
+
 ## 1.8.0
 
 ### Added
