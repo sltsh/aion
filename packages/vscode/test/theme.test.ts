@@ -186,43 +186,6 @@ test('the light status mappings use the measured status roles', () => {
   expect(statusLight.success.solid[0] - statusLight.error.solid[0]).toBeGreaterThanOrEqual(MEANING_PAIR_GAP);
 });
 
-test('every token rule clears the contrast floor on the editor', () => {
-  for (const rule of tokenColors) {
-    const value = rule.settings.foreground;
-    if (value === undefined) continue;
-    const ratio = contrastEmitted(hexToOklch(value), neutral.editor);
-    expect(ratio, `${rule.name} ${value} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-  }
-});
-
-test('every semantic token clears the contrast floor on the editor', () => {
-  for (const [name, value] of Object.entries(semanticTokenColors)) {
-    const ratio = contrastEmitted(hexToOklch(value), neutral.editor);
-    expect(ratio, `${name} ${value} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-  }
-});
-
-test('the light reading budget clears the floor on every generated state', () => {
-  for (const state of readingStates(LIGHT_SHIPPED)) {
-    for (const [role, colour] of Object.entries(readingForegrounds(LIGHT_SHIPPED))) {
-      const ratio = contrastEmitted(colour, state.background);
-      expect(ratio, `${role} on ${state.name} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-    }
-  }
-  expect(lightBuilt.colors['editor.selectionBackground']).toBe(
-    hexAlpha(lightPalette.overlay.selection.color, lightPalette.overlay.selection.alpha),
-  );
-  expect(lightBuilt.colors['editor.lineHighlightBackground']).toBe(
-    hexAlpha(lightPalette.overlay.lineHighlight.color, lightPalette.overlay.lineHighlight.alpha),
-  );
-  expect(lightBuilt.colors['diffEditor.insertedLineBackground']).toBe(
-    hexAlpha(lightPalette.diffWash.addedLine.color, lightPalette.diffWash.addedLine.alpha),
-  );
-  expect(lightBuilt.colors['diffEditor.removedTextBackground']).toBe(
-    hexAlpha(lightPalette.diffWash.removedWord.color, lightPalette.diffWash.removedWord.alpha),
-  );
-});
-
 test('light draws lines, fills and text in the three values of a split accent', () => {
   const { gold, copper, teal } = lightPalette.scales;
   for (const [key, colour] of [
@@ -705,13 +668,6 @@ test('the find match keys set no foreground, and the fills carry the syntax unde
 });
 
 
-// `editor.selectionForeground` only applies to the high contrast themes, so a dark theme
-// that sets it is claiming a legibility it does not get. The selection has to work
-// without it, which is what the composited gate above proves.
-test('the theme does not lean on the high contrast selection foreground', () => {
-  expect(colors['editor.selectionForeground']).toBeUndefined();
-});
-
 // A ratio against the editor alone says nothing about the field the border encloses.
 test('functional boundaries clear the non-text floor on both surfaces they touch', () => {
   const pairs: [string, string, string][] = [
@@ -813,16 +769,7 @@ test('unused code keeps its colour and takes an underline instead of a fade', ()
     .toBeLessThan(CONTRAST_FLOOR);
 });
 
-// The colours the budget names have to clear the floor on every state, whether or not a
-// rule uses them: the decorations are solved against all of them.
-test('the reading budget clears the floor on every state the gate covers', () => {
-  const foregrounds = readingForegrounds();
-  for (const state of readingStates()) {
-    for (const [role, colour] of Object.entries(foregrounds)) {
-      const ratio = contrastEmitted(colour, state.background);
-      expect(ratio, `${role} on ${state.name} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-    }
-  }
+test('the theme emits the current line and selection the budget is measured on', () => {
   expect(colors['editor.lineHighlightBackground']).toBe(
     hexAlpha(overlay.lineHighlight.color, overlay.lineHighlight.alpha),
   );

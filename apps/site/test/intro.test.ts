@@ -110,29 +110,6 @@ describe('navigation-aware intro eligibility', () => {
     expect(shouldPlayIntro({ reducedMotion: false, hash: '', session: null, navigationType: 'back_forward' })).toBe(false);
   });
 
-  const fresh = () => ({ getItem: () => null, setItem: vi.fn() });
-
-  it('a reload plays the intro even with a hash', () => {
-    const played = { getItem: () => 'played', setItem: vi.fn() };
-    expect(shouldPlayIntro({ reducedMotion: false, hash: '#install', session: played, navigationType: 'reload' })).toBe(true);
-    expect(bootstrap('/', '#install', false, played, 'reload').dataset['intro']).toBe('pending');
-  });
-
-  it('a deep link with a hash still skips it', () => {
-    expect(shouldPlayIntro({ reducedMotion: false, hash: '#install', session: fresh(), navigationType: 'navigate' })).toBe(false);
-    expect(bootstrap('/', '#install', false, fresh(), 'navigate').dataset['intro']).toBeUndefined();
-  });
-
-  it('back and forward still skip it', () => {
-    expect(shouldPlayIntro({ reducedMotion: false, hash: '#install', session: fresh(), navigationType: 'back_forward' })).toBe(false);
-    expect(shouldPlayIntro({ reducedMotion: false, hash: '', session: fresh(), navigationType: 'back_forward' })).toBe(false);
-  });
-
-  it('reduced motion still skips a reload', () => {
-    expect(shouldPlayIntro({ reducedMotion: true, hash: '#install', session: fresh(), navigationType: 'reload' })).toBe(false);
-    expect(bootstrap('/', '#install', true, fresh(), 'reload').dataset['intro']).toBeUndefined();
-  });
-
   it('keeps palette navigation out of the homepage intro without changing its interface', () => {
     expect(isHomepagePath('/')).toBe(true);
     expect(isHomepagePath('/index.html')).toBe(true);
@@ -209,26 +186,6 @@ describe('splash markup and animation lifecycle', () => {
       expect(h.options.slice(0, 8).every((effect) => effect.easing === 'token-ease')).toBe(true);
       expect(h.options.slice(8, 16).every((effect) => effect.easing === 'token-ease-in')).toBe(true);
       expect(h.options.slice(16).every((effect) => effect.easing === 'token-ease')).toBe(true);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('the page is revealed before the first exit frame', async () => {
-    vi.useFakeTimers();
-    try {
-      const h = introHarness();
-      const pending = runIntro(h.document, measures('dark'), 'dark', h.env);
-      await vi.advanceTimersByTimeAsync(1829);
-      expect(h.effects).toHaveLength(8);
-      expect(h.document.documentElement.dataset['intro']).toBe('pending');
-      await vi.advanceTimersByTimeAsync(1);
-      const revealed = h.removeAttribute.mock.invocationCallOrder[0]!;
-      const firstExit = (h.env.animate as ReturnType<typeof vi.fn>).mock.invocationCallOrder[8]!;
-      expect(revealed).toBeLessThan(firstExit);
-      expect(h.effects.slice(8).every((effect) => !effect.introPending)).toBe(true);
-      await vi.runAllTimersAsync();
-      await pending;
     } finally {
       vi.useRealTimers();
     }

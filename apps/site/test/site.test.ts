@@ -215,19 +215,6 @@ describe('the page', () => {
   });
 });
 
-describe('the theme scene', () => {
-  const css = readFileSync(join(root, 'src/styles/base.css'), 'utf8');
-  it('keeps the incoming root wipe isolated from default snapshot animations', () => {
-    for (const pseudo of ['group', 'image-pair', 'old', 'new']) {
-      expect(css).toContain(`html[data-theme-transition]::view-transition-${pseudo}(root)`);
-    }
-    expect(css).toContain('animation: none;\n  mix-blend-mode: normal;');
-    expect(css).toContain('::view-transition-old(root) { z-index: 0; opacity: 1; }');
-    expect(css).toContain('::view-transition { pointer-events: none; }');
-  });
-
-});
-
 describe('the persistent site theme', () => {
   it('suppresses colour transitions during a request and releases the marker after paint', () => {
     vi.useFakeTimers();

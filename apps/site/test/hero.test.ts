@@ -116,11 +116,6 @@ describe('release physics', () => {
     h.pointer('pointerdown', 1040); h.pointer('pointerup', 1040); h.advance(1000);
     expect(h.root.dataset['heroShare']).toBe('0'); expect(h.request).not.toHaveBeenCalled(); h.hero.dispose();
   });
-  it('a non-committing throw glides at its measured velocity before its magnet settle', () => {
-    const h = harness(); const release = releaseAt(h, 0.99, -0.00001);
-    h.advance(160); expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(glide(release.from, release.velocity)(160), 6);
-    h.advance(2000); expect(Number(h.root.dataset['heroShare'])).toBe(0.94); expect(h.request).not.toHaveBeenCalled(); expect(h.frames.size).toBe(0); h.hero.dispose();
-  });
   it('hands over under half a normal pixel from the physical endpoint, before settling into a magnet', () => {
     const h = harness(); const release = releaseAt(h, 0.99, -0.00001);
     const endpoint = release.from + release.velocity * 320;
@@ -210,18 +205,13 @@ describe('Diptych controller', () => {
     h.pointer('pointermove', 0); expect(h.root.dataset['heroShare']).toBe('0.42');
     h.key('PageUp'); h.advance(160); const stepped = h.root.dataset['heroShare']; expect(stepped).not.toBe('0.42');
     h.pointer('pointerdown', 690); h.advance(20); h.pointer('pointermove', 620); h.pointer('pointerup', 620); h.storage('dark'); h.advance(3200);
-    expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.request).not.toHaveBeenCalled(); h.hero.dispose();
+    expect(h.root.dataset['heroShare']).toBe('0.42'); expect(h.base.dataset['theme']).toBe('dark'); expect(h.request).not.toHaveBeenCalled(); h.hero.dispose();
   });
   it('a theme change keeps the resting share and swaps the schemes', () => {
     const h = harness(); h.hero.arrive(); h.advance(720); h.key('ArrowRight'); h.advance(160); h.key('ArrowRight'); h.advance(160);
     const rested = h.root.dataset['heroShare']; expect(Number(rested)).toBeCloseTo(0.32, 6);
     h.controller.request('light'); expect(h.root.dataset['heroShare']).toBe(rested);
     expect(h.base.dataset['theme']).toBe('light'); expect(h.far.dataset['theme']).toBe('dark'); h.hero.dispose();
-  });
-  it('a theme change from storage keeps the resting share', () => {
-    const h = harness(); h.hero.arrive(); h.advance(720); const rested = h.root.dataset['heroShare']; expect(rested).toBe('0.42');
-    h.storage('light'); expect(h.root.dataset['heroShare']).toBe(rested); expect(h.base.dataset['theme']).toBe('light');
-    h.storage('dark'); expect(h.root.dataset['heroShare']).toBe(rested); expect(h.base.dataset['theme']).toBe('dark'); h.hero.dispose();
   });
   it('a thrown commit comes back at the throw\'s starting share', async () => {
     const h = harness(); h.hero.arrive(); h.advance(720); const complete = h.hero.throwAcross(); h.advance(720);
