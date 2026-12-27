@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.build.json && node dist/build.js",
     "assets": "node dist/assets.js",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit --incremental --tsBuildInfoFile node_modules/.cache/typecheck.tsbuildinfo"
   },
   "dependencies": {
     "@sltsh/aion-tokens": "workspace:*",

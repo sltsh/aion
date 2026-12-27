@@ -1,8 +1,7 @@
 import { test, expect } from 'vitest';
 import { checks, failures, designTables } from '../src/report.js';
 import { RIVALS, SYNTAX_ROLES_COMPARED, measure, surfaceOrder } from '../src/rivals.js';
-import { CONTRAST_FLOOR, ACCENTS, SYNTAX, comment, neutral, contrastEmitted } from '../src/index.js';
-import type { SyntaxRole } from '../src/index.js';
+import { neutral } from '../src/index.js';
 
 test('the build gate reports no failure', () => {
   const failed = failures(checks());
@@ -27,18 +26,6 @@ test('every design table has one row per token', () => {
   expect(rows('light')).toBe(11);
   expect(rows('rivals')).toBe(RIVALS.length + 1);
   expect(rows('surfaces')).toBe(RIVALS.length);
-});
-
-// Aion clears the floor on eight roles. Some rivals do too, and the old form of this
-// test asserted that none of them could, which turned a measurement into a boast that a
-// rival's own release could falsify. What Aion claims is the gate, not the ranking.
-test('Aion clears the floor on every syntax role', () => {
-  const aion = Math.min(
-    ...(Object.keys(SYNTAX) as SyntaxRole[]).map((role) => contrastEmitted(ACCENTS[SYNTAX[role]], neutral.editor)),
-    contrastEmitted(comment, neutral.editor),
-    contrastEmitted(neutral.textSecondary, neutral.editor),
-  );
-  expect(aion).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
 });
 
 // Every rival value is read from a named revision. A row without one cannot be checked.

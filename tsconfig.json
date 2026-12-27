@@ -12,5 +12,5 @@
     "noUnusedParameters": true,
     "skipLibCheck": true
   },
-  "include": ["test/**/*.ts", "vitest.config.ts"]
+  "include": ["test/**/*.ts", "vitest.config.ts", "vitest.packages.config.ts"]
 }

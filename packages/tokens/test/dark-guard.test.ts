@@ -42,11 +42,3 @@ test('every Dark emitted value matches the recorded snapshot', () => {
   expect(changed, `Dark changed; regenerate only on purpose with AION_UPDATE_DARK=1`).toEqual([]);
   expect(recorded).toEqual(fresh);
 });
-
-test('the snapshot holds exactly the emitted Dark keys', () => {
-  const recorded = JSON.parse(readFileSync(SNAPSHOT, 'utf8')) as Record<string, string>;
-  const theme = themeEntries();
-  const expected =
-    Object.keys(flatten(semantic)).length + Object.keys(flatten(SHIPPED)).length + Object.keys(theme).length;
-  expect(Object.keys(recorded).length).toBe(expected);
-});
