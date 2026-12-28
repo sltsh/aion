@@ -12,7 +12,7 @@ test('the report covers every section', () => {
   const sections = new Set(checks().map((row) => row.section));
   expect([...sections].sort()).toEqual(
     ['accent', 'ansi', 'boundary', 'decorated', 'diff', 'light', 'neutral', 'overlay',
-      'status', 'syntax', 'text'],
+      'status', 'syntax', 'text', 'web'],
   );
 });
 

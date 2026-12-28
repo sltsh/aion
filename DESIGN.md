@@ -73,7 +73,7 @@ ANSI slots are measured separately on the light panel and its terminal selection
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12647 |
+| Rows measured | 12733 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |
@@ -1086,6 +1086,25 @@ scheme's `ANSI_BLACK_TEXT` background guarantee does not carry over: the light w
 cannot clear 4.5:1 on both a pale panel and a conventional dark slot-0 background.
 The light claim is therefore foreground-only for slot 0.
 
+### The web layer
+
+`packages/tokens/src/web.ts` changes or adds these for `@sltsh/aion-css`. An editor and a web page use
+lines, tints and layers differently, so the editor themes keep the values above. Obsidian and the
+site's copy buttons read `editorDark` and `editorLight`, which hold the editor values.
+
+- **Lines are an alpha of the text colour.** An editor draws one line between two bars; a page rules
+  every card and row. The hairline lands near 1.25:1 and the divider near 1.45:1 on every surface.
+  Control edges keep `border` and its 3:1.
+- **Dark gold and copper tints are the accent laid over a neutral.** A dark yellow or orange is brown,
+  so those two cannot be darkened in place. The other five keep the editor's tint.
+- **The Dark `surface` is lighter than the editor's panel**, 1.07:1 from the page where the panel is
+  1.03:1. A page uses it for sidebars and code blocks with no tab bar to mark the edge.
+- **A page brings its own floating layers.** `popover` stands above `raised`, `sunken` below the page,
+  and `scrim` and `shadow` are colours only; `aion.css` holds the one shadow shape. Dim text is not
+  guaranteed on `popover` or `sunken`.
+- **The selected row is a blue wash**, because the hover step is neutral and the two have to differ.
+- **Disabled text sits near 2.5:1.** It is exempt from the floor, and a test holds it between 2.2 and 3.
+
 ## 12. Naming
 
 Two layers.
@@ -1102,7 +1121,8 @@ Consumers use the semantic layer. Changing what "keyword" means is one line.
 with custom properties, a Tailwind v4 `@theme inline` block and Shiki themes, the lab, and the
 public site. §3 counts what the theme sets.
 
-**Out.** Typography, spacing, radius, elevation and motion as shipped tokens. JetBrains
+**Out.** Typography, spacing, radius, elevation and motion as shipped tokens; the web layer ships the
+colour of a shadow, not a scale of them. JetBrains
 and Neovim. Italic variants. More than six language overrides.
 
 Type appears in this project only for the lab and the public site: **Archivo** for display and

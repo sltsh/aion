@@ -1,4 +1,4 @@
-import { dark, light } from '@sltsh/aion-css';
+import { editorDark, editorLight } from '@sltsh/aion-css';
 import { buildPalette, lightPalette } from '@sltsh/aion-tokens';
 import { variables } from '@sltsh/aion-lab/variables';
 import { CONTENT, SHELL } from '../content.js';
@@ -10,7 +10,7 @@ import { escapeAttr, escapeHtml } from './html.js';
 
 const SCHEMES = [{ scheme: 'dark', name: SHELL.darkName }, { scheme: 'light', name: SHELL.lightName }] as const;
 const syntax = { dark: variables(buildPalette()), light: variables(lightPalette) };
-const css = { dark: dark(), light: light() };
+const css = { dark: editorDark(), light: editorLight() };
 
 const swatch = (name: string, scheme: string, hex: string): string =>
   `<button type="button" class="hex" data-copy data-text="${hex}" aria-label="${escapeAttr(CONTENT.palette.copy(name, scheme, hex))}" disabled><i style="background:${hex}"></i><span class="hex-value">${hex}</span><span class="hex-copied is-copied" aria-hidden="true">${CONTENT.copy.copied}</span></button>`;

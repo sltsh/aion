@@ -6,7 +6,7 @@ import {
   distanceEmitted, hexToOklch, lightNeutral, obsidianCodeBackground, obsidianLightActiveRow,
   obsidianLightHighlight, obsidianLightLink, obsidianLightSelection,
 } from '@sltsh/aion-tokens';
-import { dark, light } from '@sltsh/aion-css';
+import { editorDark, editorLight } from '@sltsh/aion-css';
 import {
   FOLDER_CYCLE, lightAccentControls, lightAccentFill, obsidianColors, themeCss, themeRules,
 } from '../src/theme.js';
@@ -15,7 +15,7 @@ const css = readFileSync(new URL('../../../theme.css', import.meta.url), 'utf8')
 const manifest = JSON.parse(readFileSync(new URL('../../../manifest.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const packageManifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const colors = [obsidianColors('dark'), obsidianColors('light')];
-const golds = { dark: dark()['--aion-gold-solid']!, light: light()['--aion-gold-solid']! };
+const golds = { dark: editorDark()['--aion-gold-solid']!, light: editorLight()['--aion-gold-solid']! };
 
 const ratio = (foreground: string, background: string): number =>
   contrastEmitted(hexToOklch(foreground), hexToOklch(background));
@@ -66,7 +66,7 @@ test('the installable sheet is generated from both Aion variants', () => {
 
 test.each(['dark', 'light'] as const)('%s lets Obsidian derive the chosen accent', (scheme) => {
   const c = obsidianColors(scheme);
-  const gold = (scheme === 'dark' ? dark() : light())['--aion-gold-solid']!;
+  const gold = (scheme === 'dark' ? editorDark() : editorLight())['--aion-gold-solid']!;
   expect(formatHex({
     mode: 'hsl',
     h: Number(c['--accent-h']),
@@ -106,7 +106,7 @@ test.each(['dark', 'light'] as const)('%s error and success fills keep their own
 test('Light puts the bright gold under button text and the line gold in controls', () => {
   const fill = lightAccentFill();
   const controls = lightAccentControls();
-  const palette = light();
+  const palette = editorLight();
   expect(fill['--interactive-accent']).toBe(palette['--aion-gold-fill']);
   expect(fill['--interactive-accent-hover']).not.toBe(fill['--interactive-accent']);
   for (const name of ['--interactive-accent', '--interactive-accent-hover']) {
@@ -301,7 +301,7 @@ type Oklch = ReturnType<typeof hexToOklch>;
 
 test.each(['dark', 'light'] as const)('%s content accents read on every specified surface', (scheme) => {
   const c = obsidianColors(scheme);
-  const palette = scheme === 'dark' ? dark() : light();
+  const palette = scheme === 'dark' ? editorDark() : editorLight();
   for (const [name, role] of [
     ['--h1-color', 'gold-solid'], ['--h2-color', 'teal-solid'],
     ['--h3-color', 'copper-solid'], ['--h4-color', 'violet-solid'],
@@ -346,7 +346,7 @@ test.each(['dark', 'light'] as const)('%s community theme badge has readable tex
 
 test.each(['dark', 'light'] as const)('%s tags are blue pills that brighten on hover, on mobile too', (scheme) => {
   const c = obsidianColors(scheme);
-  const palette = scheme === 'dark' ? dark() : light();
+  const palette = scheme === 'dark' ? editorDark() : editorLight();
   expect(c['--tag-color']).toBe(palette['--aion-blue-solid']);
   expect(c['--tag-background']).toBe(palette['--aion-blue-subtle']);
   expect(c['--tag-color-hover']).toBe('var(--text-normal)');
@@ -367,7 +367,7 @@ test.each(['dark', 'light'] as const)('%s tags are blue pills that brighten on h
 
 test.each(['dark', 'light'] as const)('%s folder accents read on the sidebar and the hover row', (scheme) => {
   const c = obsidianColors(scheme);
-  const palette = scheme === 'dark' ? dark() : light();
+  const palette = scheme === 'dark' ? editorDark() : editorLight();
   const sidebar = hexToOklch(resolved(scheme, '--background-secondary'));
   const tapRow = scheme === 'dark' ? compositeEmitted([1, 0, 0], 0.15, sidebar) : null;
   expect(FOLDER_CYCLE.length).toBe(6);

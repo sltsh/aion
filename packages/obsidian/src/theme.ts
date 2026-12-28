@@ -1,4 +1,4 @@
-import { dark, light } from '@sltsh/aion-css';
+import { editorDark, editorLight } from '@sltsh/aion-css';
 import type { Variables } from '@sltsh/aion-css';
 import {
   compositeEmitted, hex, hexToOklch, lightNeutral, neutral, obsidianCodeBackground, obsidianHoverEdge, obsidianLightActiveRow,
@@ -40,8 +40,10 @@ const tagColors = (colors: Variables): Record<string, string> => ({
   '--tag-background-hover': value(colors, 'blue-subtle'),
 });
 
+const editorColors = (scheme: Scheme): Variables => (scheme === 'dark' ? editorDark() : editorLight());
+
 export const obsidianColors = (scheme: Scheme): Record<string, string> => {
-  const colors = scheme === 'dark' ? dark() : light();
+  const colors = editorColors(scheme);
   const c = (name: string): string => value(colors, name);
   const sidebar = scheme === 'dark' ? hex(neutral.sidebar) : hex(lightNeutral.surface);
   const [accentHue, accentSaturation, accentLightness] = hslChannels(c('gold-solid'));
@@ -182,7 +184,7 @@ const block = (selector: string, scheme: Scheme): string =>
 
 // Obsidian's .is-mobile.theme-dark sets --tag-background and outranks .theme-dark.
 const mobileTags = (scheme: Scheme): string =>
-  `.is-mobile.theme-${scheme} {\n${declarations(tagColors(scheme === 'dark' ? dark() : light()))}\n}`;
+  `.is-mobile.theme-${scheme} {\n${declarations(tagColors(editorColors(scheme)))}\n}`;
 
 // Obsidian writes a chosen accent as inline variables on the body. These rules must not outrank it.
 const CHOSEN_ACCENT = '[style*="--accent-h"]';
@@ -197,7 +199,7 @@ const ACCENT_FILLS = [
 ];
 
 export const lightAccentFill = (): Record<string, string> => {
-  const c = (name: string): string => value(light(), name);
+  const c = (name: string): string => value(editorLight(), name);
   return {
     '--interactive-accent': c('gold-fill'),
     '--interactive-accent-hover': hex(compositeEmitted(hexToOklch(c('bg-page')), 0.2, hexToOklch(c('gold-fill')))),
@@ -206,7 +208,7 @@ export const lightAccentFill = (): Record<string, string> => {
 };
 
 export const lightAccentControls = (): Record<string, string> => {
-  const c = (name: string): string => value(light(), name);
+  const c = (name: string): string => value(editorLight(), name);
   return {
     '--checkbox-color': c('gold-line'),
     '--checkbox-color-hover': c('gold-solid'),
@@ -219,7 +221,7 @@ export const lightAccentControls = (): Record<string, string> => {
 const accentRules = (): string[] => [
   `.theme-light:not(${CHOSEN_ACCENT}) {\n${declarations(lightAccentControls())}\n}`,
   `.theme-light:not(${CHOSEN_ACCENT}) :is(${ACCENT_FILLS.join(', ')}) {\n${declarations(lightAccentFill())}\n}`,
-  `/* A dark accent the user chose needs light text; Obsidian handles a light one itself. */\n.theme-dark${CHOSEN_ACCENT} {\n  --text-on-accent: ${value(dark(), 'fg-primary')};\n}`,
+  `/* A dark accent the user chose needs light text; Obsidian handles a light one itself. */\n.theme-dark${CHOSEN_ACCENT} {\n  --text-on-accent: ${value(editorDark(), 'fg-primary')};\n}`,
 ];
 
 export const themeRules: string[] = [

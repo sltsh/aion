@@ -1,4 +1,4 @@
-import { dark, light } from '@sltsh/aion-css';
+import { editorDark, editorLight } from '@sltsh/aion-css';
 import { LIGHT_SPLIT } from '@sltsh/aion-tokens';
 
 export interface SwatchData {
@@ -103,8 +103,8 @@ const TERMINAL: readonly ColourDefinition[] = ANSI_SLOTS.map((name, slot) => [
 ]);
 
 const swatches = (definitions: readonly ColourDefinition[]): readonly SwatchData[] => {
-  const d = dark();
-  const l = light();
+  const d = editorDark();
+  const l = editorLight();
   return definitions.map(([label, role, key]) => {
     const variable = `--aion-${key}`;
     const darkValue = d[variable];

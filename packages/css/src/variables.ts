@@ -2,9 +2,11 @@ import {
   ACCENTS, ACCENT_NAMES, ANSI_ORDER, SYNTAX, accentScale, ansi, comment, cursor, dimText, diff, diffWash,
   findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightCursor, lightDimText,
   lightNeutral,
-  neutral, overlay, status, statusLight,
+  neutral, overlay, status, statusLight, STATUS,
+  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webPopover, webPrimaryHover, webScrim,
+  webSelected, webShadow, webSubtle, webSunken,
 } from '@sltsh/aion-tokens';
-import type { AccentName, AccentScale, Oklch, SyntaxRole } from '@sltsh/aion-tokens';
+import type { AccentName, AccentScale, Oklch, Overlay, SyntaxRole } from '@sltsh/aion-tokens';
 
 export type Variables = Record<string, string>;
 
@@ -21,6 +23,8 @@ const LIGHT_SURFACE: Record<string, Oklch> = {
   input: lightNeutral.input, hover: lightNeutral.hover,
 };
 
+const wash = ({ color, alpha }: Overlay): string => hexAlpha(color, alpha);
+
 const scheme = (
   surfaces: Record<string, Oklch>,
   text: { primary: Oklch; secondary: Oklch; dim: Oklch; muted: Oklch; onAccent: Oklch },
@@ -36,6 +40,7 @@ const scheme = (
     const scale = accent(name);
     out[`--aion-${name}-subtle`] = hex(scale.subtle);
     out[`--aion-${name}-border`] = hex(scale.border);
+    out[`--aion-${name}-text`] = hex(scale.solid);
     out[`--aion-${name}-solid`] = hex(scale.solid);
     out[`--aion-${name}-line`] = hex(scale.line);
     out[`--aion-${name}-fill`] = hex(scale.fill);
@@ -43,6 +48,8 @@ const scheme = (
   }
   for (const [name, scale] of Object.entries(statuses)) {
     out[`--aion-status-${name}-text`] = hex(scale.text);
+    out[`--aion-status-${name}-fill`] = hex(scale.solid);
+    out[`--aion-status-${name}-on-fill`] = hex(scale.onSolid);
     out[`--aion-status-${name}-solid`] = hex(scale.solid);
     out[`--aion-status-${name}-subtle`] = hex(scale.subtle);
     out[`--aion-status-${name}-border`] = hex(scale.border);
@@ -59,7 +66,9 @@ const syntax = (colour: (role: SyntaxRole) => Oklch, commentColour: Oklch, punct
   return out;
 };
 
-export const dark = (): Variables => ({
+// The palette as the editor themes ship it, under the same names. The site's copy buttons and
+// the Obsidian theme read these; a stylesheet for a page reads `dark` and `light` below.
+export const editorDark = (): Variables => ({
   ...scheme(
     DARK_SURFACE,
     { primary: neutral.textPrimary, secondary: neutral.textSecondary, dim: dimText, muted: neutral.muted, onAccent: neutral.editor },
@@ -80,7 +89,7 @@ export const dark = (): Variables => ({
   ...Object.fromEntries(ANSI_ORDER.map((slot) => [`--aion-ansi-${kebab(slot)}`, hex(ansi[slot])])),
 });
 
-export const light = (): Variables => ({
+export const editorLight = (): Variables => ({
   ...scheme(
     LIGHT_SURFACE,
     { primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary, dim: lightDimText, muted: lightNeutral.muted, onAccent: lightNeutral.page },
@@ -100,3 +109,26 @@ export const light = (): Variables => ({
   '--aion-diff-removed-gutter': hex(lightAccentScale('coral').solid),
   ...Object.fromEntries(ANSI_ORDER.map((slot) => [`--aion-ansi-${kebab(slot)}`, hex(lightAnsi[slot])])),
 });
+
+const webLayer = (mode: 'dark' | 'light'): Variables => ({
+  '--aion-bg-popover': hex(webPopover[mode]),
+  '--aion-bg-sunken': hex(webSunken[mode]),
+  '--aion-bg-scrim': wash(webScrim[mode]),
+  '--aion-bg-selected': wash(webSelected[mode]),
+  '--aion-bg-disabled': wash(webDisabledFill[mode]),
+  '--aion-fg-disabled': hex(webDisabledText[mode]),
+  '--aion-border-hairline': wash(webHairline[mode]),
+  '--aion-border-divider': wash(webDivider[mode]),
+  '--aion-gold-fill-hover': hex(webPrimaryHover[mode]),
+  '--aion-shadow': wash(webShadow[mode]),
+});
+
+export const dark = (): Variables => ({
+  ...editorDark(),
+  ...webLayer('dark'),
+  '--aion-bg-surface': hex(webDarkSurface),
+  ...Object.fromEntries(ACCENT_NAMES.map((name) => [`--aion-${name}-subtle`, hex(webSubtle[name])])),
+  ...Object.fromEntries(Object.entries(STATUS).map(([name, accent]) => [`--aion-status-${name}-subtle`, hex(webSubtle[accent])])),
+});
+
+export const light = (): Variables => ({ ...editorLight(), ...webLayer('light') });

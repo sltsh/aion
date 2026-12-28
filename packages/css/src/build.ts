@@ -16,11 +16,21 @@ const block = (selector: string, extra: string, variables: Variables): string =>
 // `utilities` layer, and an unlayered rule beats any layered one whatever its specificity,
 // so an unlayered `button` background won `bg-bg-raised` on a button. The variable blocks
 // stay unlayered: they are definitions a consumer overrides directly.
-const BASE = `
+// The page colours ship with the variables as well as with the element rules. A region that
+// switches scheme changes what the variables say, not the colour its text already inherited,
+// so without this rule a light section in a dark page set near-white text on a pale page.
+const PAGE = `
 @layer base {
-  html {
+  html, [data-theme] {
     background-color: var(--aion-bg-page);
     color: var(--aion-fg-primary);
+  }
+}
+`;
+
+const BASE = `
+@layer base {
+  html, [data-theme] {
     accent-color: var(--aion-gold-line);
     caret-color: var(--aion-caret);
   }
@@ -37,6 +47,7 @@ const BASE = `
   }
 
   ::placeholder { color: var(--aion-fg-secondary); opacity: 1; }
+  :is(input, textarea):disabled::placeholder { color: var(--aion-fg-disabled); }
 
   :focus-visible {
     outline: 2px solid var(--aion-border-focus);
@@ -44,7 +55,7 @@ const BASE = `
   }
 
   a { color: var(--aion-fg-link); }
-  a:hover { color: var(--aion-gold-solid); }
+  a:hover { color: var(--aion-gold-text); }
 
   hr { border: 0; border-top: 1px solid var(--aion-border-divider); }
 
@@ -63,8 +74,8 @@ const BASE = `
   }
 
   mark {
-    background-color: var(--aion-overlay-find-match);
-    color: var(--aion-fg-primary);
+    background-color: var(--aion-gold-fill);
+    color: var(--aion-gold-on-fill);
   }
 
   blockquote {
@@ -86,31 +97,80 @@ const BASE = `
     border: 1px solid var(--aion-border-ui);
   }
 
-  button {
-    background-color: var(--aion-gold-fill);
-    color: var(--aion-gold-on-fill);
-    border: 1px solid transparent;
-  }
-
-  button:hover { background-color: var(--aion-gold-fill); filter: brightness(1.08); }
-
-  button[data-variant="secondary"] {
+  /* A plain button is neutral, because most buttons on a page are tabs, menus and icons.
+     Gold is one action and has to be asked for. The edge moves to dim text on hover: the UI
+     border drops to 2.7:1 there. */
+  button, input:is([type="submit"], [type="button"], [type="reset"]) {
     background-color: var(--aion-bg-input);
     color: var(--aion-fg-primary);
-    border-color: var(--aion-border-ui);
+    border: 1px solid var(--aion-border-ui);
   }
+
+  :is(button, input:is([type="submit"], [type="button"], [type="reset"])):hover:not(:disabled) {
+    background-color: var(--aion-bg-hover);
+    border-color: var(--aion-fg-dim);
+  }
+
+  :is(button, input)[data-variant="primary"] {
+    background-color: var(--aion-gold-fill);
+    color: var(--aion-gold-on-fill);
+    border-color: transparent;
+  }
+
+  :is(button, input)[data-variant="primary"]:hover:not(:disabled) {
+    background-color: var(--aion-gold-fill-hover);
+    border-color: transparent;
+  }
+
+  :is(input, textarea, select):is([aria-invalid="true"], :user-invalid) {
+    border-color: var(--aion-status-error-text);
+  }
+
+  :is(button, input, textarea, select):disabled {
+    background-color: var(--aion-bg-disabled);
+    color: var(--aion-fg-disabled);
+    border-color: var(--aion-border-hairline);
+  }
+
+  ::file-selector-button {
+    background-color: var(--aion-bg-raised);
+    color: inherit;
+    border: 1px solid var(--aion-border-ui);
+  }
+
+  :disabled::file-selector-button { border-color: var(--aion-border-hairline); }
+
+  dialog, [popover] {
+    background-color: var(--aion-bg-popover);
+    color: var(--aion-fg-primary);
+    border: 1px solid var(--aion-border-divider);
+    box-shadow: 0 8px 24px -4px var(--aion-shadow);
+  }
+
+  dialog::backdrop { background-color: var(--aion-bg-scrim); }
 }
 `;
 
-const css = (): string => [
+const vars = (): string => [
   HEADER,
   block(':root', '  color-scheme: dark;\n', dark()),
   `\n@media (prefers-color-scheme: light) {\n${block(':root:not([data-theme])', '  color-scheme: light;\n', light())
     .split('\n').map((line) => (line ? `  ${line}` : line)).join('\n')}}\n`,
   `\n${block('[data-theme="light"]', '  color-scheme: light;\n', light())}`,
   `\n${block('[data-theme="dark"]', '  color-scheme: dark;\n', dark())}`,
-  BASE,
+  PAGE,
 ].join('');
+
+const css = (): string => vars() + BASE;
+
+// `bg-bg-raised` repeats itself, so surfaces and borders also get Tailwind's own namespaces.
+// Text does not: `text-primary` is a shadcn/ui class, and so are `bg-input` and `bg-popover`,
+// and taking one of those would recolour a component without a word.
+const TAKEN = new Set(['--aion-bg-input', '--aion-bg-popover']);
+const short = (names: readonly string[], prefix: string, namespace: string): string => names
+  .filter((name) => name.startsWith(prefix) && !TAKEN.has(name))
+  .map((name) => `  --${namespace}-${name.replace(prefix, '')}: var(${name});`)
+  .join('\n');
 
 const themeBlock = (): string => {
   const names = Object.keys(dark());
@@ -119,7 +179,7 @@ const themeBlock = (): string => {
     .map((name) => `  --color-${name.replace('--aion-', '')}: var(${name});`)
     .join('\n');
   return `${HEADER}
-/* Import aion.css first. These utilities read its custom properties, so a Tailwind class
+/* Import aion.vars.css or aion.css first. These utilities read its custom properties, so a Tailwind class
    follows the active colour scheme instead of freezing one of them.
 
    The inline keyword is what makes that true inside a nested [data-theme] region. A
@@ -128,6 +188,10 @@ const themeBlock = (): string => {
    substitutes the var() into the utility, so it resolves at the consuming element. */
 @theme inline {
 ${colours}
+
+${short(names, '--aion-bg-', 'background-color')}
+
+${short(names, '--aion-border-', 'border-color')}
 }
 `;
 };
@@ -140,4 +204,5 @@ const write = (relative: string, contents: string): void => {
 };
 
 write('../css/aion.css', css());
+write('../css/aion.vars.css', vars());
 write('../css/aion.theme.css', themeBlock());
