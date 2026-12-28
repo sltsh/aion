@@ -3,7 +3,8 @@ import {
   findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightCursor, lightDimText,
   lightNeutral,
   neutral, overlay, status, statusLight, STATUS,
-  webDisabledFill, webDisabledText, webDivider, webHairline, webPrimaryHover, webSelected, webSubtle,
+  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webPopover, webPrimaryHover, webScrim,
+  webSelected, webShadow, webSubtle, webSunken,
 } from '@sltsh/aion-tokens';
 import type { AccentName, AccentScale, Oklch, Overlay, SyntaxRole } from '@sltsh/aion-tokens';
 
@@ -24,31 +25,16 @@ const LIGHT_SURFACE: Record<string, Oklch> = {
 
 const wash = ({ color, alpha }: Overlay): string => hexAlpha(color, alpha);
 
-const webAccentScale = (name: AccentName): AccentScale => ({ ...accentScale(name), subtle: webSubtle[name] });
-
-const webStatus: typeof status = {
-  success: { ...status.success, subtle: webSubtle[STATUS.success] },
-  warning: { ...status.warning, subtle: webSubtle[STATUS.warning] },
-  error: { ...status.error, subtle: webSubtle[STATUS.error] },
-  info: { ...status.info, subtle: webSubtle[STATUS.info] },
-};
-
 const scheme = (
-  mode: 'dark' | 'light',
   surfaces: Record<string, Oklch>,
   text: { primary: Oklch; secondary: Oklch; dim: Oklch; muted: Oklch; onAccent: Oklch },
-  borders: { ui: Oklch; focus: Oklch },
+  borders: { hairline: Oklch; divider: Oklch; ui: Oklch; focus: Oklch },
   accent: (name: AccentName) => AccentScale,
   statuses: typeof status,
 ): Variables => {
   const out: Variables = {};
   for (const [name, colour] of Object.entries(surfaces)) out[`--aion-bg-${name}`] = hex(colour);
-  out['--aion-bg-selected'] = wash(webSelected[mode]);
-  out['--aion-bg-disabled'] = wash(webDisabledFill[mode]);
   for (const [name, colour] of Object.entries(text)) out[`--aion-fg-${kebab(name)}`] = hex(colour);
-  out['--aion-fg-disabled'] = hex(webDisabledText[mode]);
-  out['--aion-border-hairline'] = wash(webHairline[mode]);
-  out['--aion-border-divider'] = wash(webDivider[mode]);
   for (const [name, colour] of Object.entries(borders)) out[`--aion-border-${name}`] = hex(colour);
   for (const name of ACCENT_NAMES) {
     const scale = accent(name);
@@ -60,7 +46,6 @@ const scheme = (
     out[`--aion-${name}-fill`] = hex(scale.fill);
     out[`--aion-${name}-on-fill`] = hex(scale.onFill);
   }
-  out['--aion-gold-fill-hover'] = hex(webPrimaryHover[mode]);
   for (const [name, scale] of Object.entries(statuses)) {
     out[`--aion-status-${name}-text`] = hex(scale.text);
     out[`--aion-status-${name}-fill`] = hex(scale.solid);
@@ -81,14 +66,15 @@ const syntax = (colour: (role: SyntaxRole) => Oklch, commentColour: Oklch, punct
   return out;
 };
 
-export const dark = (): Variables => ({
+// The palette as the editor themes ship it, under the same names. The site's copy buttons and
+// the Obsidian theme read these; a stylesheet for a page reads `dark` and `light` below.
+export const editorDark = (): Variables => ({
   ...scheme(
-    'dark',
     DARK_SURFACE,
     { primary: neutral.textPrimary, secondary: neutral.textSecondary, dim: dimText, muted: neutral.muted, onAccent: neutral.editor },
-    { ui: neutral.border, focus: ACCENTS.gold },
-    webAccentScale,
-    webStatus,
+    { hairline: neutral.hairline, divider: neutral.divider, ui: neutral.border, focus: ACCENTS.gold },
+    accentScale,
+    status,
   ),
   ...syntax((role) => ACCENTS[SYNTAX[role]], comment, neutral.textSecondary),
   '--aion-fg-link': hex(ACCENTS.blue),
@@ -103,12 +89,11 @@ export const dark = (): Variables => ({
   ...Object.fromEntries(ANSI_ORDER.map((slot) => [`--aion-ansi-${kebab(slot)}`, hex(ansi[slot])])),
 });
 
-export const light = (): Variables => ({
+export const editorLight = (): Variables => ({
   ...scheme(
-    'light',
     LIGHT_SURFACE,
     { primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary, dim: lightDimText, muted: lightNeutral.muted, onAccent: lightNeutral.page },
-    { ui: lightNeutral.border, focus: lightAccentScale('gold').line },
+    { hairline: lightNeutral.hairline, divider: lightNeutral.divider, ui: lightNeutral.border, focus: lightAccentScale('gold').line },
     lightAccentScale,
     statusLight,
   ),
@@ -124,3 +109,26 @@ export const light = (): Variables => ({
   '--aion-diff-removed-gutter': hex(lightAccentScale('coral').solid),
   ...Object.fromEntries(ANSI_ORDER.map((slot) => [`--aion-ansi-${kebab(slot)}`, hex(lightAnsi[slot])])),
 });
+
+const webLayer = (mode: 'dark' | 'light'): Variables => ({
+  '--aion-bg-popover': hex(webPopover[mode]),
+  '--aion-bg-sunken': hex(webSunken[mode]),
+  '--aion-bg-scrim': wash(webScrim[mode]),
+  '--aion-bg-selected': wash(webSelected[mode]),
+  '--aion-bg-disabled': wash(webDisabledFill[mode]),
+  '--aion-fg-disabled': hex(webDisabledText[mode]),
+  '--aion-border-hairline': wash(webHairline[mode]),
+  '--aion-border-divider': wash(webDivider[mode]),
+  '--aion-gold-fill-hover': hex(webPrimaryHover[mode]),
+  '--aion-shadow': wash(webShadow[mode]),
+});
+
+export const dark = (): Variables => ({
+  ...editorDark(),
+  ...webLayer('dark'),
+  '--aion-bg-surface': hex(webDarkSurface),
+  ...Object.fromEntries(ACCENT_NAMES.map((name) => [`--aion-${name}-subtle`, hex(webSubtle[name])])),
+  ...Object.fromEntries(Object.entries(STATUS).map(([name, accent]) => [`--aion-status-${name}-subtle`, hex(webSubtle[accent])])),
+});
+
+export const light = (): Variables => ({ ...editorLight(), ...webLayer('light') });

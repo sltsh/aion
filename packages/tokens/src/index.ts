@@ -32,7 +32,7 @@ export { status, statusLight } from './status.js';
 export { obsidianLightSelection, obsidianLightHighlight, obsidianLightActiveRow, obsidianLightLink, obsidianCodeBackground, obsidianPink, obsidianHoverEdge } from './obsidian.js';
 export { t3codeDiffMark } from './t3code.js';
 export {
-  webHairline, webDivider, webSubtle, webSelected, webPrimaryHover, webDisabledText, webDisabledFill,
+  webDarkSurface, webPopover, webSunken, webScrim, webShadow, webHairline, webDivider, webSubtle, webSelected, webPrimaryHover, webDisabledText, webDisabledFill,
 } from './web.js';
 
 export {

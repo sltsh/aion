@@ -14,7 +14,7 @@ import {
 import { status, statusLight } from './status.js';
 import { BOUNDARY_PAIRS, BOUNDARY_PAIRS_LIGHT, bg, bgLight, border, borderLight } from './semantic.js';
 import { LIGHT_SHIPPED, readingForegrounds, readingStates } from './states.js';
-import { webPrimaryHover, webSelected, webSubtle } from './web.js';
+import { webDarkSurface, webPopover, webPrimaryHover, webSelected, webSubtle } from './web.js';
 import { RIVALS, contrastHex, measure, surfaceOrder } from './rivals.js';
 
 export type CheckState = 'pass' | 'fail' | 'exempt' | 'info';
@@ -255,12 +255,14 @@ export function checks(): Check[] {
   }
   const web = {
     dark: {
-      surfaces: { page: neutral.editor, surface: neutral.terminal, raised: neutral.widget },
+      surfaces: { page: neutral.editor, surface: webDarkSurface, raised: neutral.widget, popover: webPopover.dark },
+      dim: dimText,
       text: { primary: neutral.textPrimary, secondary: neutral.textSecondary, gold: ACCENTS.gold, link: ACCENTS.blue },
       onFill: accentScale('gold').onFill,
     },
     light: {
-      surfaces: { page: lightNeutral.page, surface: lightNeutral.surface, raised: lightNeutral.raised },
+      surfaces: { page: lightNeutral.page, surface: lightNeutral.surface, raised: lightNeutral.raised, popover: webPopover.light },
+      dim: lightDimText,
       text: {
         primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary,
         gold: lightAccentScale('gold').solid, link: lightAccentScale('blue').solid,
@@ -269,8 +271,12 @@ export function checks(): Check[] {
     },
   } as const;
   for (const mode of ['dark', 'light'] as const) {
-    const { surfaces, text, onFill } = web[mode];
+    const { surfaces, text, dim, onFill } = web[mode];
     for (const [surface, under] of Object.entries(surfaces)) {
+      for (const [role, colour] of Object.entries(text)) {
+        rows.push(build('web', `${mode} ${role} text`, colour, surface, under, CONTRAST_FLOOR));
+      }
+      if (surface !== 'popover') rows.push(build('web', `${mode} dim text`, dim, surface, under, CONTRAST_FLOOR));
       const selected = compositeEmitted(webSelected[mode].color, webSelected[mode].alpha, under);
       for (const [role, colour] of Object.entries(text)) {
         rows.push(build('web', `${mode} ${role} text`, colour, `selected on ${surface}`, selected, CONTRAST_FLOOR));

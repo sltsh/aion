@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { dark, light } from '@sltsh/aion-css';
+import { dark, editorDark, editorLight, light } from '@sltsh/aion-css';
 import { variables } from '@sltsh/aion-lab/variables';
 import { obsidianColors } from '@sltsh/aion-obsidian/colors';
 import { buildPalette, flatten, lightPalette, semantic, semanticLight } from '@sltsh/aion-tokens';
@@ -66,11 +66,11 @@ describe('curated colours', () => {
     expect(variables.some((name) => /overlay|diff/.test(name))).toBe(false);
   });
 
-  it('gets every displayed value from its named CSS token in both schemes', () => {
+  it('shows the editor value of every named token, because a visitor copies it into a port', () => {
     for (const group of groups()) {
       for (const row of group.swatches) {
-        expect(row.dark).toBe(dark()[row.variable]);
-        expect(row.light).toBe(light()[row.variable]);
+        expect(row.dark).toBe(editorDark()[row.variable]);
+        expect(row.light).toBe(editorLight()[row.variable]);
         expect(row.label.length).toBeGreaterThan(0);
         expect(row.role.length).toBeGreaterThan(0);
       }
@@ -140,7 +140,7 @@ describe('the palette on the page', () => {
     for (const [text, name, painted, shown] of copies) { expect(text).toBe(shown); expect(painted).toBe(shown); expect(name).toMatch(new RegExp(`^Copy .+ in Aion(?: Light)?, ${shown}$`)); }
   });
   it('shows the eight code colours and every curated colour in both schemes', () => {
-    const all = new Set(copies.map(([, name]) => name)), both = [[SHELL.darkName, dark(), variables(buildPalette())], [SHELL.lightName, light(), variables(lightPalette)]] as const;
+    const all = new Set(copies.map(([, name]) => name)), both = [[SHELL.darkName, editorDark(), variables(buildPalette())], [SHELL.lightName, editorLight(), variables(lightPalette)]] as const;
     for (const [scheme, css, lab] of both) {
       for (const role of SHOWN_ROLES) expect(all).toContain(CONTENT.palette.copy(CONTENT.palette.roles[role].toLowerCase(), scheme, lab[`--s-${role}`]!));
       for (const row of groups().flatMap((group) => group.swatches)) expect(all).toContain(CONTENT.palette.copy(row.label.toLowerCase(), scheme, css[row.variable]!));
@@ -303,7 +303,7 @@ describe('parity with the emitter', () => {
   it('quotes no hex the packages do not emit', () => {
     const theme = JSON.parse(readFileSync(join(root, '../../packages/vscode/themes/aion.json'), 'utf8')) as { colors: Record<string, string>; tokenColors: { settings: { foreground?: string } }[] };
     const emitted = new Set([
-      ...Object.values(dark()), ...Object.values(light()), ...Object.values(flatten(semantic)), ...Object.values(flatten(semanticLight)),
+      ...[dark(), light(), editorDark(), editorLight()].flatMap((colours) => Object.values(colours)), ...Object.values(flatten(semantic)), ...Object.values(flatten(semanticLight)),
       ...Object.values(variables(buildPalette())), ...Object.values(variables(lightPalette)), ...Object.values(obsidianColors('dark')), ...Object.values(obsidianColors('light')),
       ...theme.tokenColors.flatMap((rule) => rule.settings.foreground ?? []),
     ].map((value) => value.toLowerCase()));

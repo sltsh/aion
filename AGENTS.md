@@ -183,6 +183,7 @@ request that carries an untagged version publishes it too.
 swatch's name and its value come from one object; never render a colour from anywhere else.
 Its tests fail on a hex literal in any source file, on a `var(--…)` that no token emits, and
 on a variable `dark()` emits that no swatch shows.
+Swatches read `editorDark()` and `editorLight()`, not `dark()` and `light()`: visitors copy them into ports, and the web layer differs.
 Figures read the lab's `variables(palette)`; Obsidian previews read `obsidianColors(scheme)`; guards accept both sources.
 
 The CSS layer is not the whole parity source. It names surfaces by depth and emits five of

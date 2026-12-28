@@ -17,6 +17,10 @@ import {
   readingStates, stackBackground,
 } from '../src/states.js';
 import { distanceEmitted } from '../src/solve.js';
+import {
+  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webPopover, webPrimaryHover, webScrim,
+  webSelected, webShadow, webSubtle, webSunken,
+} from '../src/web.js';
 
 const syntaxColor = (role: SyntaxRole): Oklch => ACCENTS[SYNTAX[role]];
 const roles = Object.keys(SYNTAX) as SyntaxRole[];
@@ -82,6 +86,10 @@ test('every colour is inside the sRGB gamut', () => {
     ...Object.values(lightAnsi), ...Object.values(lightDiff),
     ...Object.values(lightDiffWash).map((w) => w.color),
     ...Object.values(lightOverlay).map((w) => w.color), lightTerminalSelection,
+    webDarkSurface, ...Object.values(webSubtle),
+    ...[webPopover, webSunken, webPrimaryHover, webDisabledText].flatMap((pair) => Object.values(pair)),
+    ...[webScrim, webShadow, webHairline, webDivider, webSelected, webDisabledFill]
+      .flatMap((pair) => Object.values(pair)).map((w) => w.color),
   ];
   for (const name of ACCENT_NAMES) {
     all.push(...Object.values(accentScale(name)), lightAccent(name), ...Object.values(lightAccentScale(name)));
