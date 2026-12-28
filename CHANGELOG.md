@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 2.0.0
+
 ### Added
 
 - CSS: `--aion-chart-1` to `--aion-chart-6`, six chart colours that stay apart side by side, also with
