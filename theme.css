@@ -30,7 +30,7 @@
   --background-secondary: #171b22;
   --background-secondary-alt: #1e222a;
   --background-modifier-hover: #2f333b;
-  --background-modifier-active-hover: #2d2100;
+  --background-modifier-active-hover: #293648;
   --background-modifier-border: #3d414a;
   --background-modifier-border-hover: #70757e;
   --background-modifier-border-focus: #e4c058;
@@ -102,8 +102,8 @@
   --checkbox-color: var(--interactive-accent);
   --checkbox-color-hover: var(--interactive-accent-hover);
   --checkbox-border-color: #70757e;
-  --nav-item-background-active: #2d2100;
-  --aion-obsidian-active-file-background: #2d2100;
+  --nav-item-background-active: #293648;
+  --aion-obsidian-active-file-background: #293648;
   --nav-item-color-active: var(--text-accent);
   --nav-item-color-hover: #e2e8f3;
   --tab-container-background: #171b22;

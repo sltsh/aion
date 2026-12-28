@@ -133,12 +133,12 @@ const BASE = `
   }
 
   ::file-selector-button {
-    background-color: var(--aion-bg-raised);
+    background-color: var(--aion-bg-surface);
     color: inherit;
     border: 1px solid var(--aion-border-ui);
   }
 
-  :disabled::file-selector-button { border-color: var(--aion-border-hairline); }
+  :disabled::file-selector-button { background-color: transparent; border-color: var(--aion-border-hairline); }
 
   dialog, [popover] {
     background-color: var(--aion-bg-popover);
@@ -165,7 +165,8 @@ const css = (): string => vars() + BASE;
 
 // `bg-bg-raised` repeats itself, so surfaces and borders also get Tailwind's own namespaces.
 // Text does not: `text-primary` is a shadcn/ui class, and so are `bg-input` and `bg-popover`,
-// and taking one of those would recolour a component without a word.
+// and taking one of those would recolour a component without a word. The chart colours have no
+// class at all for that reason: `bg-chart-1` is shadcn/ui's.
 const TAKEN = new Set(['--aion-bg-input', '--aion-bg-popover']);
 const short = (names: readonly string[], prefix: string, namespace: string): string => names
   .filter((name) => name.startsWith(prefix) && !TAKEN.has(name))
@@ -175,7 +176,7 @@ const short = (names: readonly string[], prefix: string, namespace: string): str
 const themeBlock = (): string => {
   const names = Object.keys(dark());
   const colours = names
-    .filter((name) => !name.startsWith('--aion-overlay'))
+    .filter((name) => !name.startsWith('--aion-overlay') && !name.startsWith('--aion-chart'))
     .map((name) => `  --color-${name.replace('--aion-', '')}: var(${name});`)
     .join('\n');
   return `${HEADER}

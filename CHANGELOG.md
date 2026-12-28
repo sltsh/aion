@@ -5,8 +5,12 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 2.0.0
+
 ### Added
 
+- CSS: `--aion-chart-1` to `--aion-chart-6`, six chart colours that stay apart side by side, also with
+  red-green colour blindness.
 - CSS: `aion.vars.css` has the colours without the rules for plain HTML. Use it with Tailwind or a
   component library.
 - CSS: `--aion-bg-popover`, `--aion-bg-scrim` and `--aion-shadow` for menus and dialogs, and
@@ -40,6 +44,7 @@ unchanged.
 
 ### Fixed
 
+- Obsidian Dark: the active file has a blue background under its gold name. It used to look brown.
 - CSS: disabled buttons and fields, their placeholders, and invalid fields look different from normal ones.
 - CSS: a button no longer brightens its text on hover, or the background you gave it.
 

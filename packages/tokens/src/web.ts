@@ -27,6 +27,7 @@ export const webLightLabel: Oklch = webLightSurface.input;
 // The Light error role is coral darkened below success, which on a button reads as wine beside
 // a bright orange warning. This one is red, and keeps the lightness gap from the other side.
 export const webLightError: Oklch = [0.500, 0.190, 24];
+export const webLightErrorBorder: Oklch = [0.590, 0.085, 24];
 
 // Three grounds an editor's own frame provides and a page has to bring: a menu or dialog that
 // floats above a card, a well below the page, and the veil and shadow that part a floating
@@ -36,7 +37,7 @@ export const webSunken = both<Oklch>([0.165, 0.014, neutral.editor[2]], [0.895, 
 export const webScrim = both<Overlay>(
   { color: [0.100, 0.010, neutral.editor[2]], alpha: 0.65 }, { color: [0.180, 0.010, lightNeutral.page[2]], alpha: 0.40 });
 export const webShadow = both<Overlay>(
-  { color: [0.080, 0.010, neutral.editor[2]], alpha: 0.55 }, { color: [0.210, 0.010, lightNeutral.page[2]], alpha: 0.12 });
+  { color: [0.080, 0.010, neutral.editor[2]], alpha: 0.72 }, { color: [0.210, 0.010, lightNeutral.page[2]], alpha: 0.12 });
 
 // An editor draws one line between two bars; a web page rules every card and table row, so
 // the editor's hairline (1.79:1 on Dark) reads as a grid. An alpha of the text colour keeps

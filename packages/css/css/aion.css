@@ -136,7 +136,13 @@
   --aion-bg-disabled: #e2e8f30d;
   --aion-fg-disabled: #5f636d;
   --aion-gold-fill-hover: #f2cd66;
-  --aion-shadow: #0102038c;
+  --aion-shadow: #010203b8;
+  --aion-chart-1: #e4c058;
+  --aion-chart-2: #7db2f7;
+  --aion-chart-3: #ed807e;
+  --aion-chart-4: #59cdc8;
+  --aion-chart-5: #ac81db;
+  --aion-chart-6: #7bce88;
 }
 
 @media (prefers-color-scheme: light) {
@@ -224,7 +230,7 @@
     --aion-status-error-on-fill: #fcfdfe;
     --aion-status-error-solid: #b71727;
     --aion-status-error-subtle: #ffdedc;
-    --aion-status-error-border: #a36a76;
+    --aion-status-error-border: #aa6964;
     --aion-status-error-on-solid: #fcfdfe;
     --aion-status-info-text: #0043a2;
     --aion-status-info-fill: #0043a2;
@@ -277,6 +283,12 @@
     --aion-fg-disabled: #8a8d92;
     --aion-gold-fill-hover: #d3a103;
     --aion-shadow: #16181d1f;
+    --aion-chart-1: #a67b06;
+    --aion-chart-2: #1c79d4;
+    --aion-chart-3: #b6373b;
+    --aion-chart-4: #0e8f90;
+    --aion-chart-5: #7b44ac;
+    --aion-chart-6: #0b9846;
   }
 }
 
@@ -364,7 +376,7 @@
   --aion-status-error-on-fill: #fcfdfe;
   --aion-status-error-solid: #b71727;
   --aion-status-error-subtle: #ffdedc;
-  --aion-status-error-border: #a36a76;
+  --aion-status-error-border: #aa6964;
   --aion-status-error-on-solid: #fcfdfe;
   --aion-status-info-text: #0043a2;
   --aion-status-info-fill: #0043a2;
@@ -417,6 +429,12 @@
   --aion-fg-disabled: #8a8d92;
   --aion-gold-fill-hover: #d3a103;
   --aion-shadow: #16181d1f;
+  --aion-chart-1: #a67b06;
+  --aion-chart-2: #1c79d4;
+  --aion-chart-3: #b6373b;
+  --aion-chart-4: #0e8f90;
+  --aion-chart-5: #7b44ac;
+  --aion-chart-6: #0b9846;
 }
 
 [data-theme="dark"] {
@@ -555,7 +573,13 @@
   --aion-bg-disabled: #e2e8f30d;
   --aion-fg-disabled: #5f636d;
   --aion-gold-fill-hover: #f2cd66;
-  --aion-shadow: #0102038c;
+  --aion-shadow: #010203b8;
+  --aion-chart-1: #e4c058;
+  --aion-chart-2: #7db2f7;
+  --aion-chart-3: #ed807e;
+  --aion-chart-4: #59cdc8;
+  --aion-chart-5: #ac81db;
+  --aion-chart-6: #7bce88;
 }
 
 @layer base {
@@ -669,12 +693,12 @@
   }
 
   ::file-selector-button {
-    background-color: var(--aion-bg-raised);
+    background-color: var(--aion-bg-surface);
     color: inherit;
     border: 1px solid var(--aion-border-ui);
   }
 
-  :disabled::file-selector-button { border-color: var(--aion-border-hairline); }
+  :disabled::file-selector-button { background-color: transparent; border-color: var(--aion-border-hairline); }
 
   dialog, [popover] {
     background-color: var(--aion-bg-popover);

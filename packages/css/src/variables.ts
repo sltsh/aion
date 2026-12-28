@@ -2,8 +2,8 @@ import {
   ACCENTS, ACCENT_NAMES, ANSI_ORDER, LIGHT_SPLIT, SYNTAX, accentScale, ansi, comment, cursor, dimText, diff, diffWash,
   findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightCursor, lightDimText,
   lightNeutral,
-  neutral, overlay, status, statusLight, STATUS,
-  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError,
+  chart, neutral, overlay, status, statusLight, STATUS,
+  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError, webLightErrorBorder,
   webLightLabel, webLightSurface, webPopover, webPrimaryHover, webScrim,
   webSelected, webShadow, webSubtle, webSunken,
 } from '@sltsh/aion-tokens';
@@ -122,6 +122,7 @@ const webLayer = (mode: 'dark' | 'light'): Variables => ({
   '--aion-border-divider': wash(webDivider[mode]),
   '--aion-gold-fill-hover': hex(webPrimaryHover[mode]),
   '--aion-shadow': wash(webShadow[mode]),
+  ...Object.fromEntries(chart[mode].map((colour, i) => [`--aion-chart-${i + 1}`, hex(colour)])),
 });
 
 export const dark = (): Variables => ({
@@ -141,6 +142,7 @@ const lightLabels = (): Variables => {
     for (const role of ['on-fill', 'on-solid']) out[`--aion-status-${name}-${role}`] = hex(webLightLabel);
   }
   for (const role of ['text', 'fill', 'solid']) out[`--aion-status-error-${role}`] = hex(webLightError);
+  out['--aion-status-error-border'] = hex(webLightErrorBorder);
   return out;
 };
 

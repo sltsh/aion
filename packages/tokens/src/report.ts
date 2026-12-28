@@ -15,7 +15,7 @@ import { status, statusLight } from './status.js';
 import { BOUNDARY_PAIRS, BOUNDARY_PAIRS_LIGHT, bg, bgLight, border, borderLight } from './semantic.js';
 import { LIGHT_SHIPPED, readingForegrounds, readingStates } from './states.js';
 import {
-  webDarkSurface, webLightBorder, webLightError, webLightLabel, webLightSurface, webPopover, webPrimaryHover, webSelected, webSubtle,
+  webDarkSurface, webLightBorder, webLightError, webLightErrorBorder, webLightLabel, webLightSurface, webPopover, webPrimaryHover, webSelected, webSubtle,
 } from './web.js';
 import { RIVALS, contrastHex, measure, surfaceOrder } from './rivals.js';
 
@@ -291,6 +291,7 @@ export function checks(): Check[] {
   for (const [surface, under] of Object.entries(lightGrounds)) {
     rows.push(build('web', 'light error text', webLightError, surface, under, CONTRAST_FLOOR));
     rows.push(build('web', 'light border.ui', webLightBorder, surface, under, NON_TEXT_FLOOR));
+    rows.push(build('web', 'light error border', webLightErrorBorder, surface, under, NON_TEXT_FLOOR));
   }
   rows.push(build('web', 'light error text', webLightError, 'error.subtle', statusLight.error.subtle, CONTRAST_FLOOR));
   rows.push(build('web', 'light label', webLightLabel, 'error.fill', webLightError, CONTRAST_FLOOR));

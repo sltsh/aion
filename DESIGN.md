@@ -73,7 +73,7 @@ ANSI slots are measured separately on the light panel and its terminal selection
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12749 |
+| Rows measured | 12754 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |
@@ -1108,6 +1108,11 @@ site's copy buttons read `editorDark` and `editorLight`, which hold the editor v
 - **A page brings its own floating layers.** `popover` stands above `raised`, `sunken` below the page,
   and `scrim` and `shadow` are colours only; `aion.css` holds the one shadow shape. Dim text is not
   guaranteed on `popover` or `sunken`.
+- **Charts have their own six colours in one order.** Dark uses the accents, with a deeper violet. Copper is out:
+  without green cones it is the same colour as gold. The Light accents are three
+  pale and four very dark fills, which stripes a stacked bar, so Light has its own set inside a 0.11
+  lightness band. Neighbours are at least 0.08 apart in OKLab under simulated red-green colour blindness
+  and 0.15 without it. The first four hold 0.08 in any order, and all six 0.05.
 - **The selected row is a blue wash**, because the hover step is neutral and the two have to differ.
 - **Disabled text sits near 2.5:1.** It is exempt from the floor, and a test holds it between 2.2 and 3.
 

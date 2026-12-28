@@ -134,10 +134,10 @@ test('the control rules use a functional border and clear the non-text floor', (
   }
 });
 
-test('the Tailwind theme maps every colour variable except the overlays', () => {
+test('the Tailwind theme maps every colour variable except the overlays and shadcn/ui\'s chart names', () => {
   for (const name of Object.keys(dark())) {
     const alias = `--color-${name.replace('--aion-', '')}`;
-    if (name.startsWith('--aion-overlay')) {
+    if (name.startsWith('--aion-overlay') || name.startsWith('--aion-chart')) {
       expect(tailwind, name).not.toContain(`${alias}:`);
       continue;
     }
@@ -394,5 +394,15 @@ test('error text clears the floor on every Light ground a form or menu uses', ()
   for (const surface of [...DEPTH, 'input']) {
     const ratio = contrastEmitted(hexToOklch(variables['--aion-status-error-text']!), hexToOklch(variables[`--aion-bg-${surface}`]!));
     expect(ratio, surface).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  }
+});
+
+test('the button of a file field shows inside the field, and dims with it', () => {
+  expect(rule('::file-selector-button')).toContain('background-color: var(--aion-bg-surface)');
+  expect(rule('::file-selector-button')).toContain('var(--aion-border-ui)');
+  expect(sheet).toContain(':disabled::file-selector-button { background-color: transparent; border-color: var(--aion-border-hairline); }');
+  expect(sheet.indexOf(':disabled::file-selector-button')).toBeGreaterThan(sheet.indexOf('  ::file-selector-button {'));
+  for (const [name, variables] of SCHEMES) {
+    expect(distanceEmitted(hexToOklch(variables['--aion-bg-surface']!), hexToOklch(variables['--aion-bg-input']!)), name).toBeGreaterThanOrEqual(0.03);
   }
 });

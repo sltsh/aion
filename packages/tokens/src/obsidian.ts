@@ -1,9 +1,9 @@
 import type { Oklch } from './oklch.js';
-import { BASE_CHROMA, BASE_HUE, CONTRAST_FLOOR, NON_TEXT_FLOOR, neutral } from './palette.js';
+import { ACCENTS, BASE_CHROMA, BASE_HUE, CONTRAST_FLOOR, NON_TEXT_FLOOR, neutral } from './palette.js';
 import { lightAccentScale, lightComment, lightNeutral, lightSyntax } from './light.js';
 import { fgLight } from './semantic.js';
 import { solveMarker } from './solve.js';
-import { solveLightness } from './oklch.js';
+import { compositeEmitted, solveLightness } from './oklch.js';
 
 // Obsidian's page and code selection must remain visible while its comment text stays readable.
 export const obsidianLightSelection: Oklch = solveMarker({
@@ -20,6 +20,10 @@ export const obsidianLightHighlight: Oklch = solveMarker({
   stacks: [[]], floor: CONTRAST_FLOOR,
   lightness: [0.900, 0.920], chroma: [0.060, 0.080],
 })?.colour ?? (() => { throw new Error('No readable Obsidian light highlight'); })();
+
+// A dark gold is brown, so the active file on Dark takes the blue of the web layer's selected row
+// and keeps gold for its name. Opaque, because it also sits on a hovered row.
+export const obsidianDarkActiveRow: Oklch = compositeEmitted(ACCENTS.blue, 0.18, neutral.sidebar);
 
 export const obsidianLightActiveRow: Oklch = solveMarker({
   hues: [90], against: lightNeutral.surface,
