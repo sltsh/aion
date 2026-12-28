@@ -89,7 +89,7 @@ word under the caret. Aion sets only structural ones — one edge between two re
 `input.border`, the terminal's current-match outline and the unused-code underline — and
 `test/high-contrast-only.json` fails the build on any other.
 
-**Documented exemptions.** Three kinds, and only three.
+**Documented exemptions.** Four kinds, and only four.
 
 - **Inactive line numbers** sit at 4.25:1. They are decorative; the active line number
   uses primary text. The exemption is dark only; the light ramp clears the floor.
@@ -99,6 +99,10 @@ word under the caret. Aion sets only structural ones — one edge between two re
 - **ANSI slot 0** reads 1.17:1 as a foreground on the panel. SGR 30 does select it, so this is a
   limitation, not a claim that no application uses the slot for text. §10 gives the
   trade-off and what slot 0 does guarantee.
+- **Unused code** fades to 70% and keeps a dashed underline that does not fade. It is meant to
+  recede, and at full colour only the underline set it apart. Every syntax colour still holds 3:1 on
+  a plain line, the current line and the peek editor. The lowest ratio on a plain line is 3.99:1 in
+  Aion and 3.27:1 in Aion Light, and under the worst stack of highlights 2.79:1 and 2.68:1.
 
 ### 3.1 The states the floor covers
 

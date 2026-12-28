@@ -554,6 +554,12 @@ in a simulated remote window and in Light by applying VS Code's own `remote-kind
 is evidence of rendering, not an owner review. `extensionBadge.remoteBackground` needs a real
 remote extension host and stays a calculation.
 
+Unused code fades to 70% since 2026-12-28, which the owner chose from a mockup. VS Code 1.151.1
+(Linux, Xvfb) painted an unused import, an unused constant and an unreachable statement that day in
+both themes, and the solid glyph pixels of the import and the constant were within one 8-bit step of
+the calculation. That is evidence of rendering, not an owner review. Cursor and the other editors
+that install the extension were not opened.
+
 Checked in the applications themselves on 2026-09-05, not in a calculation:
 
 - **VS Code, dense TypeScript and TSX**, semantic highlighting on and off, the six
@@ -563,8 +569,8 @@ Checked in the applications themselves on 2026-09-05, not in a calculation:
 - **Keyboard navigation** through lists and controls, so the raised `border` and the
   solid gold `list.focusOutline` mark the focused item.
 - **Git conflicts and the debugging state**, now that violet has left both.
-- **Unused code**, which keeps its colour and takes the dashed underline from
-  `editorUnnecessaryCode.border`.
+- **Unused code**, which kept its colour and took the dashed underline from
+  `editorUnnecessaryCode.border`. The 2026-12-28 fade below replaced this.
 - **The terminal scenarios**: SGR 30, bright black prompt text, coloured backgrounds and
   reverse video, in the VS Code panel and in Windows Terminal.
 - **A sustained working session** at the user's own brightness and scaling.

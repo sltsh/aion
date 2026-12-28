@@ -106,13 +106,12 @@ terminal](https://github.com/sltsh/aion/blob/main/packages/terminal/README.md).
 
 ## What the contrast floor covers
 
-Every syntax colour in each generated theme clears 4.5:1 on the editor, the peek editor, a hover or suggest
-widget, and under a current-line highlight, a selection, a word highlight, or a stack of
-the two the renderer can draw together. It clears it again with a diff line wash, or a
-line wash and a word wash, painted on top of a plain line, a current line or a selection.
-A find match keeps the colour under it: VS Code applies each of its two foreground
-override keys to the other one's decoration, so the fills carry every syntax colour on
-their own.
+Every syntax colour in each generated theme, except in unused code, clears 4.5:1 on the editor,
+the peek editor, a hover or suggest widget, and under a current-line highlight, a selection, a
+word highlight, or a stack of the two the renderer can draw together. It clears it again with a
+diff line wash, or a line wash and a word wash, painted on top of a plain line, a current line or
+a selection. A find match keeps the colour under it: VS Code applies each of its two foreground
+override keys to the other one's decoration, so the fills carry every syntax colour on their own.
 
 | What the gate checks | Count |
 |---|---:|
@@ -132,7 +131,7 @@ current line and a selection are not stacked, because VS Code draws the current-
 background only while every selection is empty, and a diff wash is measured on a plain
 line, a current line and a selection rather than on every decoration in the editor.
 
-There are three kinds of exemption:
+There are four kinds of exemption:
 
 - The inactive line number sits at 4.25:1 in the dark theme. It is decorative. The light
   theme's corresponding line-number value clears the text floor.
@@ -143,6 +142,10 @@ There are three kinds of exemption:
   keep slot 0 usable as a background, which is what SGR 40 and reverse video need. What
   slot 0 does guarantee is the other direction: ANSI white reads 6.66:1 on it and bright
   white 12.33:1, and black badge text clears the floor on every colour slot.
+- Unused code, such as an import nothing uses, fades to 70% and keeps a dashed underline. The lowest
+  ratio on a plain line is 3.99:1 in Aion and 3.27:1 in Aion Light, and under the worst stack of
+  highlights 2.79:1 and 2.68:1. To turn both the fade and the underline off, set
+  `"editor.showUnused": false`.
 
 ## Colour vision
 

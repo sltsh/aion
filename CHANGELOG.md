@@ -5,6 +5,14 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- VS Code, Cursor and other editors that use the extension: unused imports, variables and unreachable
+  code fade to 70% and keep the dashed underline. Before, only the underline set them apart. Faded code
+  is below the 4.5:1 contrast floor, and the
+  [README](https://github.com/sltsh/aion/blob/main/packages/vscode/README.md#what-the-contrast-floor-covers)
+  gives the figures.
+
 ## 2.0.0
 
 ### Added

@@ -361,7 +361,7 @@
   "vscode.colors.editorSuggestWidget.selectedIconForeground": "#e4c058",
   "vscode.colors.editorSuggestWidgetStatus.foreground": "#848993",
   "vscode.colors.editorUnnecessaryCode.border": "#848993",
-  "vscode.colors.editorUnnecessaryCode.opacity": "#000000ff",
+  "vscode.colors.editorUnnecessaryCode.opacity": "#000000b3",
   "vscode.colors.editorWarning.border": "#00000000",
   "vscode.colors.editorWarning.foreground": "#ea955f",
   "vscode.colors.editorWhitespace.foreground": "#3d414a",
