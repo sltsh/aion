@@ -163,6 +163,10 @@ fill. It is not guaranteed on `hover`; hover rows use neutral text. `--aion-fg-d
 `--aion-border-ui` clears the 3:1 non-text floor on `input`, `raised`, `surface` and
 `page`. It is lower on `hover` and, in Light, on `sunken`, so a hovered button takes `--aion-fg-dim` for its edge.
 
+In Windows high contrast mode the browser replaces these colours. Controls, dialogs and menus keep an
+edge there (checked in Chromium's emulation, not on Windows), but a selected row loses its background,
+so mark it in another way too, such as a check mark or `aria-current` with a border.
+
 Every ratio here is a calculation over the emitted hex. Chromium 151 was used to check
 the cascade, the nested-theme case and the selection foreground. No other browser and no
 assistive technology was checked.
