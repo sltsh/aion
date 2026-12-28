@@ -40,6 +40,7 @@ unchanged.
 
 ### Fixed
 
+- Obsidian Dark: the active file has a blue background under its gold name. It used to look brown.
 - CSS: disabled buttons and fields, their placeholders, and invalid fields look different from normal ones.
 - CSS: a button no longer brightens its text on hover, or the background you gave it.
 

@@ -1,7 +1,8 @@
 import { editorDark, editorLight } from '@sltsh/aion-css';
 import type { Variables } from '@sltsh/aion-css';
 import {
-  compositeEmitted, hex, hexToOklch, lightNeutral, neutral, obsidianCodeBackground, obsidianHoverEdge, obsidianLightActiveRow,
+  compositeEmitted, hex, hexToOklch, lightNeutral, neutral, obsidianCodeBackground, obsidianDarkActiveRow, obsidianHoverEdge,
+  obsidianLightActiveRow,
   obsidianLightHighlight, obsidianLightLink, obsidianLightSelection, obsidianPink,
 } from '@sltsh/aion-tokens';
 
@@ -46,6 +47,7 @@ export const obsidianColors = (scheme: Scheme): Record<string, string> => {
   const colors = editorColors(scheme);
   const c = (name: string): string => value(colors, name);
   const sidebar = scheme === 'dark' ? hex(neutral.sidebar) : hex(lightNeutral.surface);
+  const activeRow = hex(scheme === 'dark' ? obsidianDarkActiveRow : obsidianLightActiveRow);
   const [accentHue, accentSaturation, accentLightness] = hslChannels(c('gold-solid'));
 
   return {
@@ -78,7 +80,7 @@ export const obsidianColors = (scheme: Scheme): Record<string, string> => {
     '--background-secondary': sidebar,
     '--background-secondary-alt': c('bg-raised'),
     '--background-modifier-hover': c('bg-hover'),
-    '--background-modifier-active-hover': c('gold-subtle'),
+    '--background-modifier-active-hover': scheme === 'dark' ? activeRow : c('gold-subtle'),
     '--background-modifier-border': c('border-hairline'),
     '--background-modifier-border-hover': c('border-ui'),
     '--background-modifier-border-focus': c('border-focus'),
@@ -151,8 +153,8 @@ export const obsidianColors = (scheme: Scheme): Record<string, string> => {
     '--checkbox-color-hover': 'var(--interactive-accent-hover)',
     '--checkbox-border-color': c('border-ui'),
 
-    '--nav-item-background-active': scheme === 'dark' ? c('gold-subtle') : hex(obsidianLightActiveRow),
-    '--aion-obsidian-active-file-background': scheme === 'dark' ? c('gold-subtle') : hex(obsidianLightActiveRow),
+    '--nav-item-background-active': activeRow,
+    '--aion-obsidian-active-file-background': activeRow,
     '--nav-item-color-active': scheme === 'dark' ? 'var(--text-accent)' : 'var(--text-normal)',
     '--nav-item-color-hover': c('fg-primary'),
     '--tab-container-background': sidebar,

@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { formatHex } from 'culori';
 import {
   CONTRAST_FLOOR, NON_TEXT_FLOOR, compositeEmitted, contrastEmitted, hex,
-  distanceEmitted, hexToOklch, lightNeutral, obsidianCodeBackground, obsidianLightActiveRow,
+  distanceEmitted, hexToOklch, lightNeutral, obsidianCodeBackground, obsidianDarkActiveRow, obsidianLightActiveRow,
   obsidianLightHighlight, obsidianLightLink, obsidianLightSelection,
 } from '@sltsh/aion-tokens';
 import { editorDark, editorLight } from '@sltsh/aion-css';
@@ -451,4 +451,16 @@ test('reading space is graded and callouts are balanced and aligned', () => {
   expect(sheet).not.toContain('text-box:');
   expect(sheet).not.toMatch(/\bh2\b[^{]*\{[^}]*margin/);
   expect(sheet).not.toMatch(/(?<![-\w])(font-size|line-height|--file-line-width|--line-width)\s*:/);
+});
+
+test('Dark marks the active file in blue rather than brown, apart from a hovered row and a tag', () => {
+  const c = obsidianColors('dark');
+  const active = hexToOklch(c['--nav-item-background-active']!);
+  expect(c['--nav-item-background-active']).toBe(hex(obsidianDarkActiveRow));
+  expect(c['--aion-obsidian-active-file-background']).toBe(c['--nav-item-background-active']);
+  expect(Math.abs(active[2] - 255)).toBeLessThan(15);
+  expect(ratio(resolved('dark', '--nav-item-color-active'), c['--nav-item-background-active']!)).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  for (const other of ['--background-secondary', '--background-modifier-hover', '--tag-background']) {
+    expect(distanceEmitted(active, hexToOklch(resolved('dark', other))), other).toBeGreaterThanOrEqual(0.02);
+  }
 });
