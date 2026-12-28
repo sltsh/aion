@@ -34,6 +34,7 @@ export { t3codeDiffMark } from './t3code.js';
 export {
   webDarkSurface, webLightSurface, webLightBorder, webLightLabel, webLightError, webPopover, webSunken, webScrim, webShadow, webHairline, webDivider, webSubtle, webSelected, webPrimaryHover, webDisabledText, webDisabledFill,
 } from './web.js';
+export { CHART_LIGHT, CHART_ORDER, chart } from './chart.js';
 
 export {
   bg, fg, border, syntax, accent, brackets, semantic, BOUNDARY_PAIRS,

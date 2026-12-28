@@ -134,10 +134,10 @@ test('the control rules use a functional border and clear the non-text floor', (
   }
 });
 
-test('the Tailwind theme maps every colour variable except the overlays', () => {
+test('the Tailwind theme maps every colour variable except the overlays and shadcn/ui\'s chart names', () => {
   for (const name of Object.keys(dark())) {
     const alias = `--color-${name.replace('--aion-', '')}`;
-    if (name.startsWith('--aion-overlay')) {
+    if (name.startsWith('--aion-overlay') || name.startsWith('--aion-chart')) {
       expect(tailwind, name).not.toContain(`${alias}:`);
       continue;
     }

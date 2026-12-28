@@ -137,6 +137,13 @@
   --aion-fg-disabled: #5f636d;
   --aion-gold-fill-hover: #f2cd66;
   --aion-shadow: #0102038c;
+  --aion-chart-1: #e4c058;
+  --aion-chart-2: #7db2f7;
+  --aion-chart-3: #ed807e;
+  --aion-chart-4: #59cdc8;
+  --aion-chart-5: #ea955f;
+  --aion-chart-6: #bd96e9;
+  --aion-chart-7: #7bce88;
 }
 
 @media (prefers-color-scheme: light) {
@@ -277,6 +284,13 @@
     --aion-fg-disabled: #8a8d92;
     --aion-gold-fill-hover: #d3a103;
     --aion-shadow: #16181d1f;
+    --aion-chart-1: #aa7e08;
+    --aion-chart-2: #3385e5;
+    --aion-chart-3: #b53336;
+    --aion-chart-4: #0d9298;
+    --aion-chart-5: #c95b0a;
+    --aion-chart-6: #7f52bf;
+    --aion-chart-7: #0f8c2f;
   }
 }
 
@@ -417,6 +431,13 @@
   --aion-fg-disabled: #8a8d92;
   --aion-gold-fill-hover: #d3a103;
   --aion-shadow: #16181d1f;
+  --aion-chart-1: #aa7e08;
+  --aion-chart-2: #3385e5;
+  --aion-chart-3: #b53336;
+  --aion-chart-4: #0d9298;
+  --aion-chart-5: #c95b0a;
+  --aion-chart-6: #7f52bf;
+  --aion-chart-7: #0f8c2f;
 }
 
 [data-theme="dark"] {
@@ -556,6 +577,13 @@
   --aion-fg-disabled: #5f636d;
   --aion-gold-fill-hover: #f2cd66;
   --aion-shadow: #0102038c;
+  --aion-chart-1: #e4c058;
+  --aion-chart-2: #7db2f7;
+  --aion-chart-3: #ed807e;
+  --aion-chart-4: #59cdc8;
+  --aion-chart-5: #ea955f;
+  --aion-chart-6: #bd96e9;
+  --aion-chart-7: #7bce88;
 }
 
 @layer base {
