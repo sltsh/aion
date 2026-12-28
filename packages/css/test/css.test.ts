@@ -4,7 +4,7 @@ import {
   ACCENT_NAMES, CONTRAST_FLOOR, NON_TEXT_FLOOR, compositeEmitted, contrastEmitted, distanceEmitted, hexToOklch,
 } from '@sltsh/aion-tokens';
 import type { Oklch } from '@sltsh/aion-tokens';
-import { dark, light } from '../src/variables.js';
+import { dark, editorDark, editorLight, light } from '../src/variables.js';
 
 const read = (name: string): string =>
   readFileSync(new URL(`../css/${name}`, import.meta.url), 'utf8');
@@ -106,7 +106,7 @@ test('selected text clears the floor in both schemes', () => {
 // border shipped at 2.56:1 against the input it delimits.
 test('blue frames a quote and gold marks a hovered link, readable on every page surface', () => {
   expect(rule('blockquote')).toContain('var(--aion-blue-border)');
-  expect(rule('a:hover')).toContain('var(--aion-gold-solid)');
+  expect(rule('a:hover')).toContain('var(--aion-gold-text)');
   for (const [name, variables] of [['dark', dark()], ['light', light()]] as const) {
     for (const surface of ['page', 'surface', 'raised']) {
       const ratio = contrastEmitted(
@@ -173,7 +173,7 @@ test('text and syntax clear the floor on the page in both schemes', () => {
 
 test('text clears the floor on every surface it can sit on', () => {
   for (const [name, variables] of [['dark', dark()], ['light', light()]] as const) {
-    for (const surface of ['page', 'surface', 'raised']) {
+    for (const surface of [...SURFACES, 'popover', 'sunken']) {
       for (const text of ['primary', 'secondary']) {
         const ratio = contrastEmitted(
           hexToOklch(variables[`--aion-fg-${text}`]!),
@@ -218,12 +218,14 @@ test('the package root export emits the same names in both schemes', async () =>
 });
 
 const SCHEMES = [['dark', dark()], ['light', light()]] as const;
-const DEPTH = ['page', 'surface', 'raised'] as const;
+const DEPTH = ['page', 'surface', 'raised', 'popover'] as const;
 
 test('the variables file holds the schemes and the page colours, and no other element rule', () => {
   expect(sheet.startsWith(vars)).toBe(true);
   const layered = vars.slice(vars.indexOf('@layer base {'));
   expect([...layered.matchAll(/^  (\S[^{\n]*) \{/gm)].map((m) => m[1])).toEqual(['html, [data-theme]']);
+  expect(layered).toContain('background-color: var(--aion-bg-page);');
+  expect(layered).toContain('    color: var(--aion-fg-primary);');
 });
 
 test('gold is a button that asks for it', () => {
@@ -288,7 +290,7 @@ test('a selected row shows on its surface and apart from a hovered one', () => {
   }
 });
 
-test('a dark tint shows on every surface and is a grey rather than a brown', () => {
+test('a dark tint shows on every surface, and gold and copper are grey rather than brown', () => {
   const variables = dark();
   for (const accent of ACCENT_NAMES) {
     const tint = hexToOklch(variables[`--aion-${accent}-subtle`]!);
@@ -296,6 +298,7 @@ test('a dark tint shows on every surface and is a grey rather than a brown', () 
       expect(distanceEmitted(tint, hexToOklch(variables[`--aion-bg-${surface}`]!)), `${accent} ${surface}`).toBeGreaterThanOrEqual(0.03);
     }
     if (accent === 'gold' || accent === 'copper') expect(tint[1], accent).toBeLessThan(0.02);
+    else expect(variables[`--aion-${accent}-subtle`], accent).toBe(editorDark()[`--aion-${accent}-subtle`]);
   }
 });
 
@@ -315,5 +318,81 @@ test('every fill carries its own label above the floor', () => {
       const ratio = contrastEmitted(hexToOklch(variables[`--aion-${key}-on-fill`]!), hexToOklch(variables[`--aion-${key}-fill`]!));
       expect(ratio, `${name} ${key}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
     }
+  }
+});
+
+// Equal specificity, so the order in the sheet is what decides.
+test('a disabled control beats gold, and gold beats the plain hover', () => {
+  const at = (selector: string): number => {
+    expect(rule(selector)).toBeTruthy();
+    return sheet.indexOf(`${selector} {`);
+  };
+  const primary = ':is(button, input)[data-variant="primary"]';
+  const disabled = ':is(button, input, textarea, select):disabled';
+  expect(at(disabled)).toBeGreaterThan(at(primary));
+  expect(at(`${primary}:hover:not(:disabled)`)).toBeGreaterThan(at(`:is(${PLAIN_BUTTON}):hover:not(:disabled)`));
+  for (const name of ['--aion-bg-disabled', '--aion-fg-disabled']) expect(rule(disabled)).toContain(name);
+  expect(rule(':is(input, textarea):disabled::placeholder')).toContain('var(--aion-fg-disabled)');
+  expect(at(':is(input, textarea):disabled::placeholder')).toBeGreaterThan(at('::placeholder'));
+});
+
+test('a floating layer stands above a card, behind a scrim that dims the page', () => {
+  expect(rule('dialog, [popover]')).toContain('background-color: var(--aion-bg-popover)');
+  expect(rule('dialog, [popover]')).toContain('var(--aion-shadow)');
+  expect(rule('dialog::backdrop')).toContain('var(--aion-bg-scrim)');
+  for (const [name, variables] of SCHEMES) {
+    const colour = (key: string): Oklch => hexToOklch(variables[`--aion-bg-${key}`]!);
+    expect(colour('popover')[0], name).toBeGreaterThan(colour('raised')[0]);
+    expect(colour('sunken')[0], name).toBeLessThan(colour('page')[0]);
+    expect(distanceEmitted(colour('sunken'), colour('page')), name).toBeGreaterThanOrEqual(0.03);
+    expect(distanceEmitted(over(variables['--aion-bg-scrim']!, colour('page')), colour('page')), name).toBeGreaterThanOrEqual(0.03);
+  }
+});
+
+test('a dark sidebar shows against the page', () => {
+  const variables = dark();
+  expect(distanceEmitted(hexToOklch(variables['--aion-bg-surface']!), hexToOklch(variables['--aion-bg-page']!))).toBeGreaterThanOrEqual(0.03);
+});
+
+test('dim text clears the floor on every ground the README promises it on', () => {
+  for (const [name, variables] of SCHEMES) {
+    for (const surface of ['page', 'surface', 'raised']) {
+      const ratio = contrastEmitted(hexToOklch(variables['--aion-fg-dim']!), hexToOklch(variables[`--aion-bg-${surface}`]!));
+      expect(ratio, `${name} ${surface}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+    }
+  }
+});
+
+test('the editor maps hold editor values under the same names, and none of the names a page adds', () => {
+  for (const [editor, web] of [[editorDark(), dark()], [editorLight(), light()]] as const) {
+    for (const [name, value] of Object.entries(editor)) {
+      expect(web, name).toHaveProperty(name);
+      expect(value, name).not.toBe('');
+    }
+    for (const line of ['hairline', 'divider']) expect(opaque(editor[`--aion-border-${line}`]!)).toBe(true);
+    for (const name of ['--aion-bg-popover', '--aion-bg-selected', '--aion-shadow']) expect(editor).not.toHaveProperty(name);
+  }
+});
+
+test('surfaces and borders get a short Tailwind name, except the three shadcn/ui owns', () => {
+  expect(tailwind).toContain('--background-color-raised: var(--aion-bg-raised);');
+  expect(tailwind).toContain('--border-color-hairline: var(--aion-border-hairline);');
+  for (const taken of ['--background-color-input', '--background-color-popover', '--text-color-primary']) {
+    expect(tailwind).not.toContain(taken);
+  }
+});
+
+test('the main button brightens on hover in Dark and deepens in Light', () => {
+  const step = (variables: Record<string, string>): number =>
+    hexToOklch(variables['--aion-gold-fill-hover']!)[0] - hexToOklch(variables['--aion-gold-fill']!)[0];
+  expect(step(dark())).toBeGreaterThan(0.02);
+  expect(step(light())).toBeLessThan(-0.02);
+});
+
+test('error text clears the floor on every Light ground a form or menu uses', () => {
+  const variables = light();
+  for (const surface of [...DEPTH, 'input']) {
+    const ratio = contrastEmitted(hexToOklch(variables['--aion-status-error-text']!), hexToOklch(variables[`--aion-bg-${surface}`]!));
+    expect(ratio, surface).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
   }
 });

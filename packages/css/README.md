@@ -46,6 +46,7 @@ the palette and its release status, see the [Light variant guide](../../docs/LIG
 | `--aion-<accent>-` | `--aion-gold-text`, `--aion-gold-border`, `--aion-gold-subtle` |
 | | `--aion-gold-line`, `--aion-gold-fill`, `--aion-gold-on-fill` |
 | | `--aion-gold-fill-hover`, for gold only |
+| `--aion-shadow` | The colour of a shadow: `box-shadow: 0 8px 24px -4px var(--aion-shadow)` |
 | `--aion-status-` | `--aion-status-error-text`, `--aion-status-error-subtle` |
 | | `--aion-status-error-fill`, `--aion-status-error-on-fill` |
 | `--aion-syntax-` | `--aion-syntax-keyword`, `--aion-syntax-comment` |
@@ -74,9 +75,12 @@ every surface. They only separate. For the edge of a field or button, use `--aio
 |---|---|---|---|
 | `page` | The page | | |
 | `surface` | A sidebar, band or code block | a little lighter | a little darker |
-| `raised` | A card, menu or dialog | lighter | lighter |
+| `raised` | A card | lighter | lighter |
 | `input` | A field or plain button | lighter still | lighter still |
+| `popover` | A menu or dialog, with `--aion-shadow` | between card and field | the lightest |
 | `hover` | A hovered row or button | the lightest | darker |
+| `sunken` | An area below the page, such as a desk behind windows | darker | the darkest |
+| `scrim` | The veil behind a dialog, see-through | | |
 
 ## Buttons and fields
 
@@ -85,6 +89,7 @@ These rules are in `aion.css` only.
 - A plain `<button>` is neutral. For the one main action, add `data-variant="primary"` and it is gold.
 - A `disabled` control uses `--aion-bg-disabled` and `--aion-fg-disabled`. Disabled text is below 4.5:1
   on purpose, so do not use it for anything a reader needs.
+- `<dialog>` and `popover` elements get the popover colours and a shadow, and a dialog gets the scrim.
 - A field with `aria-invalid="true"`, or one the browser marks `:user-invalid`, gets the error colour on
   its edge. Say what is wrong in text as well.
 
@@ -101,7 +106,12 @@ Import Tailwind first, then the variables and the Tailwind names:
 Use `aion.vars.css` here and not `aion.css`. Tailwind components expect a button with no background, and
 `aion.css` gives every button one.
 
-`aion.theme.css` maps every variable except the overlays with `@theme inline`, so `bg-bg-raised` and
+Surfaces and borders have short names: `bg-page`, `bg-raised`, `bg-selected`, `border-hairline`,
+`border-ui`. Everything else, and text, uses the full name: `text-fg-primary`, `bg-gold-fill`,
+`text-status-error-text`. `bg-bg-input` and `bg-bg-popover` also stay long, because shadcn/ui has its own
+`bg-input` and `bg-popover`.
+
+`aion.theme.css` maps every variable except the overlays with `@theme inline`, so `bg-raised` and
 `text-fg-primary` resolve at the element that carries the class. A plain `@theme` alias
 resolves at the root instead, and a utility inside a nested `[data-theme="light"]` region
 then keeps the root's dark value.
@@ -132,10 +142,10 @@ foreground this package ships, and in the light scheme that is one step off the 
 
 Accent text is guaranteed legible on `page`, `surface`, `raised` and on its own subtle
 fill. It is not guaranteed on `hover`; hover rows use neutral text. `--aion-fg-dim` is guaranteed on
-`page`, `surface` and `raised` only, and `--aion-fg-muted` is below 4.5:1 on every Dark surface.
+`page`, `surface` and `raised` only, not on `popover` or `sunken`, and `--aion-fg-muted` is below 4.5:1 on every Dark surface.
 
 `--aion-border-ui` clears the 3:1 non-text floor on `input`, `raised`, `surface` and
-`page`. It is lower on `hover`, so a hovered button takes `--aion-fg-dim` for its edge.
+`page`. It is lower on `hover` and, in Light, on `sunken`, so a hovered button takes `--aion-fg-dim` for its edge.
 
 Every ratio here is a calculation over the emitted hex. Chromium 151 was used to check
 the cascade, the nested-theme case and the selection foreground. No other browser and no
@@ -147,11 +157,13 @@ The package also exports its emitter, so a tool can read the variable map direct
 than parse the stylesheet:
 
 ```js
-import { dark, light } from '@sltsh/aion-css';
+import { dark, light, editorDark, editorLight } from '@sltsh/aion-css';
 ```
 
-Both return a map of custom property name to emitted hex, and both return the same keys.
-Eight dark values and five light ones carry an alpha byte.
+`dark` and `light` return a map of custom property name to emitted hex, with the same keys. `editorDark`
+and `editorLight` return the colours of the editor themes, for a port to another app. They leave out the
+names only a page needs, such as `--aion-bg-popover`.
+Ten dark values and seven light ones carry an alpha byte.
 
 ## Licence
 

@@ -1,7 +1,7 @@
-import { dark, light } from '@sltsh/aion-css';
+import { editorDark, editorLight } from '@sltsh/aion-css';
 import type { Variables } from '@sltsh/aion-css';
 import {
-  accentScale, compositeEmitted, hex, hexToOklch, lightNeutral, neutral, obsidianCodeBackground, obsidianHoverEdge, obsidianLightActiveRow,
+  compositeEmitted, hex, hexToOklch, lightNeutral, neutral, obsidianCodeBackground, obsidianHoverEdge, obsidianLightActiveRow,
   obsidianLightHighlight, obsidianLightLink, obsidianLightSelection, obsidianPink,
 } from '@sltsh/aion-tokens';
 
@@ -40,18 +40,7 @@ const tagColors = (colors: Variables): Record<string, string> => ({
   '--tag-background-hover': value(colors, 'blue-subtle'),
 });
 
-// The web layer softens its lines and tints and lifts its Light cards. Obsidian is an editor and keeps the editor's.
-const editorColors = (scheme: Scheme): Variables => scheme === 'dark'
-  ? {
-    ...dark(),
-    '--aion-border-hairline': hex(neutral.hairline), '--aion-border-divider': hex(neutral.divider),
-    '--aion-gold-subtle': hex(accentScale('gold').subtle), '--aion-blue-subtle': hex(accentScale('blue').subtle),
-  }
-  : {
-    ...light(),
-    '--aion-bg-raised': hex(lightNeutral.raised), '--aion-bg-input': hex(lightNeutral.input), '--aion-bg-hover': hex(lightNeutral.hover),
-    '--aion-border-hairline': hex(lightNeutral.hairline), '--aion-border-divider': hex(lightNeutral.divider),
-  };
+const editorColors = (scheme: Scheme): Variables => (scheme === 'dark' ? editorDark() : editorLight());
 
 export const obsidianColors = (scheme: Scheme): Record<string, string> => {
   const colors = editorColors(scheme);
@@ -210,7 +199,7 @@ const ACCENT_FILLS = [
 ];
 
 export const lightAccentFill = (): Record<string, string> => {
-  const c = (name: string): string => value(light(), name);
+  const c = (name: string): string => value(editorLight(), name);
   return {
     '--interactive-accent': c('gold-fill'),
     '--interactive-accent-hover': hex(compositeEmitted(hexToOklch(c('bg-page')), 0.2, hexToOklch(c('gold-fill')))),
@@ -219,7 +208,7 @@ export const lightAccentFill = (): Record<string, string> => {
 };
 
 export const lightAccentControls = (): Record<string, string> => {
-  const c = (name: string): string => value(light(), name);
+  const c = (name: string): string => value(editorLight(), name);
   return {
     '--checkbox-color': c('gold-line'),
     '--checkbox-color-hover': c('gold-solid'),
@@ -232,7 +221,7 @@ export const lightAccentControls = (): Record<string, string> => {
 const accentRules = (): string[] => [
   `.theme-light:not(${CHOSEN_ACCENT}) {\n${declarations(lightAccentControls())}\n}`,
   `.theme-light:not(${CHOSEN_ACCENT}) :is(${ACCENT_FILLS.join(', ')}) {\n${declarations(lightAccentFill())}\n}`,
-  `/* A dark accent the user chose needs light text; Obsidian handles a light one itself. */\n.theme-dark${CHOSEN_ACCENT} {\n  --text-on-accent: ${value(dark(), 'fg-primary')};\n}`,
+  `/* A dark accent the user chose needs light text; Obsidian handles a light one itself. */\n.theme-dark${CHOSEN_ACCENT} {\n  --text-on-accent: ${value(editorDark(), 'fg-primary')};\n}`,
 ];
 
 export const themeRules: string[] = [

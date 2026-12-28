@@ -47,6 +47,7 @@ const BASE = `
   }
 
   ::placeholder { color: var(--aion-fg-secondary); opacity: 1; }
+  :is(input, textarea):disabled::placeholder { color: var(--aion-fg-disabled); }
 
   :focus-visible {
     outline: 2px solid var(--aion-border-focus);
@@ -54,7 +55,7 @@ const BASE = `
   }
 
   a { color: var(--aion-fg-link); }
-  a:hover { color: var(--aion-gold-solid); }
+  a:hover { color: var(--aion-gold-text); }
 
   hr { border: 0; border-top: 1px solid var(--aion-border-divider); }
 
@@ -130,6 +131,23 @@ const BASE = `
     color: var(--aion-fg-disabled);
     border-color: var(--aion-border-hairline);
   }
+
+  ::file-selector-button {
+    background-color: var(--aion-bg-raised);
+    color: inherit;
+    border: 1px solid var(--aion-border-ui);
+  }
+
+  :disabled::file-selector-button { border-color: var(--aion-border-hairline); }
+
+  dialog, [popover] {
+    background-color: var(--aion-bg-popover);
+    color: var(--aion-fg-primary);
+    border: 1px solid var(--aion-border-divider);
+    box-shadow: 0 8px 24px -4px var(--aion-shadow);
+  }
+
+  dialog::backdrop { background-color: var(--aion-bg-scrim); }
 }
 `;
 
@@ -144,6 +162,15 @@ const vars = (): string => [
 ].join('');
 
 const css = (): string => vars() + BASE;
+
+// `bg-bg-raised` repeats itself, so surfaces and borders also get Tailwind's own namespaces.
+// Text does not: `text-primary` is a shadcn/ui class, and so are `bg-input` and `bg-popover`,
+// and taking one of those would recolour a component without a word.
+const TAKEN = new Set(['--aion-bg-input', '--aion-bg-popover']);
+const short = (names: readonly string[], prefix: string, namespace: string): string => names
+  .filter((name) => name.startsWith(prefix) && !TAKEN.has(name))
+  .map((name) => `  --${namespace}-${name.replace(prefix, '')}: var(${name});`)
+  .join('\n');
 
 const themeBlock = (): string => {
   const names = Object.keys(dark());
@@ -161,6 +188,10 @@ const themeBlock = (): string => {
    substitutes the var() into the utility, so it resolves at the consuming element. */
 @theme inline {
 ${colours}
+
+${short(names, '--aion-bg-', 'background-color')}
+
+${short(names, '--aion-border-', 'border-color')}
 }
 `;
 };

@@ -14,14 +14,11 @@
   --color-bg-raised: var(--aion-bg-raised);
   --color-bg-input: var(--aion-bg-input);
   --color-bg-hover: var(--aion-bg-hover);
-  --color-bg-selected: var(--aion-bg-selected);
-  --color-bg-disabled: var(--aion-bg-disabled);
   --color-fg-primary: var(--aion-fg-primary);
   --color-fg-secondary: var(--aion-fg-secondary);
   --color-fg-dim: var(--aion-fg-dim);
   --color-fg-muted: var(--aion-fg-muted);
   --color-fg-on-accent: var(--aion-fg-on-accent);
-  --color-fg-disabled: var(--aion-fg-disabled);
   --color-border-hairline: var(--aion-border-hairline);
   --color-border-divider: var(--aion-border-divider);
   --color-border-ui: var(--aion-border-ui);
@@ -75,7 +72,6 @@
   --color-violet-line: var(--aion-violet-line);
   --color-violet-fill: var(--aion-violet-fill);
   --color-violet-on-fill: var(--aion-violet-on-fill);
-  --color-gold-fill-hover: var(--aion-gold-fill-hover);
   --color-status-success-text: var(--aion-status-success-text);
   --color-status-success-fill: var(--aion-status-success-fill);
   --color-status-success-on-fill: var(--aion-status-success-on-fill);
@@ -137,4 +133,26 @@
   --color-ansi-bright-magenta: var(--aion-ansi-bright-magenta);
   --color-ansi-bright-cyan: var(--aion-ansi-bright-cyan);
   --color-ansi-bright-white: var(--aion-ansi-bright-white);
+  --color-bg-popover: var(--aion-bg-popover);
+  --color-bg-sunken: var(--aion-bg-sunken);
+  --color-bg-scrim: var(--aion-bg-scrim);
+  --color-bg-selected: var(--aion-bg-selected);
+  --color-bg-disabled: var(--aion-bg-disabled);
+  --color-fg-disabled: var(--aion-fg-disabled);
+  --color-gold-fill-hover: var(--aion-gold-fill-hover);
+  --color-shadow: var(--aion-shadow);
+
+  --background-color-page: var(--aion-bg-page);
+  --background-color-surface: var(--aion-bg-surface);
+  --background-color-raised: var(--aion-bg-raised);
+  --background-color-hover: var(--aion-bg-hover);
+  --background-color-sunken: var(--aion-bg-sunken);
+  --background-color-scrim: var(--aion-bg-scrim);
+  --background-color-selected: var(--aion-bg-selected);
+  --background-color-disabled: var(--aion-bg-disabled);
+
+  --border-color-hairline: var(--aion-border-hairline);
+  --border-color-divider: var(--aion-border-divider);
+  --border-color-ui: var(--aion-border-ui);
+  --border-color-focus: var(--aion-border-focus);
 }
