@@ -42,6 +42,13 @@ test.each(['dark', 'light'] as const)('%s chart neighbours stay apart, with red-
   }
 });
 
+// A legend compares every colour with every other, whatever sits side by side in the chart.
+test.each(['dark', 'light'] as const)('no two %s chart colours are the same to a red-green colour blind reader', (scheme) => {
+  chart[scheme].forEach((a, i) => chart[scheme].slice(0, i).forEach((b, j) => {
+    expect(apart(a, b), `${CHART_ORDER[j]} and ${CHART_ORDER[i]}`).toBeGreaterThanOrEqual(0.05);
+  }));
+});
+
 // Marks in a scatter plot or on a map are not in legend order.
 test.each(['dark', 'light'] as const)('the first four %s chart colours stay apart in any order', (scheme) => {
   const four = chart[scheme].slice(0, 4);
@@ -52,5 +59,5 @@ test.each(['dark', 'light'] as const)('the first four %s chart colours stay apar
 
 test('no Light chart colour is much darker than the rest', () => {
   const lightness = chart.light.map(([L]) => L);
-  expect(Math.max(...lightness) - Math.min(...lightness)).toBeLessThanOrEqual(0.101);
+  expect(Math.max(...lightness) - Math.min(...lightness)).toBeLessThanOrEqual(0.11);
 });

@@ -396,3 +396,13 @@ test('error text clears the floor on every Light ground a form or menu uses', ()
     expect(ratio, surface).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
   }
 });
+
+test('the button of a file field shows inside the field, and dims with it', () => {
+  expect(rule('::file-selector-button')).toContain('background-color: var(--aion-bg-surface)');
+  expect(rule('::file-selector-button')).toContain('var(--aion-border-ui)');
+  expect(sheet).toContain(':disabled::file-selector-button { background-color: transparent; border-color: var(--aion-border-hairline); }');
+  expect(sheet.indexOf(':disabled::file-selector-button')).toBeGreaterThan(sheet.indexOf('  ::file-selector-button {'));
+  for (const [name, variables] of SCHEMES) {
+    expect(distanceEmitted(hexToOklch(variables['--aion-bg-surface']!), hexToOklch(variables['--aion-bg-input']!)), name).toBeGreaterThanOrEqual(0.03);
+  }
+});

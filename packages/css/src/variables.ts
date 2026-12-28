@@ -3,7 +3,7 @@ import {
   findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightCursor, lightDimText,
   lightNeutral,
   chart, neutral, overlay, status, statusLight, STATUS,
-  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError,
+  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError, webLightErrorBorder,
   webLightLabel, webLightSurface, webPopover, webPrimaryHover, webScrim,
   webSelected, webShadow, webSubtle, webSunken,
 } from '@sltsh/aion-tokens';
@@ -142,6 +142,7 @@ const lightLabels = (): Variables => {
     for (const role of ['on-fill', 'on-solid']) out[`--aion-status-${name}-${role}`] = hex(webLightLabel);
   }
   for (const role of ['text', 'fill', 'solid']) out[`--aion-status-error-${role}`] = hex(webLightError);
+  out['--aion-status-error-border'] = hex(webLightErrorBorder);
   return out;
 };
 

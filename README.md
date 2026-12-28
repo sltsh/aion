@@ -91,7 +91,7 @@ it is not a measure of accessibility or usability. Comments are the usual casual
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12749 |
+| Rows measured | 12754 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |

@@ -18,7 +18,7 @@ import {
 } from '../src/states.js';
 import { distanceEmitted } from '../src/solve.js';
 import {
-  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError, webLightSurface,
+  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError, webLightErrorBorder, webLightSurface,
   webPopover, webPrimaryHover, webScrim,
   webSelected, webShadow, webSubtle, webSunken,
 } from '../src/web.js';
@@ -87,7 +87,7 @@ test('every colour is inside the sRGB gamut', () => {
     ...Object.values(lightAnsi), ...Object.values(lightDiff),
     ...Object.values(lightDiffWash).map((w) => w.color),
     ...Object.values(lightOverlay).map((w) => w.color), lightTerminalSelection,
-    webDarkSurface, webLightBorder, webLightError, ...Object.values(webLightSurface), ...Object.values(webSubtle),
+    webDarkSurface, webLightBorder, webLightError, webLightErrorBorder, ...Object.values(webLightSurface), ...Object.values(webSubtle),
     ...[webPopover, webSunken, webPrimaryHover, webDisabledText].flatMap((pair) => Object.values(pair)),
     ...[webScrim, webShadow, webHairline, webDivider, webSelected, webDisabledFill]
       .flatMap((pair) => Object.values(pair)).map((w) => w.color),

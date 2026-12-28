@@ -7,7 +7,7 @@ the versions follow Semantic Versioning.
 
 ### Added
 
-- CSS: `--aion-chart-1` to `--aion-chart-7`, seven chart colours that stay apart side by side, also with
+- CSS: `--aion-chart-1` to `--aion-chart-6`, six chart colours that stay apart side by side, also with
   red-green colour blindness.
 - CSS: `aion.vars.css` has the colours without the rules for plain HTML. Use it with Tailwind or a
   component library.

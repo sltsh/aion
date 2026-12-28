@@ -133,12 +133,12 @@ const BASE = `
   }
 
   ::file-selector-button {
-    background-color: var(--aion-bg-raised);
+    background-color: var(--aion-bg-surface);
     color: inherit;
     border: 1px solid var(--aion-border-ui);
   }
 
-  :disabled::file-selector-button { border-color: var(--aion-border-hairline); }
+  :disabled::file-selector-button { background-color: transparent; border-color: var(--aion-border-hairline); }
 
   dialog, [popover] {
     background-color: var(--aion-bg-popover);

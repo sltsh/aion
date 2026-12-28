@@ -237,7 +237,7 @@ a base layer, so a page that sets no colours of its own renders correctly.
 `packages/tokens/src/web.ts` holds the values only a web page needs: softer lines, neutral-based
 Dark gold and copper tints, a lighter Dark `surface`, Light cards above the page, a red
 Light error, floating layers, the selected row and the disabled
-state. `chart.ts` holds the seven chart colours. Obsidian and the site's swatches read `editorDark()` and `editorLight()` instead.
+state. `chart.ts` holds the six chart colours. Obsidian and the site's swatches read `editorDark()` and `editorLight()` instead.
 `css/aion.theme.css` maps every variable into a Tailwind v4 `@theme inline` block, so a
 utility resolves at the element that carries it and a nested `[data-theme]` region works.
 The element rules live in the `base` cascade layer, so a utility overrides them. Tailwind imports
@@ -425,6 +425,11 @@ The active file row stayed transparent while its label carried the gold fill wit
 equal inline padding. Obsidian's computed badge style resolved to dark text on the
 gold fill. Light mode, physical phones and other platforms remain unchecked for
 this revision.
+
+### 2026-12-28 active file on Dark
+
+The Dark active file fill is now blue. This is a calculation: the change was not opened in Obsidian, and
+`screenshots/obsidian-dark.png` and `apps/site/public/aion-obsidian.webp` still show the older brown fill.
 
 ### 1.1.2 release acceptance
 

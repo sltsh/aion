@@ -46,7 +46,7 @@ the palette and its release status, see the [Light variant guide](../../docs/LIG
 | `--aion-<accent>-` | `--aion-gold-text`, `--aion-gold-border`, `--aion-gold-subtle` |
 | | `--aion-gold-line`, `--aion-gold-fill`, `--aion-gold-on-fill` |
 | | `--aion-gold-fill-hover`, for gold only |
-| `--aion-chart-` | `--aion-chart-1` to `--aion-chart-7` |
+| `--aion-chart-` | `--aion-chart-1` to `--aion-chart-6` |
 | `--aion-shadow` | The colour of a shadow: `box-shadow: 0 8px 24px -4px var(--aion-shadow)` |
 | `--aion-status-` | `--aion-status-error-text`, `--aion-status-error-subtle` |
 | | `--aion-status-error-fill`, `--aion-status-error-on-fill` |
@@ -85,12 +85,12 @@ every surface. They only separate. For the edge of a field or button, use `--aio
 
 ## Charts
 
-`--aion-chart-1` to `--aion-chart-7` are for the series of a chart. Use them in that order and do not skip
+`--aion-chart-1` to `--aion-chart-6` are for the series of a chart. Use them in that order and do not skip
 one: neighbours are picked to stay apart, also with red-green colour blindness. The order is the same in
 both schemes, so a legend does not change with the theme.
 
 - In a scatter plot, a map or anything else where any two colours can touch, use the first four only.
-- With more than seven series, group the rest as "Other". Do not start again at 1.
+- With more than six series, group the rest as "Other". Do not start again at 1.
 - Every colour is at least 3:1 on `page`, `surface`, `raised` and `popover`. That is enough for a bar or a
   line, not for text, so write labels in `--aion-fg-primary` or `--aion-fg-secondary`.
 - Coral and green are series here, not error and success. Use the `--aion-status-` colours for those.
