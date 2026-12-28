@@ -71,12 +71,16 @@ text. `--aion-<accent>-subtle` is for badges and alerts.
 `--aion-border-hairline` and `--aion-border-divider` are see-through, so a line looks equally strong on
 every surface. They only separate. For the edge of a field or button, use `--aion-border-ui`.
 
-Surfaces stay monotonic in both schemes: `page`, `surface`, `raised`, `input`, `hover`. Three more sit
-outside that ladder:
-
-- `popover` for a menu or dialog, above `raised`. Give it `--aion-shadow`.
-- `scrim` for the veil behind a dialog. It is see-through.
-- `sunken` for an area below the page, such as a desk behind windows.
+| Surface | Use it for | Against the page, Dark | Light |
+|---|---|---|---|
+| `page` | The page | | |
+| `surface` | A sidebar, band or code block | a little lighter | a little darker |
+| `raised` | A card | lighter | lighter |
+| `input` | A field or plain button | lighter still | lighter still |
+| `popover` | A menu or dialog, with `--aion-shadow` | between card and field | the lightest |
+| `hover` | A hovered row or button | the lightest | darker |
+| `sunken` | An area below the page, such as a desk behind windows | darker | the darkest |
+| `scrim` | The veil behind a dialog, see-through | | |
 
 ## Buttons and fields
 
@@ -141,7 +145,7 @@ fill. It is not guaranteed on `hover`; hover rows use neutral text. `--aion-fg-d
 `page`, `surface` and `raised` only, not on `popover` or `sunken`, and `--aion-fg-muted` is below 4.5:1 on every Dark surface.
 
 `--aion-border-ui` clears the 3:1 non-text floor on `input`, `raised`, `surface` and
-`page`. It is lower on `hover`, so a hovered button takes `--aion-fg-dim` for its edge.
+`page`. It is lower on `hover` and, in Light, on `sunken`, so a hovered button takes `--aion-fg-dim` for its edge.
 
 Every ratio here is a calculation over the emitted hex. Chromium 151 was used to check
 the cascade, the nested-theme case and the selection foreground. No other browser and no

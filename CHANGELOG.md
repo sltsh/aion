@@ -20,13 +20,20 @@ the versions follow Semantic Versioning.
 
 ### Changed
 
-The first three change how an existing site looks.
+The first four change how an existing site looks. Aion Light in editors, Obsidian and terminals is
+unchanged.
 
 - CSS: **breaking.** A plain `<button>` is neutral. Add `data-variant="primary"` to keep a gold one.
 - CSS: **breaking.** A section with its own `data-theme` gets that scheme's background and text colour.
   Give it `background: none` if it should stay see-through.
 - CSS: **breaking.** Hairlines and dividers are softer and equally strong on every surface. They are now
   see-through, so do not use one as a background.
+- CSS: **breaking.** Aion Light cards and fields are lighter than the page, where they used to be darker.
+  Hover is lighter than before and still darker than the page. For an area below the page, use
+  `--aion-bg-sunken` instead of `--aion-bg-raised` or `--aion-bg-input`.
+- CSS: the Aion Light error colour is red. It used to be a dark wine, weaker than the warning.
+- CSS: in Aion Light the gold button deepens on hover, field edges are softer, and labels on dark fills
+  are nearly white.
 - CSS: the Dark tints for gold and copper are grey with a little of the colour. They used to look brown.
 - CSS: the Dark `surface` is a step lighter, so a sidebar or code block shows against the page.
 - CSS: `<mark>` is dark text on gold.

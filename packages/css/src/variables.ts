@@ -1,9 +1,10 @@
 import {
-  ACCENTS, ACCENT_NAMES, ANSI_ORDER, SYNTAX, accentScale, ansi, comment, cursor, dimText, diff, diffWash,
+  ACCENTS, ACCENT_NAMES, ANSI_ORDER, LIGHT_SPLIT, SYNTAX, accentScale, ansi, comment, cursor, dimText, diff, diffWash,
   findMatch, hex, hexAlpha, lightAccentScale, lightAnsi, lightComment, lightCursor, lightDimText,
   lightNeutral,
   neutral, overlay, status, statusLight, STATUS,
-  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webPopover, webPrimaryHover, webScrim,
+  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError,
+  webLightLabel, webLightSurface, webPopover, webPrimaryHover, webScrim,
   webSelected, webShadow, webSubtle, webSunken,
 } from '@sltsh/aion-tokens';
 import type { AccentName, AccentScale, Oklch, Overlay, SyntaxRole } from '@sltsh/aion-tokens';
@@ -131,4 +132,22 @@ export const dark = (): Variables => ({
   ...Object.fromEntries(Object.entries(STATUS).map(([name, accent]) => [`--aion-status-${name}-subtle`, hex(webSubtle[accent])])),
 });
 
-export const light = (): Variables => ({ ...editorLight(), ...webLayer('light') });
+// `solid` is the older name of `text` and `fill`, and `on-solid` of `on-fill`, so they move together.
+const lightLabels = (): Variables => {
+  const out: Variables = {};
+  for (const name of ACCENT_NAMES) if (!(name in LIGHT_SPLIT)) out[`--aion-${name}-on-fill`] = hex(webLightLabel);
+  for (const [name, accent] of Object.entries(STATUS)) {
+    if (accent in LIGHT_SPLIT) continue;
+    for (const role of ['on-fill', 'on-solid']) out[`--aion-status-${name}-${role}`] = hex(webLightLabel);
+  }
+  for (const role of ['text', 'fill', 'solid']) out[`--aion-status-error-${role}`] = hex(webLightError);
+  return out;
+};
+
+export const light = (): Variables => ({
+  ...editorLight(),
+  ...webLayer('light'),
+  ...Object.fromEntries(Object.entries(webLightSurface).map(([name, colour]) => [`--aion-bg-${name}`, hex(colour)])),
+  '--aion-border-ui': hex(webLightBorder),
+  ...lightLabels(),
+});

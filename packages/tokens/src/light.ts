@@ -30,7 +30,7 @@ export const lightNeutral: Record<LightNeutralName, Oklch> = mapValues(
   (L): Oklch => [L, tint(L), BASE_HUE],
 );
 
-const lightNeutralRole = (L: number): Oklch => [L, tint(L), BASE_HUE];
+export const lightNeutralRole = (L: number): Oklch => [L, tint(L), BASE_HUE];
 
 // VS Code names the light editor surfaces differently from the web layer. Keep this
 // adapter here so the native theme and the preview use the same authored ramp without

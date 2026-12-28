@@ -2,7 +2,8 @@ import type { Oklch } from './oklch.js';
 import { compositeEmitted } from './oklch.js';
 import type { AccentName, Overlay } from './palette.js';
 import { ACCENTS, ACCENT_NAMES, accentScale, neutral } from './palette.js';
-import { LIGHT_SPLIT, lightAccentScale, lightAccents, lightNeutral } from './light.js';
+import { lightAccents, lightNeutral, lightNeutralRole } from './light.js';
+import { mapValues } from './util.js';
 
 type Scheme = 'dark' | 'light';
 const both = <T>(dark: T, light: T): Record<Scheme, T> => ({ dark, light });
@@ -13,10 +14,24 @@ const neutralAt = (L: number): Oklch => [L, neutral.terminal[1], neutral.termina
 // a page's sidebar or code block. The ceiling is dim text, which must still read on it.
 export const webDarkSurface: Oklch = neutralAt(0.225);
 
+// An editor's Light surfaces darken as they rise, which on a page makes a card look sunken and
+// a field look disabled. Here cards and fields sit above the page. A hovered row starts from a
+// near-white card, so its step is lighter than the editor's too.
+export const webLightSurface: Record<'raised' | 'input' | 'hover', Oklch> = mapValues(
+  { raised: 0.982, input: 0.993, hover: 0.905 }, lightNeutralRole);
+
+// With no dark field left to outline, the control edge can be softer and still hold 3:1.
+export const webLightBorder: Oklch = lightNeutralRole(0.605);
+export const webLightLabel: Oklch = webLightSurface.input;
+
+// The Light error role is coral darkened below success, which on a button reads as wine beside
+// a bright orange warning. This one is red, and keeps the lightness gap from the other side.
+export const webLightError: Oklch = [0.500, 0.190, 24];
+
 // Three grounds an editor's own frame provides and a page has to bring: a menu or dialog that
 // floats above a card, a well below the page, and the veil and shadow that part a floating
 // layer from what it covers. Shadow and scrim are near-black in both schemes.
-export const webPopover = both<Oklch>(neutralAt(0.270), [0.996, 0.0014, lightNeutral.page[2]]);
+export const webPopover = both<Oklch>(neutralAt(0.270), lightNeutralRole(0.996));
 export const webSunken = both<Oklch>([0.165, 0.014, neutral.editor[2]], [0.895, 0.008, lightNeutral.page[2]]);
 export const webScrim = both<Overlay>(
   { color: [0.100, 0.010, neutral.editor[2]], alpha: 0.65 }, { color: [0.180, 0.010, lightNeutral.page[2]], alpha: 0.40 });
@@ -43,11 +58,11 @@ export const webSubtle = Object.fromEntries(ACCENT_NAMES.map((name) => [name,
 
 // The hover step is neutral, so the selected row takes a hue to stay apart from it.
 export const webSelected = both<Overlay>(
-  { color: ACCENTS.blue, alpha: 0.18 }, { color: lightAccents.blue, alpha: 0.12 });
+  { color: ACCENTS.blue, alpha: 0.18 }, { color: lightAccents.blue, alpha: 0.18 });
 
-const lift = ([L, C, H]: Oklch, by: number): Oklch => [L + by, C, H];
+// Hover moves away from the page in both schemes: brighter on Dark, deeper on Light.
 export const webPrimaryHover = both<Oklch>(
-  lift(ACCENTS.gold, 0.04), lift(LIGHT_SPLIT.gold?.fill ?? lightAccentScale('gold').fill, 0.04));
+  [ACCENTS.gold[0] + 0.04, ACCENTS.gold[1], ACCENTS.gold[2]], [0.735, 0.150, 86]);
 
 // A disabled control owes no contrast floor. Its label stays near 2.5:1 so it can be read.
 export const webDisabledText = both<Oklch>(

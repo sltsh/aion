@@ -8,13 +8,15 @@ import {
   diff, diffWash, dimText, findMatch, neutral, overlay, terminalSelection,
 } from './palette.js';
 import {
-  LIGHT_LIGHTNESS, lightAccentScale, lightAnsi, lightDiff, lightDimText, lightEditorNeutral,
+  LIGHT_LIGHTNESS, LIGHT_SPLIT, lightAccentScale, lightAnsi, lightDiff, lightDimText, lightEditorNeutral,
   lightNeutral, lightTerminalSelection,
 } from './light.js';
 import { status, statusLight } from './status.js';
 import { BOUNDARY_PAIRS, BOUNDARY_PAIRS_LIGHT, bg, bgLight, border, borderLight } from './semantic.js';
 import { LIGHT_SHIPPED, readingForegrounds, readingStates } from './states.js';
-import { webDarkSurface, webPopover, webPrimaryHover, webSelected, webSubtle } from './web.js';
+import {
+  webDarkSurface, webLightBorder, webLightError, webLightLabel, webLightSurface, webPopover, webPrimaryHover, webSelected, webSubtle,
+} from './web.js';
 import { RIVALS, contrastHex, measure, surfaceOrder } from './rivals.js';
 
 export type CheckState = 'pass' | 'fail' | 'exempt' | 'info';
@@ -261,7 +263,7 @@ export function checks(): Check[] {
       onFill: accentScale('gold').onFill,
     },
     light: {
-      surfaces: { page: lightNeutral.page, surface: lightNeutral.surface, raised: lightNeutral.raised, popover: webPopover.light },
+      surfaces: { page: lightNeutral.page, surface: lightNeutral.surface, raised: webLightSurface.raised, popover: webPopover.light },
       dim: lightDimText,
       text: {
         primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary,
@@ -283,6 +285,17 @@ export function checks(): Check[] {
       }
     }
     rows.push(build('web', `${mode} text on primary hover`, onFill, 'primary hover', webPrimaryHover[mode], CONTRAST_FLOOR));
+  }
+
+  const lightGrounds = { ...web.light.surfaces, input: webLightSurface.input };
+  for (const [surface, under] of Object.entries(lightGrounds)) {
+    rows.push(build('web', 'light error text', webLightError, surface, under, CONTRAST_FLOOR));
+    rows.push(build('web', 'light border.ui', webLightBorder, surface, under, NON_TEXT_FLOOR));
+  }
+  rows.push(build('web', 'light error text', webLightError, 'error.subtle', statusLight.error.subtle, CONTRAST_FLOOR));
+  rows.push(build('web', 'light label', webLightLabel, 'error.fill', webLightError, CONTRAST_FLOOR));
+  for (const name of ACCENT_NAMES.filter((accent) => !(accent in LIGHT_SPLIT))) {
+    rows.push(build('web', 'light label', webLightLabel, `${name}.fill`, lightAccentScale(name).fill, CONTRAST_FLOOR));
   }
 
   return rows;

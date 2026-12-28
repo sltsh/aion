@@ -18,7 +18,8 @@ import {
 } from '../src/states.js';
 import { distanceEmitted } from '../src/solve.js';
 import {
-  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webPopover, webPrimaryHover, webScrim,
+  webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError, webLightSurface,
+  webPopover, webPrimaryHover, webScrim,
   webSelected, webShadow, webSubtle, webSunken,
 } from '../src/web.js';
 
@@ -86,7 +87,7 @@ test('every colour is inside the sRGB gamut', () => {
     ...Object.values(lightAnsi), ...Object.values(lightDiff),
     ...Object.values(lightDiffWash).map((w) => w.color),
     ...Object.values(lightOverlay).map((w) => w.color), lightTerminalSelection,
-    webDarkSurface, ...Object.values(webSubtle),
+    webDarkSurface, webLightBorder, webLightError, ...Object.values(webLightSurface), ...Object.values(webSubtle),
     ...[webPopover, webSunken, webPrimaryHover, webDisabledText].flatMap((pair) => Object.values(pair)),
     ...[webScrim, webShadow, webHairline, webDivider, webSelected, webDisabledFill]
       .flatMap((pair) => Object.values(pair)).map((w) => w.color),
@@ -566,4 +567,8 @@ test('the emitted light palette carries the solved decorations', () => {
     }
   }
   expect(lightPalette.coverageGutter).toEqual(lightCoverageGutter);
+});
+
+test('the web error red keeps the meaning-pair gap from Light success', () => {
+  expect(Math.abs(webLightError[0] - lightAccentScale(STATUS.success).solid[0])).toBeGreaterThanOrEqual(MEANING_PAIR_GAP);
 });

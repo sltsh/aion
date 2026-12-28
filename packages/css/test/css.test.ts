@@ -145,15 +145,16 @@ test('the Tailwind theme maps every colour variable except the overlays', () => 
   }
 });
 
-test('surfaces stay monotonic in both schemes', () => {
-  const order = ['page', 'surface', 'raised', 'input', 'hover'];
+test('a card and a field sit above the page in both schemes, and hover shows on each', () => {
   const lightness = (variables: Record<string, string>, name: string): number =>
     hexToOklch(variables[`--aion-bg-${name}`]!)[0];
-  const darkValues = order.map((name) => lightness(dark(), name));
-  const lightValues = order.map((name) => lightness(light(), name));
-  for (let i = 1; i < order.length; i += 1) {
-    expect(darkValues[i]!, `dark ${order[i]}`).toBeGreaterThan(darkValues[i - 1]!);
-    expect(lightValues[i]!, `light ${order[i]}`).toBeLessThan(lightValues[i - 1]!);
+  for (const [name, variables] of [['dark', dark()], ['light', light()]] as const) {
+    expect(lightness(variables, 'raised'), name).toBeGreaterThan(lightness(variables, 'page'));
+    expect(lightness(variables, 'input'), name).toBeGreaterThan(lightness(variables, 'raised'));
+    for (const surface of ['page', 'surface', 'raised', 'input']) {
+      expect(distanceEmitted(hexToOklch(variables['--aion-bg-hover']!), hexToOklch(variables[`--aion-bg-${surface}`]!)), `${name} ${surface}`)
+        .toBeGreaterThanOrEqual(0.02);
+    }
   }
 });
 
@@ -378,5 +379,20 @@ test('surfaces and borders get a short Tailwind name, except the three shadcn/ui
   expect(tailwind).toContain('--border-color-hairline: var(--aion-border-hairline);');
   for (const taken of ['--background-color-input', '--background-color-popover', '--text-color-primary']) {
     expect(tailwind).not.toContain(taken);
+  }
+});
+
+test('the main button brightens on hover in Dark and deepens in Light', () => {
+  const step = (variables: Record<string, string>): number =>
+    hexToOklch(variables['--aion-gold-fill-hover']!)[0] - hexToOklch(variables['--aion-gold-fill']!)[0];
+  expect(step(dark())).toBeGreaterThan(0.02);
+  expect(step(light())).toBeLessThan(-0.02);
+});
+
+test('error text clears the floor on every Light ground a form or menu uses', () => {
+  const variables = light();
+  for (const surface of [...DEPTH, 'input']) {
+    const ratio = contrastEmitted(hexToOklch(variables['--aion-status-error-text']!), hexToOklch(variables[`--aion-bg-${surface}`]!));
+    expect(ratio, surface).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
   }
 });

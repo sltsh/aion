@@ -235,7 +235,8 @@ Light scheme in Windows Terminal have not been opened.
 a base layer, so a page that sets no colours of its own renders correctly.
 `css/aion.vars.css` is the same without the element rules, for Tailwind and component libraries.
 `packages/tokens/src/web.ts` holds the values only a web page needs: softer lines, neutral-based
-Dark gold and copper tints, a lighter Dark `surface`, floating layers, the selected row and the disabled
+Dark gold and copper tints, a lighter Dark `surface`, Light cards above the page, a red
+Light error, floating layers, the selected row and the disabled
 state. Obsidian and the site's swatches read `editorDark()` and `editorLight()` instead.
 `css/aion.theme.css` maps every variable into a Tailwind v4 `@theme inline` block, so a
 utility resolves at the element that carries it and a nested `[data-theme]` region works.

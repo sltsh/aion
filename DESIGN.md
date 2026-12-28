@@ -73,7 +73,7 @@ ANSI slots are measured separately on the light panel and its terminal selection
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12733 |
+| Rows measured | 12749 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |
@@ -1099,6 +1099,12 @@ site's copy buttons read `editorDark` and `editorLight`, which hold the editor v
   so those two cannot be darkened in place. The other five keep the editor's tint.
 - **The Dark `surface` is lighter than the editor's panel**, 1.07:1 from the page where the panel is
   1.03:1. A page uses it for sidebars and code blocks with no tab bar to mark the edge.
+- **Light cards and fields sit above the page.** The editor's Light surfaces darken as they rise, which
+  makes a card look sunken and a field look disabled. Hover is darker than the page, so it shows on both.
+  The control edge can then be softer and still hold 3:1 on every surface but `hover` and `sunken`.
+- **Light error is red, not coral darkened below success.** As a filled button the editor's value reads as
+  wine beside a bright orange warning. It sits above success in lightness by the meaning-pair gap.
+- **The Light gold button deepens on hover.** A lighter step washed out towards the page.
 - **A page brings its own floating layers.** `popover` stands above `raised`, `sunken` below the page,
   and `scrim` and `shadow` are colours only; `aion.css` holds the one shadow shape. Dim text is not
   guaranteed on `popover` or `sunken`.
