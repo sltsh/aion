@@ -10,7 +10,7 @@ import {
 } from '@sltsh/aion-tokens';
 import type { Oklch, StackLayer } from '@sltsh/aion-tokens';
 import { lightTheme, theme } from '../src/theme.js';
-import { buildColors, colors } from '../src/colors.js';
+import { UNUSED_OPACITY, buildColors, colors } from '../src/colors.js';
 import { semanticTokenColors, tokenColors } from '../src/tokens.js';
 
 const built = theme();
@@ -452,7 +452,7 @@ const OVER: Record<string, { under: string; reads: 'code' | 'terminal' | 'uiText
   'editor.findMatchHighlightBackground': { under: 'editor.background', reads: 'code' },
   // Nothing is ever drawn on top of these: rulers, sliders, shadows and drop targets sit
   // beside the text or behind it, never under a glyph. A key that scales the glyph itself
-  // is not in this table at all; see the unused-code test below.
+  // is not in this table at all; see the unused-code tests below.
   'button.separator': { under: 'button.background', reads: 'none' },
   'extensionButton.separator': { under: 'extensionButton.background', reads: 'none' },
   'diffEditorOverview.insertedForeground': { under: 'editor.background', reads: 'none' },
@@ -750,23 +750,70 @@ test('every emitted foreground is in the budget and clears the floor on every st
 
 // `codeEditorWidget.ts` writes `opacity: <alpha>` on the inline decoration from
 // `editorUnnecessaryCode.opacity`, so the key fades the glyph rather than tinting the
-// background under it. The comment sits exactly on the floor in the worst state the gate
-// covers, so no fade is affordable at all. `editor.css` draws a dashed underline from
-// `editorUnnecessaryCode.border`, which is what VS Code's own description recommends.
-test('unused code keeps its colour and takes an underline instead of a fade', () => {
-  expect(colors['editorUnnecessaryCode.opacity']).toBe('#000000ff');
-  const border = hexToOklch(colors['editorUnnecessaryCode.border']!);
-  for (const state of readingStates()) {
+// background under it. The underline is a separate decoration and does not fade.
+const SCHEMES = [
+  ['dark', colors, SHIPPED], ['light', lightBuilt.colors, LIGHT_SHIPPED],
+] as const;
+const fadeOf = (themeColors: Readonly<Record<string, string>>): number =>
+  parseInt(themeColors['editorUnnecessaryCode.opacity']!.slice(7), 16) / 255;
+
+// Unused code is a documented exemption: it leaves the text floor and holds the non-text
+// floor on the surfaces it is normally read on. Under a selection or a stack of
+// decorations it can fall below 3:1, and DESIGN.md says so.
+test.each(SCHEMES)('unused code fades and still holds 3:1 on a plain line in %s', (_name, themeColors, source) => {
+  const fade = fadeOf(themeColors);
+  expect(fade).toBeCloseTo(UNUSED_OPACITY, 2);
+  const plain = readingStates(source)
+    .filter(({ name }) => ['editor', 'editor + lineHighlight', 'peekEditor'].includes(name));
+  expect(plain).toHaveLength(3);
+  for (const state of plain) {
+    for (const [role, colour] of Object.entries(readingForegrounds(source))) {
+      const ratio = contrastEmitted(compositeEmitted(colour, fade, state.background), state.background);
+      expect(ratio, `unused ${role} on ${state.name} = ${ratio.toFixed(2)}`)
+        .toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+    }
+  }
+});
+
+test.each(SCHEMES)('the unused underline reads on every state in %s', (_name, themeColors, source) => {
+  const border = hexToOklch(themeColors['editorUnnecessaryCode.border']!);
+  for (const state of readingStates(source)) {
     const ratio = contrastEmitted(border, state.background);
     expect(ratio, `the unused underline on ${state.name} = ${ratio.toFixed(2)}`)
       .toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
   }
-  // Why the key is set at all: VS Code's dark default is `#000a`, a fade to 0.667.
-  const faded = Object.values(readingForegrounds())
-    .flatMap((colour) => readingStates().map((state) =>
-      contrastEmitted(compositeEmitted(colour, 0xaa / 255, state.background), state.background)));
-  expect(Math.min(...faded), 'the inherited default fades code below the floor')
-    .toBeLessThan(CONTRAST_FLOOR);
+});
+
+// Glyph interiors read from VS Code 1.151.1 (Linux, Xvfb) on 2026-12-28, bold at 28px.
+test.each([
+  ['dark variable', SHIPPED, 'variable', [0xab, 0x60, 0x60]],
+  ['dark constant', SHIPPED, 'constant', [0xa9, 0x6f, 0x4b]],
+  ['light variable', LIGHT_SHIPPED, 'variable', [0xb9, 0x46, 0x7b]],
+  ['light constant', LIGHT_SHIPPED, 'constant', [0xb0, 0x65, 0x48]],
+] as const)('the fade model matches the painted %s', (_name, source, role, painted) => {
+  const fade = fadeOf(source === SHIPPED ? colors : lightBuilt.colors);
+  const modelled = hex(compositeEmitted(readingForegrounds(source)[role]!, fade, source.neutral.editor));
+  painted.forEach((channel, index) => {
+    const offset = 1 + index * 2;
+    expect(Math.abs(parseInt(modelled.slice(offset, offset + 2), 16) - channel), modelled)
+      .toBeLessThanOrEqual(1);
+  });
+});
+
+// The documents quote these ratios by hand, so hold them to the emitted values.
+test('the documents quote the faded ratios the theme emits', () => {
+  const lowest = (themeColors: Readonly<Record<string, string>>, source: typeof SHIPPED, name?: string): string =>
+    Math.min(...readingStates(source).filter((state) => name === undefined || state.name === name)
+      .flatMap((state) => Object.values(readingForegrounds(source)).map((colour) =>
+        contrastEmitted(compositeEmitted(colour, fadeOf(themeColors), state.background), state.background))))
+      .toFixed(2);
+  const quoted = SCHEMES.flatMap(([, themeColors, source]) =>
+    [lowest(themeColors, source, 'editor'), lowest(themeColors, source)]);
+  for (const path of ['../../../DESIGN.md', '../README.md']) {
+    const text = readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    const entry = text.match(/- \**Unused code.*?(?= - |###|## )/)?.[0] ?? '';
+    for (const ratio of quoted) expect(entry, path).toContain(`${ratio}:1`);
+  }
 });
 
 test('the theme emits the current line and selection the budget is measured on', () => {
@@ -885,8 +932,8 @@ const STRUCTURAL = new Set([
   // One match at a time, and the terminal wash has to stay translucent, so it is faint
   // enough that the border is what makes the current match findable.
   'terminal.findMatchBorder',
-  // One dashed underline under one unused range, and the only cue left once the fade is
-  // gone. `editor.css` draws it as `border-bottom`, not as an outline round the range.
+  // One dashed underline under one unused range, beside a fade too mild to find a single
+  // name by. `editor.css` draws it as `border-bottom`, not as an outline round the range.
   'editorUnnecessaryCode.border',
 ]);
 

@@ -48,6 +48,8 @@ const transparent = '#00000000';
 
 const alpha = (colour: Parameters<typeof hexAlpha>[0], value: number) => hexAlpha(colour, value);
 
+export const UNUSED_OPACITY = 0.7;
+
 export const base = {
   foreground: secondary,
   descriptionForeground: dim,
@@ -214,12 +216,11 @@ export const editorCore = {
   'editorBracketPairGuide.activeBackground1': gold,
   // `codeEditorWidget.ts` turns the alpha byte of `editorUnnecessaryCode.opacity` into a
   // CSS `opacity` on the glyph, so it fades the text rather than tinting what is behind
-  // it. The comment already sits on the floor in the worst state the gate covers, so any
-  // fade at all drops a syntax colour under it: VS Code's own dark default of `#000a`
-  // reads 2.69:1. Unused code keeps its colour and `editor.css` marks it with the dashed
-  // underline VS Code documents for the high contrast themes instead.
+  // it. Unused code is a documented exemption from the text floor: it holds 3:1 on a plain
+  // line instead. The dashed underline does not fade, so it marks a single unused name that
+  // the fade alone would leave easy to miss.
   'editorUnnecessaryCode.border': dim,
-  'editorUnnecessaryCode.opacity': '#000000ff',
+  'editorUnnecessaryCode.opacity': alpha([0, 0, 0], UNUSED_OPACITY),
   'editorInlayHint.background': widget,
   'editorInlayHint.foreground': dim,
   'editorInlayHint.typeBackground': widget,

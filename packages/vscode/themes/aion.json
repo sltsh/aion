@@ -221,7 +221,7 @@
     "editorSuggestWidget.selectedIconForeground": "#e4c058",
     "editorSuggestWidgetStatus.foreground": "#848993",
     "editorUnnecessaryCode.border": "#848993",
-    "editorUnnecessaryCode.opacity": "#000000ff",
+    "editorUnnecessaryCode.opacity": "#000000b3",
     "editorWarning.border": "#00000000",
     "editorWarning.foreground": "#ea955f",
     "editorWhitespace.foreground": "#3d414a",
