@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 2.0.1
+
 ### Changed
 
 - VS Code, Cursor and other editors that use the extension: unused imports, variables and unreachable
