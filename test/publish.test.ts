@@ -66,7 +66,8 @@ beforeEach(async () => {
   for (const name of ['base', 'top', 'ext']) mkdirSync(path('packages', name), { recursive: true });
   const { packageManager } = JSON.parse(readFileSync('package.json', 'utf8'));
   json(path('package.json'), { name: 'fixture', private: true, packageManager });
-  writeFileSync(path('pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\nfetchRetries: 0\n");
+  // Without `ignore`, pnpm looks up its own version online, which `--offline` forbids on a machine with an empty cache.
+  writeFileSync(path('pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\nfetchRetries: 0\npmOnFail: ignore\n");
   writeFileSync(path('.npmrc'), `//127.0.0.1:${(server.address() as AddressInfo).port}/npm/:_authToken=made-up\n`);
   const publishConfig = { access: 'public', registry: `${url}/npm/` };
   json(path('packages/base/package.json'), { name: '@made-up/base', version: '1.0.0', files: ['index.js'], publishConfig });
