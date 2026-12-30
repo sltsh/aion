@@ -13,6 +13,21 @@ contrastEmitted(fg.primary, bg.editor);  // 14.87
 flatten(semantic);         // { 'bg.editor': '#11151c', ... }
 ```
 
+## Finished values as JSON
+
+`@sltsh/aion-tokens/palette.json` holds both complete editor palettes as hex, for a tool that
+does not run JavaScript or a page that needs only the values. Its keys are `dark` and `light`,
+each in the shape of `lightPalette`. A colour with an alpha is `#rrggbbaa`.
+
+```ts
+import palette from '@sltsh/aion-tokens/palette.json' with { type: 'json' };
+
+palette.dark.neutral.editor;   // '#11151c'
+palette.light.syntax.keyword;
+```
+
+The package has no side effects, and a bundler can drop the exports a page does not use.
+
 ## Light variant
 
 The Light scheme is independently authored rather than calculated by inverting the dark
@@ -37,6 +52,9 @@ appears, and every pair stays at least 0.095 apart in OKLab. Each accent also ha
 these differ from `solid` only for Light gold, copper and teal. Decorations and reading
 states are measured after emitted-byte compositing, just like the dark scheme. See the repository's [Light variant guide](../../docs/LIGHT.md) for the
 design rationale and availability by target.
+
+The search for those colours runs when the package is built. `src/search.ts` holds it, and the
+build stores what it finds in `src/finished.ts`, which is committed and is what an import loads.
 
 ## Two contrast functions, on purpose
 

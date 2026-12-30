@@ -1,10 +1,10 @@
 import type { Oklch } from './oklch.js';
 import { hex, hexAlpha } from './oklch.js';
 
-const isOklch = (value: unknown): value is Oklch =>
+export const isOklch = (value: unknown): value is Oklch =>
   Array.isArray(value) && value.length === 3 && value.every((v) => typeof v === 'number');
 
-const isOverlay = (value: unknown): value is { color: Oklch; alpha: number } =>
+export const isOverlay = (value: unknown): value is { color: Oklch; alpha: number } =>
   typeof value === 'object' && value !== null && 'color' in value && 'alpha' in value &&
   isOklch((value as { color: unknown }).color);
 

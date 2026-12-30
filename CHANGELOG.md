@@ -5,6 +5,15 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- Tokens: `@sltsh/aion-tokens/palette.json` has both editor palettes as finished hex values.
+
+### Changed
+
+- Tokens: the package loads about ten times faster, also in a visitor's browser. It ships its finished
+  colours instead of searching for them on every import. No colour changed.
+
 ## 2.0.1
 
 ### Changed

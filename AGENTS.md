@@ -8,6 +8,9 @@ Never type a hex value. Change the OKLCH definition in `packages/tokens/src` and
 Every other package reads that one, and `pnpm run verify` is what decides whether a colour
 is allowed to ship.
 
+The build stores the colours that `search.ts` solves in `packages/tokens/src/finished.ts` and both
+palettes in `packages/tokens/palette.json`. Commit both with a palette change.
+
 ## Before you claim something works
 
 - `pnpm run verify` — the contrast gate, non-zero on any failure.
