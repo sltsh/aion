@@ -68,7 +68,7 @@
     "chat.mcpCompatibilityWarningForeground": "#972c00",
     "chat.requestBorder": "#c3c6cb",
     "chat.requestCodeBorder": "#c3c6cb",
-    "chat.slashCommandBackground": "#c7dcfc73",
+    "chat.slashCommandBackground": "#4f8def1f",
     "chat.slashCommandForeground": "#0043a2",
     "chat.thinkingShimmer": "#16181c",
     "chat.workingProgressInsidersIconForeground": "#01888d",

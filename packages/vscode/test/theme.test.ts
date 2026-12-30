@@ -3,7 +3,7 @@ import { test, expect } from 'vitest';
 import {
   ACCENTS, ANSI_ORDER, CONTRAST_FLOOR, MEANING_PAIR_GAP, NON_TEXT_FLOOR, accentScale, ansi,
   buildLightPalette, compositeEmitted,
-  contrastEmitted, decoration, diff, diffWash, findMatch, hex, hexAlpha, hexToOklch, lightAnsi,
+  contrastEmitted, decoration, diff, diffWash, distanceEmitted, findMatch, hex, hexAlpha, hexToOklch, lightAnsi,
   lightDecoration, lightDiff, lightEditorNeutral, lightPalette, lightSecondaryDecoration,
   lightTerminalSelection, LIGHT_SHIPPED, SHIPPED, neutral, overlay, readingForegrounds, readingStates,
   secondaryDecoration, statusLight,
@@ -453,7 +453,7 @@ const OVER: Record<string, { under: string; reads: 'code' | 'terminal' | 'uiText
   'keybindingTable.rowsBackground': { under: 'keybindingTable.headerBackground', reads: 'uiText' },
   'tree.tableOddRowsBackground': { under: 'sideBar.background', reads: 'uiText' },
   'selection.background': { under: 'input.background', reads: 'uiText' },
-  // Only the command itself lands on it; its own test below measures that in both schemes.
+  // Only the command itself lands on it; its own test below measures every surface it stands on.
   'chat.slashCommandBackground': { under: 'input.background', reads: 'uiText' },
   'editor.findMatchHighlightBackground': { under: 'editor.background', reads: 'code' },
   // Nothing is ever drawn on top of these: rulers, sliders, shadows and drop targets sit
@@ -1034,18 +1034,48 @@ test.each(SCHEMES)('text in chat, agent, debug and merge areas clears the floor 
       expect(ratio, `${text} on ${surface} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
     }
   }
-  for (const surface of ['editor.background', 'sideBar.background', 'editorWidget.background', 'input.background']) {
-    const plain = hexToOklch(themeColors[surface]!);
-    for (const under of [plain, washed(themeColors, 'editor.selectionBackground', plain)]) {
-      const ratio = contrastEmitted(hexToOklch(themeColors['chat.slashCommandForeground']!),
-        washed(themeColors, 'chat.slashCommandBackground', under));
-      expect(ratio, `a slash command on ${surface} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
-    }
-  }
   for (const slot of ANSI_ORDER.filter((name) => name !== 'black')) {
     const text = themeColors[`terminal.ansi${slot.charAt(0).toUpperCase()}${slot.slice(1)}`]!;
     const ratio = contrastEmitted(hexToOklch(text), hexToOklch(themeColors['terminalStickyScrollHover.background']!));
     expect(ratio, `${slot} on terminalStickyScrollHover.background = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  }
+});
+
+// Each entry leaves the 0.03 visibility floor for a stated reason and holds the floor given here.
+const COMMAND_EXEMPT: Record<string, { floor: number; reason: string }> = {
+  'dark editorWidget.background + hovered bubble': {
+    floor: 0.024,
+    reason: 'a sent request in quick chat, only while the pointer is on it; the blue text still marks the command',
+  },
+};
+
+// A command stands in the chat input, or in a sent request: a bubble VS Code derives as 30% of
+// the selection, 60% under the pointer, over the background of the view that holds the chat.
+test.each(SCHEMES)('a slash command is seen, reads and keeps the selection on every chat surface in %s', (scheme, themeColors) => {
+  const colour = (key: string): Oklch => hexToOklch(themeColors[key]!);
+  const selection = themeColors['editor.selectionBackground']!;
+  const selected = (under: Oklch, share = 1): Oklch =>
+    compositeEmitted(hexToOklch(selection.slice(0, 7)), parseInt(selection.slice(7), 16) / 255 * share, under);
+  const command = (under: Oklch): Oklch => washed(themeColors, 'chat.slashCommandBackground', under);
+  const surfaces: Record<string, Oklch> = { 'input.background': colour('input.background') };
+  for (const view of ['editor.background', 'sideBar.background', 'editorWidget.background']) {
+    surfaces[view] = colour(view);
+    surfaces[`${view} + bubble`] = selected(colour(view), 0.3);
+    surfaces[`${view} + hovered bubble`] = selected(colour(view), 0.6);
+  }
+  const text = colour('chat.slashCommandForeground');
+  for (const [name, under] of Object.entries(surfaces)) {
+    const label = `${scheme} ${name}`;
+    const shift = distanceEmitted(command(under), under);
+    expect(shift, `${label} moves by ${shift.toFixed(4)}`).toBeGreaterThanOrEqual(COMMAND_EXEMPT[label]?.floor ?? 0.03);
+    const cue = distanceEmitted(selected(under), under);
+    expect(shift, `${label} against the selection's ${cue.toFixed(4)}`).toBeLessThan(cue);
+    const through = distanceEmitted(command(selected(under)), command(under));
+    expect(through, `${label}, the selection through a command`).toBeGreaterThan(cue * 0.5);
+    for (const background of [command(under), command(selected(under))]) {
+      const ratio = contrastEmitted(text, background);
+      expect(ratio, `${label} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+    }
   }
 });
 

@@ -397,6 +397,7 @@
     "coverageGutter": {
       "covered": "#5edc79",
       "uncovered": "#ffafac"
-    }
+    },
+    "slashCommand": "#4f8def1f"
   }
 }

@@ -176,6 +176,11 @@ export const lightSecondaryDecoration: Record<SecondaryDecorationName, Overlay> 
   uncovered: { color: [0.887, 0.020, 22], alpha: 0.500 },
 };
 
+// A command in the chat input or in a sent request. `hover` is solved on the editor and moved
+// the darker input by 0.0195. The low alpha is deliberate: VS Code paints this over the
+// selection, and a stronger blue at 12% hides less of it than the pale hover at 45%.
+export const lightSlashCommand: Overlay = { color: [0.650, 0.160, 259], alpha: 0.120 };
+
 export type LightDecorationName = DecorationName;
 
 export const lightFindMatch = {

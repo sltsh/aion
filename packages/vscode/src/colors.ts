@@ -1101,6 +1101,9 @@ const palettePairs = (palette: Palette): PalettePairs => {
       keyColours.set(key, hexAlpha(value.color, value.alpha));
     }
   }
+  if (palette.slashCommand !== undefined) {
+    keyColours.set('chat.slashCommandBackground', hexAlpha(palette.slashCommand.color, palette.slashCommand.alpha));
+  }
   // Inline blame is persistent editor metadata, not incidental chrome. The dim role is
   // too quiet on Light, so promote it to secondary text without competing with primary.
   keyColours.set('git.blame.editorDecorationForeground', hex(palette.neutral.textSecondary));
