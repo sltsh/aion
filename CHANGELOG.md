@@ -11,6 +11,9 @@ the versions follow Semantic Versioning.
 
 ### Changed
 
+- VS Code, Cursor and other editors that use the extension: chat, inline chat, inline edits, the agent
+  views, multi-file diffs, the base pane of a three-way merge, values in the debugger and linked tags
+  use Aion colours in both themes. They showed the stock VS Code colours before.
 - Tokens: the package loads about ten times faster, also in a visitor's browser. It ships its finished
   colours instead of searching for them on every import. No colour changed.
 

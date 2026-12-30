@@ -505,6 +505,9 @@ Tasks 1 to 11 are done.
 
 ## Native acceptance
 
+The keys added on 2026-12-30 for chat, inline edits, the agent views, multi-file diffs, merges and
+the debugger are calculated from the VS Code 1.151.1 source and have not been looked at in VS Code.
+
 The renderer-stack re-solve below was checked in VS Code and approved by the owner on
 2026-09-29, as released in 1.3.0. It changed these keys:
 

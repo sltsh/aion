@@ -102,6 +102,12 @@ occurrence of the word under the caret. `test/high-contrast-only.json` holds the
 a structural allowlist; a border between two regions is fine, an outline round every match
 is not.
 
+VS Code gives some keys a fixed default instead of deriving it from the theme, and leaving one
+unset shows a stock colour. `test/fixed-defaults.json` records them, and a test fails when a
+recorded key is neither set nor accepted with a reason. `node scripts/vscode-colours.mjs` compares
+the newest VS Code release with the record and lists what it added; it never fails a build. Add
+`--update` to write the record, then map the new keys.
+
 ## Adding a syntax rule
 
 Write the selector at the shortest scope that means what you mean. A selector ending in a

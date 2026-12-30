@@ -53,6 +53,7 @@ export const UNUSED_OPACITY = 0.7;
 export const base = {
   foreground: secondary,
   descriptionForeground: dim,
+  strongForeground: primary,
   errorForeground: error,
   disabledForeground: dim,
   focusBorder: gold,
@@ -80,6 +81,13 @@ export const base = {
   'progressBar.background': gold,
   'badge.background': hex(s('gold').solid),
   'badge.foreground': editor,
+  // Error and warning counts on an activity icon or a test message.
+  'activityErrorBadge.background': coral,
+  'activityErrorBadge.foreground': editor,
+  'activityWarningBadge.background': copper,
+  'activityWarningBadge.foreground': editor,
+  'profileBadge.background': hover,
+  'profileBadge.foreground': primary,
 };
 
 export const window = {
@@ -151,6 +159,7 @@ export const lists = {
   'list.dropBackground': alpha(a.gold, 0.12),
   'list.errorForeground': error,
   'list.warningForeground': warning,
+  'list.invalidItemForeground': warning,
   'list.deemphasizedForeground': dim,
   'list.filterMatchBackground': alpha(a.gold, 0.12),
   'list.filterMatchBorder': hex(s('gold').border),
@@ -195,6 +204,16 @@ export const editorCore = {
   'editor.rangeHighlightBackground': decorationHex('rangeHighlight'),
   'editor.symbolHighlightBackground': secondaryDecorationHex('symbol'),
   'editor.foldBackground': decorationHex('fold'),
+  // The ellipsis sits on the fold wash, where dimmed text drops to 3.7:1 under a selection.
+  'editor.foldPlaceholderForeground': hex(comment),
+  // Linked tags and snippet fields mark places in running code, as a symbol highlight does.
+  'editor.linkedEditingBackground': secondaryDecorationHex('symbol'),
+  'editor.snippetTabstopHighlightBackground': secondaryDecorationHex('symbol'),
+  'editor.snippetFinalTabstopHighlightBorder': control,
+  'editor.compositionBorder': primary,
+  // A debug value is text beside the code, as an inlay hint is.
+  'editor.inlineValuesBackground': widget,
+  'editor.inlineValuesForeground': dim,
   'editor.stackFrameHighlightBackground': secondaryDecorationHex('stackFrame'),
   'editor.focusedStackFrameHighlightBackground': secondaryDecorationHex('focusedStackFrame'),
   'editorLink.activeForeground': teal,
@@ -444,6 +463,11 @@ export const diffAndMerge = {
   'diffEditor.unchangedRegionBackground': panel,
   'diffEditor.unchangedRegionForeground': dim,
   'diffEditor.unchangedCodeBackground': secondaryDecorationHex('unchangedCode'),
+  'diffEditor.unchangedRegionShadow': alpha(n.editor, 0.6),
+  'diffEditor.move.border': control,
+  'diffEditor.moveActive.border': gold,
+  'multiDiffEditor.border': hairline,
+  'multiDiffEditor.headerBackground': chrome,
   // The gutter column carries the line number and no body text, so it is gated at 3:1
   // against that alone and is the loudest of the three diff markers.
   'diffEditorGutter.insertedLineBackground': hex(diff.addedStrip),
@@ -459,6 +483,10 @@ export const diffAndMerge = {
   'merge.border': hairline,
   'mergeEditor.change.background': secondaryDecorationHex('mergeChange'),
   'mergeEditor.change.word.background': secondaryDecorationHex('mergeChangeWord'),
+  // The base pane shows what a side replaced, so it takes the removed washes of a diff.
+  'mergeEditor.changeBase.background': wash('removedLine'),
+  'mergeEditor.changeBase.word.background': wash('removedWord'),
+  'mergeEditor.conflictingLines.background': hex(s('copper').subtle),
   'mergeEditor.conflict.unhandledUnfocused.border': hex(s('copper').border),
   'mergeEditor.conflict.unhandledFocused.border': copper,
   'mergeEditor.conflict.handledUnfocused.border': hex(s('green').border),
@@ -497,6 +525,9 @@ export const panelAndTerminal = {
   'terminal.findMatchHighlightBackground': alpha(a.gold, 0.06),
   'terminalCursor.foreground': hex(cursor),
   'terminalCursor.background': panel,
+  'terminalOverviewRuler.cursorForeground': hex(cursor),
+  'terminalStickyScrollHover.background': widget,
+  'terminal.initialHintForeground': dim,
   'terminalCommandDecoration.defaultBackground': dim,
   'terminalCommandDecoration.successBackground': green,
   'terminalCommandDecoration.errorBackground': coral,
@@ -589,6 +620,8 @@ export const git = {
   'scmGraph.foreground3': blue,
   'scmGraph.foreground4': green,
   'scmGraph.foreground5': coral,
+  'scmGraph.historyItemHoverAdditionsForeground': green,
+  'scmGraph.historyItemHoverDeletionsForeground': coral,
 };
 
 export const debugAndTesting = {
@@ -619,6 +652,13 @@ export const debugAndTesting = {
   'debugView.valueChangedHighlight': hex(s('gold').border),
   'debugView.exceptionLabelBackground': hex(s('coral').solid),
   'debugView.exceptionLabelForeground': editor,
+  'debugTokenExpression.name': coral,
+  'debugTokenExpression.type': gold,
+  'debugTokenExpression.value': secondary,
+  'debugTokenExpression.string': green,
+  'debugTokenExpression.boolean': copper,
+  'debugTokenExpression.number': copper,
+  'debugTokenExpression.error': error,
   'testing.iconPassed': green,
   'testing.iconFailed': coral,
   'testing.iconErrored': coral,
@@ -709,9 +749,12 @@ export const settingsAndWelcome = {
   'extensionIcon.verifiedForeground': blue,
   'extensionIcon.preReleaseForeground': copper,
   'extensionIcon.sponsorForeground': coral,
+  'extensionIcon.privateForeground': dim,
+  'mcpIcon.starForeground': gold,
   'ports.iconRunningProcessForeground': green,
   'searchEditor.findMatchBackground': secondaryDecorationHex('searchMatch'),
   'searchEditor.textInputBorder': control,
+  'simpleFindWidget.sashBorder': hairline,
   'search.resultsInfoForeground': dim,
   'commentsView.resolvedIcon': dim,
   'commentsView.unresolvedIcon': gold,
@@ -719,6 +762,44 @@ export const settingsAndWelcome = {
   'editorCommentsWidget.unresolvedBorder': hex(s('gold').border),
   'editorCommentsWidget.rangeBackground': secondaryDecorationHex('commentRange'),
   'editorCommentsWidget.rangeActiveBackground': secondaryDecorationHex('activeCommentRange'),
+};
+
+// Only what VS Code gives a stock colour, or derives below a floor. The rest of these areas
+// follows the input, button, panel and diff keys above.
+export const chatAndAgents = {
+  'chat.requestBorder': hairline,
+  'chat.requestCodeBorder': hairline,
+  'chat.avatarBackground': hex(n.input),
+  'chat.checkpointSeparator': divider,
+  // Translucent, because the chat input paints it over the selection.
+  'chat.slashCommandBackground': secondaryDecorationHex('hover'),
+  'chat.slashCommandForeground': blue,
+  'chat.editedFileForeground': copper,
+  'chat.linesAddedForeground': green,
+  'chat.linesRemovedForeground': coral,
+  'chat.mcpCompatibilityWarningForeground': warning,
+  'chat.thinkingShimmer': primary,
+  'chat.workingProgressStableIconForeground': blue,
+  'chat.workingProgressInsidersIconForeground': teal,
+  'chat.fusionBadgeGradientStart': teal,
+  'chat.fusionBadgeGradientEnd': blue,
+  // The default is the hairline of a widget, which is no edge for a field.
+  'inlineChatInput.border': control,
+  // The default derives both borders from the diff washes, too faint to draw a box with.
+  'inlineEdit.modifiedBorder': hex(s('green').border),
+  'inlineEdit.originalBorder': hex(s('coral').border),
+  'inlineEdit.gutterIndicator.background': alpha(n.sidebar, 0.5),
+  // The default is the button colour at 40%, which put its dark label at 2.64:1.
+  'inlineEdit.gutterIndicator.primaryBackground': gold,
+  'inlineEdit.gutterIndicator.primaryForeground': editor,
+  'agentSessionNeedsInput.foreground': warning,
+  'agentsCIBanner.border': copper,
+  'agentsCIBanner.buttonBackground': copper,
+  'agentsCIBanner.buttonForeground': editor,
+  'agentsCIBanner.buttonHoverBackground': copper,
+  'agentsMobileDiff.addedForeground': green,
+  'agentsMobileDiff.deletedForeground': coral,
+  'agentsWindowGraphic.orange': copper,
 };
 
 export const charts = {
@@ -775,7 +856,7 @@ export const colors: Record<string, string> = {
   ...base, ...window, ...activityBar, ...sideBar, ...lists, ...editorCore, ...diagnostics,
   ...tabs, ...widgets, ...inputs, ...quickInput, ...notifications, ...diffAndMerge,
   ...panelAndTerminal, ...statusBar, ...minimap, ...git, ...debugAndTesting, ...notebook,
-  ...settingsAndWelcome, ...charts, ...symbolIcons,
+  ...settingsAndWelcome, ...chatAndAgents, ...charts, ...symbolIcons,
 };
 
 export const syntaxHex = {
@@ -833,12 +914,15 @@ const STATUS_KEYS: Record<StatusName, {
       'list.warningForeground', 'editorWarning.foreground', 'editorOverviewRuler.warningForeground',
       'problemsWarningIcon.foreground', 'editorMarkerNavigationWarning.background',
       'inputValidation.warningForeground', 'notificationsWarningIcon.foreground',
-      'minimap.warningHighlight', 'debugConsole.warningForeground',
+      'minimap.warningHighlight', 'debugConsole.warningForeground', 'list.invalidItemForeground',
+      'chat.mcpCompatibilityWarningForeground', 'agentSessionNeedsInput.foreground',
     ],
     subtle: ['inputValidation.warningBackground'],
     border: ['inputValidation.warningBorder'],
-    solid: ['statusBarItem.warningBackground', 'statusBarItem.warningHoverBackground'],
-    onSolid: ['statusBarItem.warningForeground'],
+    solid: ['statusBarItem.warningBackground', 'statusBarItem.warningHoverBackground',
+      'activityWarningBadge.background', 'agentsCIBanner.buttonBackground', 'agentsCIBanner.buttonHoverBackground'],
+    onSolid: ['statusBarItem.warningForeground', 'activityWarningBadge.foreground',
+      'agentsCIBanner.buttonForeground'],
   },
   error: {
     text: [
@@ -847,7 +931,7 @@ const STATUS_KEYS: Record<StatusName, {
       'editorMarkerNavigationError.background', 'inputValidation.errorForeground',
       'notificationsErrorIcon.foreground', 'minimap.errorHighlight', 'debugConsole.errorForeground',
       'testing.message.error.decorationForeground', 'notebookStatusErrorIcon.foreground',
-      'testing.iconFailed', 'testing.iconErrored',
+      'testing.iconFailed', 'testing.iconErrored', 'debugTokenExpression.error',
     ],
     subtle: ['inputValidation.errorBackground', 'testing.message.error.lineBackground',
       'debugExceptionWidget.background', 'testing.peekHeaderBackground'],
@@ -855,9 +939,9 @@ const STATUS_KEYS: Record<StatusName, {
       'testing.uncoveredBorder'],
     solid: ['statusBarItem.errorBackground', 'statusBarItem.errorHoverBackground',
       'terminalCommandDecoration.errorBackground', 'statusBarItem.offlineBackground',
-      'debugView.exceptionLabelBackground'],
+      'debugView.exceptionLabelBackground', 'activityErrorBadge.background'],
     onSolid: ['statusBarItem.errorForeground', 'statusBarItem.offlineForeground',
-      'debugView.exceptionLabelForeground'],
+      'debugView.exceptionLabelForeground', 'activityErrorBadge.foreground'],
   },
   info: {
     text: [
@@ -894,7 +978,8 @@ const LINE_KEYS: Partial<Record<AccentName, readonly string[]>> = {
     'extensionIcon.starForeground', 'commentsView.unresolvedIcon', 'charts.yellow', 'chart.line',
     'symbolIcon.classForeground', 'symbolIcon.enumeratorForeground', 'symbolIcon.interfaceForeground',
     'symbolIcon.namespaceForeground', 'symbolIcon.objectForeground', 'symbolIcon.structForeground',
-    'symbolIcon.typeParameterForeground',
+    'symbolIcon.typeParameterForeground', 'mcpIcon.starForeground', 'diffEditor.moveActive.border',
+    'terminalOverviewRuler.cursorForeground',
   ],
   copper: [
     'editorOverviewRuler.warningForeground', 'editorMarkerNavigationWarning.background',
@@ -903,8 +988,10 @@ const LINE_KEYS: Partial<Record<AccentName, readonly string[]>> = {
     'debugIcon.breakpointStackframeForeground', 'extensionIcon.preReleaseForeground', 'charts.orange',
     'symbolIcon.booleanForeground', 'symbolIcon.constantForeground', 'symbolIcon.enumeratorMemberForeground',
     'symbolIcon.eventForeground', 'symbolIcon.nullForeground', 'symbolIcon.numberForeground',
+    'agentsCIBanner.border', 'agentsWindowGraphic.orange',
   ],
-  teal: ['editorLightBulbAutoFix.foreground', 'scmGraph.foreground2', 'symbolIcon.operatorForeground'],
+  teal: ['editorLightBulbAutoFix.foreground', 'scmGraph.foreground2', 'symbolIcon.operatorForeground',
+    'chat.workingProgressInsidersIconForeground', 'chat.fusionBadgeGradientStart'],
 };
 
 // Fills that carry their own text, with the keys of that text.
@@ -912,9 +999,11 @@ const FILL_KEYS: Partial<Record<AccentName, { readonly fill: readonly string[]; 
   gold: {
     fill: ['badge.background', 'activityBarBadge.background', 'button.background', 'button.hoverBackground',
       'extensionButton.prominentBackground', 'extensionButton.prominentHoverBackground',
-      'extensionButton.background', 'extensionButton.hoverBackground'],
+      'extensionButton.background', 'extensionButton.hoverBackground',
+      'inlineEdit.gutterIndicator.primaryBackground'],
     onFill: ['badge.foreground', 'activityBarBadge.foreground', 'button.foreground',
-      'extensionButton.prominentForeground', 'extensionButton.foreground'],
+      'extensionButton.prominentForeground', 'extensionButton.foreground',
+      'inlineEdit.gutterIndicator.primaryForeground'],
   },
   copper: { fill: ['statusBar.debuggingBackground'], onFill: ['statusBar.debuggingForeground'] },
 };
@@ -986,7 +1075,10 @@ const palettePairs = (palette: Palette): PalettePairs => {
   }
   const secondaryKeys: Record<string, keyof typeof secondaryDecoration> = {
     'editor.hoverHighlightBackground': 'hover',
+    'chat.slashCommandBackground': 'hover',
     'editor.symbolHighlightBackground': 'symbol',
+    'editor.linkedEditingBackground': 'symbol',
+    'editor.snippetTabstopHighlightBackground': 'symbol',
     'editor.wordHighlightStrongBackground': 'strongWord',
     'editor.stackFrameHighlightBackground': 'stackFrame',
     'editor.focusedStackFrameHighlightBackground': 'focusedStackFrame',
