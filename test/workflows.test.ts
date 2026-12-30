@@ -86,19 +86,31 @@ describe('the GitHub release', () => {
     expect(order(release, 'List the release assets', 'Publish npm packages')).toBe(true);
   });
 
-  it('hands every listed path to gh as its own argument', () => {
+  it.each([
+    { state: 'missing', created: true },
+    { state: 'a draft', created: true },
+    { state: 'finished', created: false },
+  ])('hands every listed path to gh as its own argument unless the release is there: $state', ({ state, created }) => {
     const directory = mkdtempSync(join(tmpdir(), 'aion-gh-step-'));
     try {
       const log = join(directory, 'calls');
-      writeFileSync(join(directory, 'gh'), '#!/bin/bash\nprintf \'%s\\n\' "$@" > "$CALLS"\n');
+      writeFileSync(log, '');
+      writeFileSync(join(directory, 'gh'), `#!/bin/bash
+if [ "$2" = view ]; then
+  case "$STATE" in missing) echo 'release not found' >&2; exit 1 ;; 'a draft') echo true ;; *) echo false ;; esac
+  exit 0
+fi
+printf '%s\\n' "$@" > "$CALLS"
+`);
       chmodSync(join(directory, 'gh'), 0o755);
       const script = body(step(release, 'Create the GitHub release')).replace(/\$\{\{[^}]*\}\}/g, '');
       const result = spawnSync('bash', ['-e', '-c', script], {
         encoding: 'utf8',
-        env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, CALLS: log, TAG: '9.9.9', ASSETS: 'a.vsix\nmanifest.json' },
+        env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, CALLS: log, STATE: state, TAG: '9.9.9', ASSETS: 'a.vsix\nmanifest.json' },
       });
       expect(result.status, result.stderr).toBe(0);
-      expect(readFileSync(log, 'utf8').split('\n').slice(0, 5)).toEqual(['release', 'create', '9.9.9', 'a.vsix', 'manifest.json']);
+      expect(readFileSync(log, 'utf8').split('\n').slice(0, 5))
+        .toEqual(created ? ['release', 'create', '9.9.9', 'a.vsix', 'manifest.json'] : ['']);
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
@@ -188,52 +200,32 @@ esac
   });
 });
 
-describe('npm publication', () => {
-  it('checks packages in dry runs and publishes only after the gates', () => {
-    expect(step(release, 'Check npm packages')).toContain('--dry-run');
-    expect(step(release, 'Publish npm packages')).toContain('if: ${{ !inputs.dry_run }}');
-    for (const gate of ['Build', 'Typecheck', 'Contrast gate', 'Test', 'Generated files match the tag', 'Check npm packages']) {
-      expect(order(release, gate, 'Publish npm packages')).toBe(true);
+// test/publish.test.ts runs the decision and the npm publishing against made-up registries.
+describe('publication', () => {
+  const registries = ['Publish npm packages', 'Publish to the Visual Studio Marketplace', 'Publish to Open VSX'];
+
+  it('decides after the gates and the packaging, and publishes only outside a rehearsal', () => {
+    for (const before of ['Build', 'Typecheck', 'Contrast gate', 'Test', 'Generated files match the tag', 'Package the extension']) {
+      expect(order(release, before, 'Decide what to publish')).toBe(true);
     }
+    for (const name of ['Write the release notes', 'Check npm packages', ...registries]) {
+      expect(order(release, 'Decide what to publish', name)).toBe(true);
+    }
+    for (const name of registries) expect(step(release, name)).toContain('if: ${{ !inputs.dry_run');
+    expect(step(release, 'Check npm packages')).toContain('--dry-run');
+    expect(step(release, 'Publish npm packages')).not.toContain('--dry-run');
     expect(release).toContain('id-token: write');
   });
 
-  it.each([
-    { mode: 'missing', expected: ['--filter ./packages/tokens publish --tag latest --no-git-checks', '--filter ./packages/css publish --tag latest --no-git-checks'], success: true },
-    { mode: 'tokens-exist', expected: ['--filter ./packages/css publish --tag latest --no-git-checks'], success: true },
-    { mode: 'registry-error', expected: [], success: false },
-    { mode: 'publish-error', expected: ['--filter ./packages/tokens publish --tag latest --no-git-checks'], success: false },
-  ])('handles $mode without publishing unintended packages', ({ mode, expected, success }) => {
-    const directory = mkdtempSync(join(tmpdir(), 'aion-npm-step-'));
-    try {
-      const executable = join(directory, 'pnpm');
-      const log = join(directory, 'calls');
-      writeFileSync(log, '');
-      writeFileSync(executable, `#!/bin/bash
-if [ "$1" = view ]; then
-  if [ "$MODE" = registry-error ]; then
-    echo '{"error":{"code":"ERR_PNPM_FETCH_503"}}'
-    exit 1
-  fi
-  if [ "$MODE" = tokens-exist ] && [[ "$2" == *aion-tokens* ]]; then
-    echo '"0.3.0"'
-    exit 0
-  fi
-  echo '{"error":{"code":"ERR_PNPM_PACKAGE_NOT_FOUND"}}'
-  exit 1
-fi
-printf '%s\\n' "$*" >> "$CALLS"
-[ "$MODE" != publish-error ]
-`);
-      chmodSync(executable, 0o755);
-      const result = spawnSync('bash', ['-e', '-c', body(step(release, 'Publish npm packages'))], {
-        encoding: 'utf8',
-        env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, MODE: mode, CALLS: log },
-      });
-      expect(result.status === 0, result.stderr).toBe(success);
-      expect(readFileSync(log, 'utf8').trim().split('\n').filter(Boolean)).toEqual(expected);
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
+  it('leaves a marketplace alone when the plan has nothing for it', () => {
+    expect(step(release, 'Decide what to publish')).toContain('id: plan');
+    expect(step(release, registries[1]!)).toContain("steps.plan.outputs.marketplace == 'true'");
+    expect(step(release, registries[2]!)).toContain("steps.plan.outputs.openvsx == 'true'");
+  });
+
+  it('gives every step that needs it the same plan', () => {
+    for (const name of ['Decide what to publish', 'Write the release notes', 'Check npm packages', 'Publish npm packages']) {
+      expect(step(release, name), name).toContain('"$RUNNER_TEMP/publish-plan.json"');
     }
   });
 });
