@@ -14,6 +14,9 @@ the versions follow Semantic Versioning.
 - VS Code, Cursor and other editors that use the extension: chat, inline chat, inline edits, the agent
   views, multi-file diffs, the base pane of a three-way merge, values in the debugger and linked tags
   use Aion colours in both themes. They showed the stock VS Code colours before.
+- VS Code, Cursor and other editors that use the extension: the marks on the scroll bar and the minimap
+  can be seen in Aion Light. They show changed lines, search results, repeated words, the selection and
+  merge conflicts, and were almost the colour of the background.
 - The npm packages and the VS Code extension are published only when their files changed, so an update
   always brings something. Their version numbers can skip a release.
 - Tokens: the package loads about ten times faster, also in a visitor's browser. It ships its finished

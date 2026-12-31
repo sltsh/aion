@@ -994,6 +994,23 @@ const LINE_KEYS: Partial<Record<AccentName, readonly string[]>> = {
     'chat.workingProgressInsidersIconForeground', 'chat.fusionBadgeGradientStart'],
 };
 
+// Marks on the scroll bar and the minimap, with the opacity each needs on Light to be seen. They
+// stay translucent because several can land on one spot. Green and coral lines are the darker ones.
+const LIGHT_MARKS: Partial<Record<AccentName, Readonly<Record<string, number>>>> = {
+  green: { 'editorOverviewRuler.addedForeground': 0.7, 'diffEditorOverview.insertedForeground': 0.7,
+    'mergeEditor.conflict.handled.minimapOverViewRuler': 0.7 },
+  coral: { 'editorOverviewRuler.deletedForeground': 0.7, 'diffEditorOverview.removedForeground': 0.7 },
+  copper: { 'editorOverviewRuler.modifiedForeground': 0.9,
+    'mergeEditor.conflict.unhandled.minimapOverViewRuler': 0.9 },
+  gold: { 'editorOverviewRuler.findMatchForeground': 0.9, 'minimap.findMatchHighlight': 0.9 },
+  teal: { 'editorOverviewRuler.wordHighlightForeground': 0.7,
+    'editorOverviewRuler.wordHighlightStrongForeground': 0.9 },
+};
+const LIGHT_NEUTRAL_MARKS: Readonly<Record<string, number>> = {
+  'editorOverviewRuler.rangeHighlightForeground': 0.5, 'editorOverviewRuler.selectionHighlightForeground': 0.4,
+  'minimap.selectionHighlight': 0.45, 'minimap.selectionOccurrenceHighlight': 0.3,
+};
+
 // Fills that carry their own text, with the keys of that text.
 const FILL_KEYS: Partial<Record<AccentName, { readonly fill: readonly string[]; readonly onFill: readonly string[] }>> = {
   gold: {
@@ -1132,6 +1149,12 @@ const palettePairs = (palette: Palette): PalettePairs => {
   }
   for (const [name, keys] of Object.entries(LINE_KEYS) as [AccentName, readonly string[]][]) {
     for (const key of keys) keyColours.set(key, hex(palette.scales[name].line));
+  }
+  for (const [name, marks] of Object.entries(LIGHT_MARKS) as [AccentName, Readonly<Record<string, number>>][]) {
+    for (const [key, alpha] of Object.entries(marks)) keyColours.set(key, hexAlpha(palette.scales[name].line, alpha));
+  }
+  for (const [key, alpha] of Object.entries(LIGHT_NEUTRAL_MARKS)) {
+    keyColours.set(key, hexAlpha(palette.neutral.border, alpha));
   }
   for (const [name, keys] of Object.entries(FILL_KEYS) as [AccentName, typeof FILL_KEYS[AccentName] & {}][]) {
     const scale = palette.scales[name];

@@ -506,7 +506,11 @@ Tasks 1 to 11 are done.
 ## Native acceptance
 
 The keys added on 2026-12-30 for chat, inline edits, the agent views, multi-file diffs, merges and
-the debugger are calculated from the VS Code 1.151.1 source and have not been looked at in VS Code.
+the debugger were looked at in VS Code 1.151.1 on 2026-12-31, in both schemes, with a demo agent on
+Linux under Xvfb. Linked tags were looked at on Dark only. Not seen: an agent session that needs input,
+the CI banner, the activity error and warning badges, and the commit graph hover. The same check found
+the Light marks on the scroll bar and the minimap at 1.03 to 1.06:1. They now draw the accent's line
+colour, and a test holds the accent marks to 3:1, or 2.4:1 for repeated words.
 
 The renderer-stack re-solve below was checked in VS Code and approved by the owner on
 2026-09-29, as released in 1.3.0. It changed these keys:

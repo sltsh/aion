@@ -152,6 +152,31 @@ test('the light scroll bars stay visible and strengthen on every surface they oc
   }
 });
 
+// Marks beside the text carry no glyph, so they answer to visibility and not to the reading
+// floor. The pattern finds the keys, so a new mark cannot be left out.
+const QUIET_MARKS: Readonly<Record<string, number>> = {
+  'editorOverviewRuler.wordHighlightForeground': 2.4,
+  'editorOverviewRuler.rangeHighlightForeground': 1.5,
+  'editorOverviewRuler.selectionHighlightForeground': 1.5,
+  'minimap.selectionHighlight': 1.5,
+  'minimap.selectionOccurrenceHighlight': 1.35,
+};
+
+test.each([['Aion', built.colors], ['Aion Light', lightBuilt.colors]] as const)(
+  'the marks on the scroll bar and the minimap can be seen in %s', (_name, themeColors) => {
+    const background = hexToOklch(themeColors['editor.background']!);
+    const marks = Object.keys(themeColors).filter((key) =>
+      /OverviewRuler\.\w+Foreground$|OverViewRuler$|^diffEditorOverview\.|^minimap\.\w+Highlight$/.test(key));
+    expect(marks.length).toBeGreaterThanOrEqual(22);
+    for (const key of Object.keys(QUIET_MARKS)) expect(marks).toContain(key);
+    for (const key of marks) {
+      const value = themeColors[key]!;
+      const alpha = value.length === 9 ? parseInt(value.slice(7), 16) / 255 : 1;
+      const ratio = contrastEmitted(compositeEmitted(hexToOklch(value.slice(0, 7)), alpha, background), background);
+      expect(ratio, `${key} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(QUIET_MARKS[key] ?? 3);
+    }
+  });
+
 test('light inline git blame uses the secondary reading role', () => {
   const key = 'git.blame.editorDecorationForeground';
   const value = lightBuilt.colors[key]!;
