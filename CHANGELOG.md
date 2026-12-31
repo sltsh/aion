@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 3.0.0
+
 A site that uses `aion.css` looks softer after this update. The editor, terminal and Obsidian themes are
 unchanged.
 
