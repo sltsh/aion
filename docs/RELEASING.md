@@ -133,11 +133,17 @@ it was built. Do not add `--pre-release` to a publish command.
 
 ## A rehearsal
 
-Run the workflow by hand from the Actions tab with `dry_run` left on. It runs every gate,
-packages the extension, prints the publishing plan, checks the npm packages it names with
-`pnpm publish --dry-run`, and writes the notes. It skips all publishing and GitHub release
-creation, then uploads every release asset and the notes as an artifact. Use a new tag whose
-checkout includes this workflow; rerunning an old tag uses the old workflow and source.
+Rehearse after `pnpm run release` has pushed the branch and before its pull request is merged:
+
+```sh
+gh workflow run release.yml --ref <branch> -f tag=X.Y.Z -f dry_run=true
+```
+
+The Actions tab does the same with `dry_run` left on. The rehearsal uses the workflow and the source of
+that branch, and tags the commit only inside its own run. It runs every gate, packages the extension,
+prints the publishing plan, checks the npm packages it names with `pnpm publish --dry-run`, and writes
+the notes. It skips all publishing and GitHub release creation, then uploads every release asset and the
+notes as an artifact. It does not test the publishing credentials.
 
 Aion is already listed in [Obsidian's community directory](https://community.obsidian.md/themes/aion),
 which reads each GitHub release. If it does not show a new one yet, use **Check for new releases** on

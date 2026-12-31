@@ -60,6 +60,44 @@ describe('the release notes step', () => {
   });
 });
 
+describe('a rehearsal', () => {
+  it('runs on the branch it was started from, and a release on its tag', () => {
+    expect(release).toContain('ref: ${{ inputs.dry_run && github.ref || inputs.tag || github.ref }}');
+    expect(step(release, 'Tag the commit inside a rehearsal')).toContain('if: ${{ inputs.dry_run }}');
+    expect(release).not.toContain('git push');
+  });
+
+  it.each([{ tagged: false }, { tagged: true }])('writes the notes of a version, already tagged: $tagged', ({ tagged }) => {
+    const repository = mkdtempSync(join(tmpdir(), 'aion-rehearsal-'));
+    const git = (...args: string[]): string => execFileSync(
+      'git', ['-c', 'user.name=a', '-c', 'user.email=a@example.invalid', ...args], { cwd: repository, encoding: 'utf8' }).trim();
+    try {
+      mkdirSync(join(repository, 'scripts'));
+      cpSync('scripts/release-notes.mjs', join(repository, 'scripts/release-notes.mjs'));
+      writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## 9.9.9\n\n- A change.\n');
+      writeFileSync(join(repository, 'publish-plan.json'), '[]');
+      git('init', '-q');
+      git('add', '-A');
+      git('commit', '-q', '-m', 'Release Aion 9.9.9');
+      const released = git('rev-parse', 'HEAD');
+      if (tagged) {
+        git('tag', '9.9.9');
+        git('commit', '-q', '--allow-empty', '-m', 'Add a later change');
+      }
+      for (const name of ['Tag the commit inside a rehearsal', 'Write the release notes']) {
+        const result = spawnSync('bash', ['-e', '-c', body(step(release, name))], {
+          cwd: repository, encoding: 'utf8', env: { ...process.env, TAG: '9.9.9', RUNNER_TEMP: repository },
+        });
+        expect(result.status, `${name}: ${result.stderr}`).toBe(0);
+      }
+      expect(git('rev-parse', '9.9.9')).toBe(released);
+      expect(readFileSync(join(repository, 'release-notes.md'), 'utf8')).toContain('- A change.');
+    } finally {
+      rmSync(repository, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('both workflows', () => {
   it('build the generated token package before anything reads its types', () => {
     for (const workflow of [ci, release]) {
