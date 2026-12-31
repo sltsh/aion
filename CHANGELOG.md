@@ -5,6 +5,8 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 2.1.0
+
 ### Added
 
 - Tokens: `@sltsh/aion-tokens/palette.json` has both editor palettes as finished hex values.
