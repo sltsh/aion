@@ -8,6 +8,9 @@ Never type a hex value. Change the OKLCH definition in `packages/tokens/src` and
 Every other package reads that one, and `pnpm run verify` is what decides whether a colour
 is allowed to ship.
 
+The build stores the colours that `search.ts` solves in `packages/tokens/src/finished.ts` and both
+palettes in `packages/tokens/palette.json`. Commit both with a palette change.
+
 ## Before you claim something works
 
 - `pnpm run verify` — the contrast gate, non-zero on any failure.
@@ -98,6 +101,12 @@ claims a legibility it never delivers, and `editor.wordHighlightBorder` boxes ev
 occurrence of the word under the caret. `test/high-contrast-only.json` holds the list and
 a structural allowlist; a border between two regions is fine, an outline round every match
 is not.
+
+VS Code gives some keys a fixed default instead of deriving it from the theme, and leaving one
+unset shows a stock colour. `test/fixed-defaults.json` records them, and a test fails when a
+recorded key is neither set nor accepted with a reason. `node scripts/vscode-colours.mjs` compares
+the newest VS Code release with the record and lists what it added; it never fails a build. Add
+`--update` to write the record, then map the new keys.
 
 ## Adding a syntax rule
 

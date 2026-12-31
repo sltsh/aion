@@ -23,7 +23,7 @@ export {
   lightAnsiWhite, lightAnsiBrightBlack, LIGHT_CHROMA_FLOOR_EXCEPTION, LIGHT_CHROMA_CEILING,
   LIGHT_ACCENT_DEPTH, LIGHT_ACCENT_MARGIN, LIGHT_HUE_DRIFT, LIGHT_SPLIT,
   lightAccent, lightAccents, lightAccentScale, lightOverlay, lightDecoration,
-  lightSecondaryDecoration, lightFindMatch, lightDiff,
+  lightSecondaryDecoration, lightSlashCommand, lightFindMatch, lightDiff,
   lightDiffWash, lightCoverageGutter, lightBrackets, lightCursor, lightAnsi, lightTerminalSelection,
 } from './light.js';
 

@@ -66,6 +66,19 @@ describe('the release notes script', () => {
     expect(result.stdout).toMatch(/\/compare\/v?0\.1\.0\.\.\.v0\.2\.0/);
   });
 
+  it('names what keeps its version, and leaves out what an earlier attempt published', () => {
+    const plan = join(repository, 'plan.json');
+    writeFileSync(plan, JSON.stringify([
+      { registry: 'npm', name: '@made-up/base', live: '0.1.0', publish: false, unchanged: true },
+      { registry: 'npm', name: '@made-up/top', live: '0.2.0', publish: false },
+      { registry: 'Open VSX', name: 'Ext', live: '0.2.0', publish: true },
+    ]));
+    const { stdout } = run('v0.2.0', plan);
+    expect(stdout).toMatch(/### Not published again\n\n.*\n\n- npm: @made-up\/base 0\.1\.0\n\n### Commits/);
+    expect(stdout).not.toContain('@made-up/top');
+    expect(run('v0.2.0').stdout).not.toContain('Not published again');
+  });
+
   it('finds a previous tag from before the bare version scheme', () => {
     const result = run('0.4.0');
     expect(result.status, result.stderr).toBe(0);

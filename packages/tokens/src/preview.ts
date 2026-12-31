@@ -13,7 +13,8 @@ import {
 import {
   lightAccents, lightAnsi, lightBrackets, lightComment, lightDiff, lightDiffWash,
   lightDecoration, lightDimText, lightEditorNeutral, lightFindMatch, lightOverlay, lightAccentScale,
-  lightNeutral, lightSecondaryDecoration, lightCoverageGutter, lightCursor, lightTerminalSelection,
+  lightNeutral, lightSecondaryDecoration, lightCoverageGutter, lightCursor, lightSlashCommand,
+  lightTerminalSelection,
 } from './light.js';
 import type { LightDecorationName } from './light.js';
 import type { StatusScale } from './status.js';
@@ -75,6 +76,8 @@ export interface Palette {
   readonly decoration: Record<LightDecorationName, Overlay>;
   readonly secondaryDecoration: Record<SecondaryDecorationName, Overlay>;
   readonly coverageGutter?: Record<'covered' | 'uncovered', Oklch>;
+  /** Light only; Dark's `hover` already shows on the chat input. */
+  readonly slashCommand?: Overlay;
 }
 
 // The lab drives this. At the default options it must equal the shipped palette exactly,
@@ -243,13 +246,12 @@ export function buildLightPalette(overrides: Partial<LightPreviewOptions> = {}):
     shiftOverlay(value, 0, accentChromaScale));
   const decoration = mapValues(lightDecoration, (value, name): Overlay =>
     shiftOverlay(value, name === 'selectionHighlight' || name === 'inactiveSelection' ? 0 : hueDelta, chromaScale));
-  const linked = (name: SecondaryDecorationName): Overlay => ({
-    color: shiftHue(lightSecondaryDecoration[name].color, 0, accentLightnessDelta * 0.2, accentChromaScale),
-    alpha: lightSecondaryDecoration[name].alpha,
+  const linked = ({ color, alpha }: Overlay): Overlay => ({
+    color: shiftHue(color, 0, accentLightnessDelta * 0.2, accentChromaScale), alpha,
   });
   const secondaryDecoration = mapValues(lightSecondaryDecoration, (value, name): Overlay =>
     name === 'unchangedCode' || name === 'mergeCommonHeader'
-      ? shiftOverlay(value, hueDelta, chromaScale) : linked(name));
+      ? shiftOverlay(value, hueDelta, chromaScale) : linked(value));
   const diff = mapValues(lightDiff, (value): Oklch =>
     shiftHue(value, 0, accentLightnessDelta, accentChromaScale));
   const findMatch = mapValues(lightFindMatch, (value): Oklch =>
@@ -281,6 +283,7 @@ export function buildLightPalette(overrides: Partial<LightPreviewOptions> = {}):
     secondaryDecoration,
     coverageGutter: mapValues(lightCoverageGutter, (value): Oklch =>
       shiftHue(value, 0, accentLightnessDelta, accentChromaScale)),
+    slashCommand: linked(lightSlashCommand),
   };
 }
 

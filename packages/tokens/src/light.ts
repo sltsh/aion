@@ -1,14 +1,12 @@
 import type { Oklch } from './oklch.js';
-import { solveLightness, inGamut, contrastEmitted } from './oklch.js';
 import type {
   AccentName, AccentScale, AnsiChromaticSlot, AnsiSlot, DecorationName, NeutralName, Overlay,
   SecondaryDecorationName, SyntaxRole,
 } from './palette.js';
 import {
-  ACCENTS, ANSI_HUE, BASE_CHROMA, BASE_HUE, BRIGHT_TO_NORMAL, CHROMA_CEILING,
-  CHROMA_DEFAULT, CONTRAST_FLOOR, NON_TEXT_FLOOR, SYNTAX, bracketPairs, capitalise,
+  ACCENTS, ANSI_HUE, BASE_CHROMA, BASE_HUE, SYNTAX, bracketPairs, capitalise,
 } from './palette.js';
-import { solveMarker } from './solve.js';
+import { finished } from './finished.js';
 import { mapValues } from './util.js';
 
 // `border` is solved against `input`, the darkest surface a control edge encloses, not
@@ -62,67 +60,11 @@ export const lightDimText: Oklch = lightNeutralRole(0.492);
 export const lightAnsiWhite: Oklch = lightNeutralRole(0.300);
 export const lightAnsiBrightBlack: Oklch = lightNeutralRole(0.487);
 
-const CHROMA_BOOST = 1.35;
-// The first lab pass asked for 1.10x accent chroma. Feed that preference into the
-// solver rather than multiplying its result: several hues sit on the sRGB boundary,
-// and the emitted colour must still clear the darker light-theme input surface.
-const LIGHT_ACCENT_CHROMA_SCALE = 1.10;
-const CHROMA_STEP = 0.98;
-const LIGHTNESS_STEP = 0.001;
-const LIGHTNESS_SEARCH_STEPS = 50;
-const floorTo = (value: number, places: number): number =>
-  Math.floor(value * 10 ** places) / 10 ** places;
-
-const gamutSafe = (lightness: number, chroma: number, hue: number, label: string): Oklch => {
-  let candidateChroma = chroma;
-  for (let i = 0; i < 240; i += 1) {
-    const candidate: Oklch = [lightness, Math.round(candidateChroma * 10000) / 10000, hue];
-    if (inGamut(candidate)) return candidate;
-    candidateChroma *= CHROMA_STEP;
-  }
-  throw new Error(`no in-gamut light colour for ${label}`);
-};
-
-// Dark accents lose contrast on a light page, so lightness drops and chroma rises.
-// The two constraints fight: more chroma leaves the sRGB gamut at the lightness the
-// floor demands. Walk chroma down until a colour satisfies both, then verify against
-// the emitted hex; roundingShift measures the gap near the floor on its grid.
-//
-// The reference surface is `input`, not `page`: an accent that only clears the floor on
-// a light surface fails the moment it lands on a native control. `hover` is darker, but
-// hover rows use neutral text; `input` is the darkest surface where accent text lands.
 // Teal's high-lightness sRGB gamut boundary sits above the 4.5:1 solution even at the
 // lower end of the authored band. Its low-lightness branch would make a nearly-black
 // cyan, so the light scheme records the narrow, evidenced exception instead.
 export const LIGHT_CHROMA_FLOOR_EXCEPTION: Partial<Record<AccentName, number>> = {
   teal: 0.069,
-};
-
-const solveOnLightSurface = (
-  name: AccentName, hue: number, startChroma: number, floor: number, minimumChroma = 0,
-  editorFloor = 0,
-): Oklch => {
-  let chroma = startChroma;
-  for (let i = 0; i < 60; i += 1) {
-    const rounded = Math.round(chroma * 10000) / 10000;
-    // Lower lightness means more contrast here, so rounding down never breaks the floor.
-    let L = floorTo(solveLightness(rounded, hue, lightNeutral.input, floor, 'down'), 3);
-    if (editorFloor > 0) {
-      L = Math.min(L, floorTo(solveLightness(rounded, hue, lightNeutral.page, editorFloor, 'down'), 3));
-    }
-    for (let step = 0; step <= LIGHTNESS_SEARCH_STEPS; step += 1) {
-      const colour: Oklch = [L, rounded, hue];
-      if (inGamut(colour) && contrastEmitted(colour, lightNeutral.input) >= floor
-        && (editorFloor === 0 || contrastEmitted(colour, lightNeutral.page) >= editorFloor)) return colour;
-      L -= LIGHTNESS_STEP;
-    }
-    // An in-gamut branch can occur below the continuous contrast boundary. The modest
-    // lower-lightness window above is intentional: it retains more of the authored band
-    // for copper and green without selecting their near-black branch.
-    if (rounded <= minimumChroma) break;
-    chroma *= CHROMA_STEP;
-  }
-  throw new Error(`no in-gamut light colour for ${name} at ${floor}:1`);
 };
 
 // Light syntax clears 4.8:1 on `input`, not 4.5:1. The selection sits under running code,
@@ -156,22 +98,7 @@ export const LIGHT_HUE_DRIFT: Partial<Record<AccentName, number>> = {
   coral: -16, copper: -14, gold: -4, green: -4, teal: 8, blue: 4, violet: 6,
 };
 
-const lightHue = (name: AccentName): number => ACCENTS[name][2] + (LIGHT_HUE_DRIFT[name] ?? 0);
-
-export const lightAccent = (name: AccentName): Oklch => {
-  const chroma = ACCENTS[name][1];
-  const hue = lightHue(name);
-  const ceiling = LIGHT_CHROMA_CEILING[name] ?? CHROMA_CEILING[name] ?? CHROMA_DEFAULT[1];
-  const minimum = LIGHT_CHROMA_FLOOR_EXCEPTION[name] ?? CHROMA_DEFAULT[0];
-  return solveOnLightSurface(
-    name,
-    hue,
-    Math.min(chroma * CHROMA_BOOST * LIGHT_ACCENT_CHROMA_SCALE, ceiling),
-    LIGHT_SYNTAX_FLOOR,
-    minimum,
-    contrastEmitted(lightComment, lightNeutral.page) * (LIGHT_ACCENT_DEPTH[name] ?? LIGHT_ACCENT_MARGIN),
-  );
-};
+export const lightAccent = (name: AccentName): Oklch => finished.accents[name].solid;
 
 export const lightAccents: Record<AccentName, Oklch> = mapValues(ACCENTS, (_value, name) =>
   lightAccent(name),
@@ -181,23 +108,6 @@ export const lightSyntax: Record<SyntaxRole, Oklch> = mapValues(
   SYNTAX,
   (accent): Oklch => lightAccents[accent],
 );
-
-const LIGHT_SUBTLE_LIGHTNESS = 0.9265;
-
-// A subtle fill carries no text of its own, so only the gamut constrains it.
-const lightSubtle = (name: AccentName): Oklch => {
-  const [, chroma, hue] = ACCENTS[name];
-  let candidate = Math.min(
-    chroma * 0.35 * LIGHT_ACCENT_CHROMA_SCALE,
-    (1 - LIGHT_SUBTLE_LIGHTNESS) * 0.6 * LIGHT_ACCENT_CHROMA_SCALE,
-  );
-  for (let i = 0; i < 60; i += 1) {
-    const colour: Oklch = [LIGHT_SUBTLE_LIGHTNESS, Math.round(candidate * 10000) / 10000, hue];
-    if (inGamut(colour)) return colour;
-    candidate *= CHROMA_STEP;
-  }
-  throw new Error(`no in-gamut light subtle fill for ${name}`);
-};
 
 // Text contrast makes these accents too dark to read as their own hue. Strokes, icons and
 // focus rings only owe 3:1, and a fill only owes its text 4.5:1, so each gets its own value.
@@ -209,32 +119,14 @@ export const LIGHT_SPLIT: Partial<Record<AccentName, { readonly lineHue: number;
   teal: { lineHue: 200, fill: [0.760, 0.120, 192] },
 };
 
-const LIGHT_LINE_CHROMA = 0.17;
-
-// The lightest in-gamut colour that clears the non-text floor on `input`.
-const lightLine = (name: AccentName, hue: number): Oklch => {
-  for (let step = 900; step > 300; step -= 1) {
-    const colour = gamutSafe(step / 1000, LIGHT_LINE_CHROMA, hue, `${name} line`);
-    if (contrastEmitted(colour, lightNeutral.input) >= NON_TEXT_FLOOR) return colour;
-  }
-  throw new Error(`no light line colour for ${name}`);
-};
-
 export const lightAccentScale = (name: AccentName): AccentScale => {
-  const chroma = ACCENTS[name][1];
-  const hue = lightHue(name);
   const split = LIGHT_SPLIT[name];
-  const solid = lightAccent(name);
+  const { subtle, border, solid, line } = finished.accents[name];
   return {
-    subtle: lightSubtle(name),
-    border: solveOnLightSurface(
-      name,
-      hue,
-      Math.min(chroma * 0.5 * LIGHT_ACCENT_CHROMA_SCALE, 0.09),
-      NON_TEXT_FLOOR,
-    ),
+    subtle,
+    border,
     solid,
-    line: split ? lightLine(name, split.lineHue) : solid,
+    line,
     fill: split ? split.fill : solid,
     onFill: split ? lightNeutral.textPrimary : lightNeutral.page,
   };
@@ -284,6 +176,11 @@ export const lightSecondaryDecoration: Record<SecondaryDecorationName, Overlay> 
   uncovered: { color: [0.887, 0.020, 22], alpha: 0.500 },
 };
 
+// A command in the chat input or in a sent request. `hover` is solved on the editor and moved
+// the darker input by 0.0195. The low alpha is deliberate: VS Code paints this over the
+// selection, and a stronger blue at 12% hides less of it than the pale hover at 45%.
+export const lightSlashCommand: Overlay = { color: [0.650, 0.160, 259], alpha: 0.120 };
+
 export type LightDecorationName = DecorationName;
 
 export const lightFindMatch = {
@@ -300,40 +197,16 @@ export const lightDiffWash = {
   removedWord: { color: [0.834, 0.070, 28], alpha: 0.350 },
 } as const satisfies Record<string, Overlay>;
 
-// The strips carry the line number, the current line's included, so both answer to 3:1.
-// Green starts 0.06 above the coral for colour vision, and its chroma cap keeps the pair
-// equally loud.
-const lightStrip = (name: string, hue: number, lightness: [number, number], maxChroma: number): Oklch => {
-  const best = solveMarker({
-    hues: [hue], against: lightNeutral.page,
-    foregrounds: { lineNumber: lightEditorNeutral.muted, activeLineNumber: lightEditorNeutral.textPrimary },
-    stacks: [[]], floor: NON_TEXT_FLOOR, minChroma: 0.04, lightness, chroma: [0.04, maxChroma],
-  });
-  if (best === null) throw new Error(`no light ${name} strip`);
-  return best.colour;
-};
-const removedStrip = lightStrip('removed', ACCENTS.coral[2], [0.6, 0.98], 0.18);
 export const lightDiff = {
-  addedStrip: lightStrip('added', ACCENTS.green[2], [removedStrip[0] + 0.061, 0.98], 0.10),
-  removedStrip,
+  addedStrip: finished.strip.added,
+  removedStrip: finished.strip.removed,
   addedGutter: lightAccents.green,
   removedGutter: lightAccents.coral,
 } as const satisfies Record<string, Oklch>;
 
-// The coverage gutter fills the line-number cell, so it answers to 3:1 against the number
-// alone. VS Code derives it from the diff keys unless it is set, which would put the diff's
-// pale wash under a number it cannot carry.
-const lightGutter = (name: string, hue: number): Oklch => {
-  const best = solveMarker({
-    hues: [hue], against: lightNeutral.page, foregrounds: { lineNumber: lightEditorNeutral.muted },
-    stacks: [[]], floor: NON_TEXT_FLOOR, minChroma: 0.04, lightness: [0.6, 0.98], chroma: [0.04, 0.18],
-  });
-  if (best === null) throw new Error(`no light coverage gutter for ${name}`);
-  return best.colour;
-};
 export const lightCoverageGutter = {
-  covered: lightGutter('covered', ACCENTS.green[2]),
-  uncovered: lightGutter('uncovered', ACCENTS.coral[2]),
+  covered: finished.coverage.covered,
+  uncovered: finished.coverage.uncovered,
 } as const satisfies Record<string, Oklch>;
 
 export const lightBrackets: readonly Oklch[] = bracketPairs.map((name) => lightAccents[name]);
@@ -345,7 +218,7 @@ export const lightAnsi: Record<AnsiSlot, Oklch> = (() => {
   const out = {} as Record<AnsiSlot, Oklch>;
   for (const [slot, accent] of Object.entries(ANSI_HUE) as [AnsiChromaticSlot, AccentName][]) {
     const [L, C, H] = lightAccents[accent];
-    out[slot] = gamutSafe(L - BRIGHT_TO_NORMAL, C, H, `ansi ${slot}`);
+    out[slot] = finished.ansi[slot];
     out[`bright${capitalise(slot)}`] = [L, C, H];
   }
   out.black = [0.160, BASE_CHROMA, BASE_HUE];

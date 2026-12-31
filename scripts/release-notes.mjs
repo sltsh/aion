@@ -12,7 +12,7 @@ const HEADINGS = [
   ['Other', /./],
 ];
 
-const tag = process.argv[2];
+const [tag, plan] = process.argv.slice(2);
 const version = tag?.replace(/^v/, '');
 
 if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
@@ -57,6 +57,14 @@ const commits = git('log', '--no-merges', '--format=%s%x00%h', range)
 
 const headingOf = (subject) => HEADINGS.find(([, pattern]) => pattern.test(subject))[0];
 const notes = [section];
+
+// The plan is what scripts/publish.mjs decided. Without this, a reader looks for an update of a
+// package that keeps its last version.
+const kept = plan ? JSON.parse(readFileSync(plan, 'utf8')).filter((row) => row.unchanged) : [];
+if (kept.length > 0) {
+  notes.push('', '### Not published again', '', 'The files are the same as before, so these keep their version:', '');
+  for (const { registry, name, live } of kept) notes.push(`- ${registry}: ${name} ${live}`);
+}
 
 if (commits.length > 0) {
   notes.push('', '### Commits', '');

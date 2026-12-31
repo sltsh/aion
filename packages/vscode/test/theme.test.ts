@@ -3,7 +3,7 @@ import { test, expect } from 'vitest';
 import {
   ACCENTS, ANSI_ORDER, CONTRAST_FLOOR, MEANING_PAIR_GAP, NON_TEXT_FLOOR, accentScale, ansi,
   buildLightPalette, compositeEmitted,
-  contrastEmitted, decoration, diff, diffWash, findMatch, hex, hexAlpha, hexToOklch, lightAnsi,
+  contrastEmitted, decoration, diff, diffWash, distanceEmitted, findMatch, hex, hexAlpha, hexToOklch, lightAnsi,
   lightDecoration, lightDiff, lightEditorNeutral, lightPalette, lightSecondaryDecoration,
   lightTerminalSelection, LIGHT_SHIPPED, SHIPPED, neutral, overlay, readingForegrounds, readingStates,
   secondaryDecoration, statusLight,
@@ -151,6 +151,31 @@ test('the light scroll bars stay visible and strengthen on every surface they oc
     }
   }
 });
+
+// Marks beside the text carry no glyph, so they answer to visibility and not to the reading
+// floor. The pattern finds the keys, so a new mark cannot be left out.
+const QUIET_MARKS: Readonly<Record<string, number>> = {
+  'editorOverviewRuler.wordHighlightForeground': 2.4,
+  'editorOverviewRuler.rangeHighlightForeground': 1.5,
+  'editorOverviewRuler.selectionHighlightForeground': 1.5,
+  'minimap.selectionHighlight': 1.5,
+  'minimap.selectionOccurrenceHighlight': 1.35,
+};
+
+test.each([['Aion', built.colors], ['Aion Light', lightBuilt.colors]] as const)(
+  'the marks on the scroll bar and the minimap can be seen in %s', (_name, themeColors) => {
+    const background = hexToOklch(themeColors['editor.background']!);
+    const marks = Object.keys(themeColors).filter((key) =>
+      /OverviewRuler\.\w+Foreground$|OverViewRuler$|^diffEditorOverview\.|^minimap\.\w+Highlight$/.test(key));
+    expect(marks.length).toBeGreaterThanOrEqual(22);
+    for (const key of Object.keys(QUIET_MARKS)) expect(marks).toContain(key);
+    for (const key of marks) {
+      const value = themeColors[key]!;
+      const alpha = value.length === 9 ? parseInt(value.slice(7), 16) / 255 : 1;
+      const ratio = contrastEmitted(compositeEmitted(hexToOklch(value.slice(0, 7)), alpha, background), background);
+      expect(ratio, `${key} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(QUIET_MARKS[key] ?? 3);
+    }
+  });
 
 test('light inline git blame uses the secondary reading role', () => {
   const key = 'git.blame.editorDecorationForeground';
@@ -438,6 +463,10 @@ const OVER: Record<string, { under: string; reads: 'code' | 'terminal' | 'uiText
   'peekViewEditor.matchHighlightBackground': { under: 'peekViewEditor.background', reads: 'code' },
   'peekViewResult.matchHighlightBackground': { under: 'peekViewResult.background', reads: 'code' },
   'searchEditor.findMatchBackground': { under: 'editor.background', reads: 'code' },
+  'editor.linkedEditingBackground': { under: 'editor.background', reads: 'code' },
+  'editor.snippetTabstopHighlightBackground': { under: 'editor.background', reads: 'code' },
+  'mergeEditor.changeBase.background': { under: 'editor.background', reads: 'code' },
+  'mergeEditor.changeBase.word.background': { under: 'editor.background', reads: 'code' },
   'testing.coveredBackground': { under: 'editor.background', reads: 'code' },
   'testing.uncoveredBackground': { under: 'editor.background', reads: 'code' },
   'terminal.inactiveSelectionBackground': { under: 'terminal.background', reads: 'terminal' },
@@ -449,6 +478,8 @@ const OVER: Record<string, { under: string; reads: 'code' | 'terminal' | 'uiText
   'keybindingTable.rowsBackground': { under: 'keybindingTable.headerBackground', reads: 'uiText' },
   'tree.tableOddRowsBackground': { under: 'sideBar.background', reads: 'uiText' },
   'selection.background': { under: 'input.background', reads: 'uiText' },
+  // Only the command itself lands on it; its own test below measures every surface it stands on.
+  'chat.slashCommandBackground': { under: 'input.background', reads: 'uiText' },
   'editor.findMatchHighlightBackground': { under: 'editor.background', reads: 'code' },
   // Nothing is ever drawn on top of these: rulers, sliders, shadows and drop targets sit
   // beside the text or behind it, never under a glyph. A key that scales the glyph itself
@@ -482,6 +513,8 @@ const OVER: Record<string, { under: string; reads: 'code' | 'terminal' | 'uiText
   'notebookScrollbarSlider.background': { under: 'notebook.editorBackground', reads: 'none' },
   'notebookScrollbarSlider.hoverBackground': { under: 'notebook.editorBackground', reads: 'none' },
   'notebookScrollbarSlider.activeBackground': { under: 'notebook.editorBackground', reads: 'none' },
+  'diffEditor.unchangedRegionShadow': { under: 'diffEditor.unchangedRegionBackground', reads: 'none' },
+  'inlineEdit.gutterIndicator.background': { under: 'editor.background', reads: 'none' },
   'widget.shadow': { under: 'editor.background', reads: 'none' },
   'listFilterWidget.shadow': { under: 'editorWidget.background', reads: 'none' },
   'list.dropBackground': { under: 'sideBar.background', reads: 'none' },
@@ -551,6 +584,23 @@ const LAYER_KEYS: Record<StackLayer, string> = {
 
 const NOT_A_TEXT_LAYER: Record<string, string> = {};
 
+// Keys that paint the value of a modelled layer where that layer can stand, so the states
+// measured for the layer hold for them as well.
+const SAME_LAYER: Record<string, StackLayer> = {
+  'editor.linkedEditingBackground': 'symbol',
+  'editor.snippetTabstopHighlightBackground': 'symbol',
+  'mergeEditor.changeBase.background': 'removedLine',
+  'mergeEditor.changeBase.word.background': 'removedWord',
+};
+
+test('a key that borrows a modelled layer paints exactly its value, in both schemes', () => {
+  for (const [key, layer] of Object.entries(SAME_LAYER)) {
+    for (const themeColors of [built.colors, lightBuilt.colors]) {
+      expect(themeColors[key], key).toBe(themeColors[LAYER_KEYS[layer]]);
+    }
+  }
+});
+
 test('every decoration key painted under code comes from the token maps, in both schemes', () => {
   for (const [key, [layer, name]] of Object.entries(DECORATION_KEYS)) {
     const dark = layer === 'decoration' ? decoration[name] : secondaryDecoration[name];
@@ -561,7 +611,7 @@ test('every decoration key painted under code comes from the token maps, in both
   const unclassified = Object.entries(OVER)
     .filter(([, value]) => value.reads === 'code' && value.under === 'editor.background')
     .map(([key]) => key)
-    .filter((key) => !Object.values(LAYER_KEYS).includes(key) && !(key in NOT_A_TEXT_LAYER));
+    .filter((key) => !Object.values(LAYER_KEYS).includes(key) && !(key in NOT_A_TEXT_LAYER) && !(key in SAME_LAYER));
   expect(unclassified).toEqual([]);
 });
 
@@ -569,7 +619,7 @@ test('the modelled layers are exactly the emitted editor text-layer keys', () =>
   const emitted = Object.entries(OVER)
     .filter(([, value]) => value.reads === 'code' && value.under === 'editor.background')
     .map(([key]) => key)
-    .filter((key) => !(key in NOT_A_TEXT_LAYER));
+    .filter((key) => !(key in NOT_A_TEXT_LAYER) && !(key in SAME_LAYER));
   const mapped = Object.values(LAYER_KEYS);
   expect(new Set(mapped).size).toBe(mapped.length);
   expect(new Set(mapped)).toEqual(new Set(emitted));
@@ -964,4 +1014,124 @@ test('the light theme sets both coverage borders and both coverage gutters, and 
     expect(ratio, `${key} carries the line number at ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
   }
   for (const key of LIGHT_ONLY_KEYS) expect(built.colors[key], `Dark leaves ${key} to the default`).toBeUndefined();
+});
+
+// Read from the VS Code source by `scripts/vscode-colours.mjs`, at the revision in the fixture.
+const fixedDefaults = JSON.parse(
+  readFileSync(new URL('./fixed-defaults.json', import.meta.url), 'utf8'),
+) as { revision: string; read: string; accepted: Record<string, string>; keys: string[] };
+
+test('no recorded key is left to a stock VS Code colour', () => {
+  expect(fixedDefaults.revision).toMatch(/^[0-9a-f]{40}$/);
+  expect(fixedDefaults.keys.length).toBeGreaterThan(200);
+  for (const themeColors of [built.colors, lightBuilt.colors]) {
+    const stock = fixedDefaults.keys.filter((key) => !(key in themeColors) && !(key in fixedDefaults.accepted));
+    expect(stock, `map these, or accept them with a reason: ${stock.join(', ')}`).toEqual([]);
+  }
+  const stale = Object.keys(fixedDefaults.accepted).filter((key) => !fixedDefaults.keys.includes(key) || key in built.colors);
+  expect(stale, `accepted, but set or gone: ${stale.join(', ')}`).toEqual([]);
+});
+
+const washed = (themeColors: Readonly<Record<string, string>>, key: string, under: Oklch): Oklch =>
+  compositeEmitted(hexToOklch(themeColors[key]!.slice(0, 7)), parseInt(themeColors[key]!.slice(7), 16) / 255, under);
+
+// VS Code composes these from keys that do not share a name, so the automatic pairs miss them.
+test.each(SCHEMES)('text in chat, agent, debug and merge areas clears the floor in %s', (_name, themeColors) => {
+  const on: Record<string, readonly string[]> = {
+    'chat.editedFileForeground': ['editor.background', 'sideBar.background', 'input.background'],
+    'chat.linesAddedForeground': ['editor.background', 'sideBar.background', 'editorWidget.background', 'list.activeSelectionBackground'],
+    'chat.linesRemovedForeground': ['editor.background', 'sideBar.background', 'editorWidget.background', 'list.activeSelectionBackground'],
+    'chat.mcpCompatibilityWarningForeground': ['editor.background', 'editorWidget.background'],
+    'agentSessionNeedsInput.foreground': ['sideBar.background', 'titleBar.activeBackground', 'list.activeSelectionBackground'],
+    'agentsMobileDiff.addedForeground': ['editor.background', 'sideBar.background'],
+    'agentsMobileDiff.deletedForeground': ['editor.background', 'sideBar.background'],
+    'list.invalidItemForeground': ['sideBar.background', 'list.activeSelectionBackground'],
+    'scmGraph.historyItemHoverAdditionsForeground': ['editorHoverWidget.background'],
+    'scmGraph.historyItemHoverDeletionsForeground': ['editorHoverWidget.background'],
+    'terminal.initialHintForeground': ['terminal.background'],
+    'foreground': ['chat.avatarBackground', 'mergeEditor.conflictingLines.background', 'multiDiffEditor.headerBackground'],
+    ...Object.fromEntries(['name', 'type', 'value', 'string', 'boolean', 'number', 'error'].map((part) =>
+      [`debugTokenExpression.${part}`, ['sideBar.background', 'panel.background', 'editorHoverWidget.background', 'list.activeSelectionBackground']])),
+  };
+  for (const [text, surfaces] of Object.entries(on)) {
+    for (const surface of surfaces) {
+      const ratio = contrastEmitted(hexToOklch(themeColors[text]!), hexToOklch(themeColors[surface]!));
+      expect(ratio, `${text} on ${surface} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+    }
+  }
+  for (const slot of ANSI_ORDER.filter((name) => name !== 'black')) {
+    const text = themeColors[`terminal.ansi${slot.charAt(0).toUpperCase()}${slot.slice(1)}`]!;
+    const ratio = contrastEmitted(hexToOklch(text), hexToOklch(themeColors['terminalStickyScrollHover.background']!));
+    expect(ratio, `${slot} on terminalStickyScrollHover.background = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  }
+});
+
+// Each entry leaves the 0.03 visibility floor for a stated reason and holds the floor given here.
+const COMMAND_EXEMPT: Record<string, { floor: number; reason: string }> = {
+  'dark editorWidget.background + hovered bubble': {
+    floor: 0.024,
+    reason: 'a sent request in quick chat, only while the pointer is on it; the blue text still marks the command',
+  },
+};
+
+// A command stands in the chat input, or in a sent request: a bubble VS Code derives as 30% of
+// the selection, 60% under the pointer, over the background of the view that holds the chat.
+test.each(SCHEMES)('a slash command is seen, reads and keeps the selection on every chat surface in %s', (scheme, themeColors) => {
+  const colour = (key: string): Oklch => hexToOklch(themeColors[key]!);
+  const selection = themeColors['editor.selectionBackground']!;
+  const selected = (under: Oklch, share = 1): Oklch =>
+    compositeEmitted(hexToOklch(selection.slice(0, 7)), parseInt(selection.slice(7), 16) / 255 * share, under);
+  const command = (under: Oklch): Oklch => washed(themeColors, 'chat.slashCommandBackground', under);
+  const surfaces: Record<string, Oklch> = { 'input.background': colour('input.background') };
+  for (const view of ['editor.background', 'sideBar.background', 'editorWidget.background']) {
+    surfaces[view] = colour(view);
+    surfaces[`${view} + bubble`] = selected(colour(view), 0.3);
+    surfaces[`${view} + hovered bubble`] = selected(colour(view), 0.6);
+  }
+  const text = colour('chat.slashCommandForeground');
+  for (const [name, under] of Object.entries(surfaces)) {
+    const label = `${scheme} ${name}`;
+    const shift = distanceEmitted(command(under), under);
+    expect(shift, `${label} moves by ${shift.toFixed(4)}`).toBeGreaterThanOrEqual(COMMAND_EXEMPT[label]?.floor ?? 0.03);
+    const cue = distanceEmitted(selected(under), under);
+    expect(shift, `${label} against the selection's ${cue.toFixed(4)}`).toBeLessThan(cue);
+    const through = distanceEmitted(command(selected(under)), command(under));
+    expect(through, `${label}, the selection through a command`).toBeGreaterThan(cue * 0.5);
+    for (const background of [command(under), command(selected(under))]) {
+      const ratio = contrastEmitted(text, background);
+      expect(ratio, `${label} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+    }
+  }
+});
+
+test.each(SCHEMES)('the ellipsis of a folded range clears the floor on every fold in %s', (_name, themeColors, source) => {
+  const folds = readingStates(source).filter(({ name }) => name.startsWith('editor +') && name.includes('+ fold'));
+  expect(folds.length).toBeGreaterThan(3);
+  for (const state of folds) {
+    const ratio = contrastEmitted(hexToOklch(themeColors['editor.foldPlaceholderForeground']!), state.background);
+    expect(ratio, `${state.name} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR);
+  }
+});
+
+test.each(SCHEMES)('the edges and marks of chat, inline edits and moved code clear the non-text floor in %s', (_name, themeColors) => {
+  const on: Record<string, readonly string[]> = {
+    'inlineChatInput.border': ['input.background', 'editorWidget.background', 'editor.background'],
+    'inlineEdit.modifiedBorder': ['editor.background'],
+    'inlineEdit.originalBorder': ['editor.background'],
+    'diffEditor.move.border': ['editor.background'],
+    'diffEditor.moveActive.border': ['editor.background'],
+    'editor.compositionBorder': ['editor.background'],
+    'editor.snippetFinalTabstopHighlightBorder': ['editor.background'],
+    'agentsCIBanner.border': ['editorWidget.background', 'editor.background'],
+    'chat.workingProgressStableIconForeground': ['editor.background', 'sideBar.background'],
+    'chat.workingProgressInsidersIconForeground': ['editor.background', 'sideBar.background'],
+    'mcpIcon.starForeground': ['sideBar.background', 'editor.background'],
+    'terminalOverviewRuler.cursorForeground': ['terminal.background'],
+  };
+  for (const [mark, surfaces] of Object.entries(on)) {
+    for (const surface of surfaces) {
+      const ratio = contrastEmitted(hexToOklch(themeColors[mark]!), hexToOklch(themeColors[surface]!));
+      expect(ratio, `${mark} on ${surface} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(NON_TEXT_FLOOR);
+    }
+  }
 });

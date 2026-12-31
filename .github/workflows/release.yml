@@ -13,7 +13,7 @@ on:
         description: 'Tag to release, for example 1.2.0'
         required: true
       dry_run:
-        description: 'Run every gate and skip all publishing'
+        description: 'Run every gate, say what would be published, and publish nothing'
         type: boolean
         default: true
 
@@ -92,47 +92,35 @@ jobs:
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 
+      # The plan names each package a registry already has with the same files. A rerun makes a
+      # new plan, so it carries on where a failed release stopped.
+      - name: Decide what to publish
+        id: plan
+        run: node scripts/publish.mjs plan --out "$RUNNER_TEMP/publish-plan.json"
+
       - name: Write the release notes
         shell: bash
         run: |
           set -o pipefail
-          node scripts/release-notes.mjs "$TAG" > release-notes.md
+          node scripts/release-notes.mjs "$TAG" "$RUNNER_TEMP/publish-plan.json" > release-notes.md
           cat release-notes.md
 
       - name: Check npm packages
-        run: |
-          pnpm --filter @sltsh/aion-tokens publish --dry-run --no-git-checks
-          pnpm --filter @sltsh/aion-css publish --dry-run --no-git-checks
+        run: node scripts/publish.mjs npm --plan "$RUNNER_TEMP/publish-plan.json" --dry-run
 
       - name: Publish npm packages
         if: ${{ !inputs.dry_run }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          result=$(mktemp)
-          trap 'rm -f "$result"' EXIT
-          for package in tokens css; do
-            name=$(node -p "require('./packages/$package/package.json').name")
-            version=$(node -p "require('./packages/$package/package.json').version")
-            if pnpm view "$name@$version" version --json --registry=https://registry.npmjs.org/ > "$result"; then
-              echo "$name@$version is already published; skipping."
-            elif jq -e '.error.code == "ERR_PNPM_PACKAGE_NOT_FOUND"' "$result" > /dev/null; then
-              pnpm --filter "./packages/$package" publish --tag latest --no-git-checks
-            else
-              cat "$result"
-              exit 1
-            fi
-          done
+        run: node scripts/publish.mjs npm --plan "$RUNNER_TEMP/publish-plan.json"
 
       - name: Publish to the Visual Studio Marketplace
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.plan.outputs.marketplace == 'true' }}
         working-directory: packages/vscode
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: pnpm exec vsce publish --no-dependencies --skip-duplicate --packagePath aion-*.vsix
 
       - name: Publish to Open VSX
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.plan.outputs.openvsx == 'true' }}
         working-directory: packages/vscode
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
@@ -147,6 +135,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ASSETS: ${{ steps.assets.outputs.paths }}
         run: |
+          # A draft is what a failed upload leaves behind, so only a finished release counts.
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2> /dev/null)" = false ]; then
+            echo "The GitHub release $TAG already exists; skipping."
+            exit 0
+          fi
           mapfile -t assets <<< "$ASSETS"
           gh release create "$TAG" "${assets[@]}" \
             --verify-tag \

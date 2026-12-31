@@ -2,9 +2,9 @@
 
 Merging a version bump into `main` is the trigger. Once the gates pass there, `ci.yml` tags the
 merged commit `X.Y.Z`, if that version has no tag yet, and starts `release.yml` on it.
-That workflow runs every gate again, packages the extension, publishes tokens and CSS to npm,
-publishes the extension to both marketplaces, and creates one GitHub release for the tag. The
-tag has no `v` because Obsidian reads `manifest.json` and `theme.css` from the release whose
+That workflow runs every gate again, packages the extension, publishes tokens and CSS to npm and
+the extension to both marketplaces where their files changed, and creates one GitHub release for the
+tag. The tag has no `v` because Obsidian reads `manifest.json` and `theme.css` from the release whose
 tag exactly matches the manifest version; releases up to 1.1.2 were tagged both `vX.Y.Z` and
 `X.Y.Z`.
 
@@ -40,9 +40,34 @@ The GitHub release carries whatever each package lists in `aion.releaseAssets` i
 missing.
 
 The workflow publishes only these two npm packages, in dependency order. The theme files
-remain downloads and VS Code remains a marketplace extension. Existing npm
-versions are skipped on retries; registry errors other than a missing version stop
-publication. Published versions are immutable: corrections need a new version.
+remain downloads and VS Code remains a marketplace extension. Published versions are immutable:
+corrections need a new version.
+
+## What a release publishes
+
+The project has one version, and every package carries it. A registry gets a package only when the
+files it ships differ from the last version published there, with the version itself left out of the
+comparison. `scripts/publish.mjs plan` downloads that last version and decides for each registry
+separately, so a registry can skip versions. A few rules keep the result installable:
+
+- `@sltsh/aion-css` pins an exact version of `@sltsh/aion-tokens`. When tokens are skipped, CSS is
+  published against the tokens version that npm has. When tokens are published, CSS is too, because
+  its pinned version is one of the files that changed.
+- A version that is already there is skipped, and so is a version older than the newest one there.
+- A registry that answers with an error stops the release before anything is published.
+
+The plan is in the log and the summary of the release run, with the reason for each package. The
+GitHub release lists what keeps its version under "Not published again"; `CHANGELOG.md` needs nothing
+extra, because its entries already name the package they concern. The GitHub release itself, with the
+VSIX and the Obsidian theme, is created for every version: Obsidian needs a release for each manifest
+version.
+
+To see the decision for the next release from a feature branch, without publishing anything:
+
+```sh
+pnpm run build && pnpm --filter ./packages/vscode run package
+node scripts/publish.mjs plan --as X.Y.Z
+```
 
 ## Every release
 
@@ -74,8 +99,8 @@ Follow the merge with `pnpm run release watch X.Y.Z`, which waits for the tag an
 `PUBLISHED` or names the failing run. When something fails:
 
 - CI on `main`: nothing is tagged. Fix `main`, and the next push releases the version.
-- `release.yml`: rerun it; it skips what is already published. If the tagged commit itself is at
-  fault, release a new version.
+- `release.yml`: rerun it; it makes a new plan and does only what is missing. If the tagged commit
+  itself is at fault, release a new version.
 - The version is tagged but `release.yml` never started: run
   `gh workflow run release.yml --ref X.Y.Z -f tag=X.Y.Z -f dry_run=false`.
 - CI cannot create the tag: push it by hand, which starts `release.yml` as well.
@@ -109,10 +134,10 @@ it was built. Do not add `--pre-release` to a publish command.
 ## A rehearsal
 
 Run the workflow by hand from the Actions tab with `dry_run` left on. It runs every gate,
-packages the extension, checks both npm packages with `pnpm publish --dry-run`, and writes
-the notes. It skips all publishing and GitHub release creation, then uploads every release
-asset and the notes as an artifact. Use a new tag whose checkout
-includes this workflow; rerunning an old tag uses the old workflow and source.
+packages the extension, prints the publishing plan, checks the npm packages it names with
+`pnpm publish --dry-run`, and writes the notes. It skips all publishing and GitHub release
+creation, then uploads every release asset and the notes as an artifact. Use a new tag whose
+checkout includes this workflow; rerunning an old tag uses the old workflow and source.
 
 Aion is already listed in [Obsidian's community directory](https://community.obsidian.md/themes/aion),
 which reads each GitHub release. If it does not show a new one yet, use **Check for new releases** on
