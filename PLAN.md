@@ -815,3 +815,17 @@ seam crossed the screen and came back, and further down the hero most of the cod
 that was not chosen. A phone now shows one theme with the other in the top right corner, around the
 switch, and the page wipes once. Recorded in emulated Chromium and WebKit only; the owner's phone has
 not confirmed it yet.
+
+## Softer web layer — 2026-12-31
+
+The owner found every site built on Aion hard-edged. Two causes: `aion.css` gives buttons and fields a
+background, which switches off the browser's own rounding, and the pages drew a line on edges that a change
+of surface already marked. The owner chose, from mocks: 3px on uncut controls and square corners beside a
+45 degree cut, plain buttons as fills without a line, code blocks raised in Light and sunken in Dark, and one
+cue per edge. Gemini 4 Neon reviewed the direction and the web palette. Its brown Dark warning tint was
+rejected, because the grey one is deliberate.
+
+Checked: the contrast gate and the test suites, which are calculations. `aion.css` on plain HTML was looked at in
+Chromium in both schemes and in forced colours, and its computed radii and fills were read in Chromium and
+Firefox. The production browser harness passed all 90 cases in Firefox 155 and WebKit 26.6 and 91 of 92 in
+Chromium 153; the last one, `windows-390`, timed out finding a link and passed when run again. No site other than Aion's own has been looked at with these values.
