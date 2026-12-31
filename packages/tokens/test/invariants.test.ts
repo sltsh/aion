@@ -21,6 +21,7 @@ import {
   webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError, webLightErrorBorder, webLightSurface,
   webPopover, webPrimaryHover, webScrim,
   webSelected, webShadow, webSubtle, webSunken,
+  webBlueHover, webButton, webButtonHover, webDarkDim, webDarkError, webErrorHover, webHover, webLightBlueFill, webLightWarningSubtle,
 } from '../src/web.js';
 
 const syntaxColor = (role: SyntaxRole): Oklch => ACCENTS[SYNTAX[role]];
@@ -87,9 +88,9 @@ test('every colour is inside the sRGB gamut', () => {
     ...Object.values(lightAnsi), ...Object.values(lightDiff),
     ...Object.values(lightDiffWash).map((w) => w.color),
     ...Object.values(lightOverlay).map((w) => w.color), lightTerminalSelection,
-    webDarkSurface, webLightBorder, webLightError, webLightErrorBorder, ...Object.values(webLightSurface), ...Object.values(webSubtle),
-    ...[webPopover, webSunken, webPrimaryHover, webDisabledText].flatMap((pair) => Object.values(pair)),
-    ...[webScrim, webShadow, webHairline, webDivider, webSelected, webDisabledFill]
+    webDarkSurface, webLightBorder, webLightError, webLightErrorBorder, webDarkDim, webDarkError, webLightBlueFill, webLightWarningSubtle, ...Object.values(webLightSurface), ...Object.values(webSubtle),
+    ...[webPopover, webSunken, webPrimaryHover, webBlueHover, webErrorHover, webDisabledText].flatMap((pair) => Object.values(pair)),
+    ...[webScrim, webShadow, webHairline, webDivider, webSelected, webDisabledFill, webHover, webButton, webButtonHover]
       .flatMap((pair) => Object.values(pair)).map((w) => w.color),
   ];
   for (const name of ACCENT_NAMES) {

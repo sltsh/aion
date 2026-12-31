@@ -19,7 +19,7 @@ const LIGHT: Record<ChartName, Oklch> = {
   coral:  [0.526, 0.1627,  23],
   teal:   [0.589, 0.0980, 196],
   violet: [0.503, 0.1627, 306],
-  green:  [0.594, 0.1607, 150],
+  green:  [0.590, 0.1550, 151],
 };
 
 export const chart = {

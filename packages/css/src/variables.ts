@@ -6,6 +6,7 @@ import {
   webDarkSurface, webDisabledFill, webDisabledText, webDivider, webHairline, webLightBorder, webLightError, webLightErrorBorder,
   webLightLabel, webLightSurface, webPopover, webPrimaryHover, webScrim,
   webSelected, webShadow, webSubtle, webSunken,
+  webBlueHover, webButton, webButtonHover, webDarkDim, webDarkError, webErrorHover, webHover, webLightBlueFill, webLightWarningSubtle,
 } from '@sltsh/aion-tokens';
 import type { AccentName, AccentScale, Oklch, Overlay, SyntaxRole } from '@sltsh/aion-tokens';
 
@@ -115,20 +116,35 @@ const webLayer = (mode: 'dark' | 'light'): Variables => ({
   '--aion-bg-popover': hex(webPopover[mode]),
   '--aion-bg-sunken': hex(webSunken[mode]),
   '--aion-bg-scrim': wash(webScrim[mode]),
+  '--aion-bg-hover': wash(webHover[mode]),
+  '--aion-bg-button': wash(webButton[mode]),
+  '--aion-bg-button-hover': wash(webButtonHover[mode]),
   '--aion-bg-selected': wash(webSelected[mode]),
   '--aion-bg-disabled': wash(webDisabledFill[mode]),
   '--aion-fg-disabled': hex(webDisabledText[mode]),
   '--aion-border-hairline': wash(webHairline[mode]),
   '--aion-border-divider': wash(webDivider[mode]),
   '--aion-gold-fill-hover': hex(webPrimaryHover[mode]),
+  '--aion-blue-fill-hover': hex(webBlueHover[mode]),
+  '--aion-status-error-fill-hover': hex(webErrorHover[mode]),
   '--aion-shadow': wash(webShadow[mode]),
   ...Object.fromEntries(chart[mode].map((colour, i) => [`--aion-chart-${i + 1}`, hex(colour)])),
 });
 
+const roles = (prefix: string, names: readonly string[], colour: Oklch): Variables =>
+  Object.fromEntries(names.map((name) => [`${prefix}-${name}`, hex(colour)]));
+
+// `muted` is the editor's line-number step. On a page its name asks for a caption, so it is dim text.
+const captions = (colour: Oklch): Variables => roles('--aion-fg', ['dim', 'muted'], colour);
+
+// Code sits on the scheme's own extreme: the lightest quiet surface in Light, the darkest in Dark.
 export const dark = (): Variables => ({
   ...editorDark(),
   ...webLayer('dark'),
   '--aion-bg-surface': hex(webDarkSurface),
+  '--aion-bg-code': hex(webSunken.dark),
+  ...captions(webDarkDim),
+  ...roles('--aion-status-error', ['text', 'fill', 'solid'], webDarkError),
   ...Object.fromEntries(ACCENT_NAMES.map((name) => [`--aion-${name}-subtle`, hex(webSubtle[name])])),
   ...Object.fromEntries(Object.entries(STATUS).map(([name, accent]) => [`--aion-status-${name}-subtle`, hex(webSubtle[accent])])),
 });
@@ -141,15 +157,22 @@ const lightLabels = (): Variables => {
     if (accent in LIGHT_SPLIT) continue;
     for (const role of ['on-fill', 'on-solid']) out[`--aion-status-${name}-${role}`] = hex(webLightLabel);
   }
-  for (const role of ['text', 'fill', 'solid']) out[`--aion-status-error-${role}`] = hex(webLightError);
-  out['--aion-status-error-border'] = hex(webLightErrorBorder);
-  return out;
+  return {
+    ...out,
+    ...roles('--aion-status-error', ['text', 'fill', 'solid'], webLightError),
+    '--aion-status-error-border': hex(webLightErrorBorder),
+    '--aion-blue-fill': hex(webLightBlueFill),
+    ...roles('--aion-status-info', ['fill', 'solid'], webLightBlueFill),
+    '--aion-status-warning-subtle': hex(webLightWarningSubtle),
+  };
 };
 
 export const light = (): Variables => ({
   ...editorLight(),
   ...webLayer('light'),
   ...Object.fromEntries(Object.entries(webLightSurface).map(([name, colour]) => [`--aion-bg-${name}`, hex(colour)])),
+  '--aion-bg-code': hex(webLightSurface.raised),
   '--aion-border-ui': hex(webLightBorder),
+  ...captions(lightDimText),
   ...lightLabels(),
 });

@@ -8,7 +8,7 @@ import {
   diff, diffWash, dimText, findMatch, neutral, overlay, terminalSelection,
 } from './palette.js';
 import {
-  LIGHT_LIGHTNESS, LIGHT_SPLIT, lightAccentScale, lightAnsi, lightDiff, lightDimText, lightEditorNeutral,
+  LIGHT_LIGHTNESS, LIGHT_SPLIT, lightAccentScale, lightAnsi, lightComment, lightDiff, lightDimText, lightEditorNeutral,
   lightNeutral, lightTerminalSelection,
 } from './light.js';
 import { status, statusLight } from './status.js';
@@ -16,6 +16,7 @@ import { BOUNDARY_PAIRS, BOUNDARY_PAIRS_LIGHT, bg, bgLight, border, borderLight 
 import { LIGHT_SHIPPED, readingForegrounds, readingStates } from './states.js';
 import {
   webDarkSurface, webLightBorder, webLightError, webLightErrorBorder, webLightLabel, webLightSurface, webPopover, webPrimaryHover, webSelected, webSubtle,
+  webBlueHover, webButton, webButtonHover, webDarkDim, webDarkError, webErrorHover, webHover, webLightBlueFill, webLightWarningSubtle, webSunken,
 } from './web.js';
 import { RIVALS, contrastHex, measure, surfaceOrder } from './rivals.js';
 
@@ -258,34 +259,53 @@ export function checks(): Check[] {
   const web = {
     dark: {
       surfaces: { page: neutral.editor, surface: webDarkSurface, raised: neutral.widget, popover: webPopover.dark },
-      dim: dimText,
+      dim: webDarkDim,
       text: { primary: neutral.textPrimary, secondary: neutral.textSecondary, gold: ACCENTS.gold, link: ACCENTS.blue },
       onFill: accentScale('gold').onFill,
+      label: neutral.editor,
     },
     light: {
-      surfaces: { page: lightNeutral.page, surface: lightNeutral.surface, raised: webLightSurface.raised, popover: webPopover.light },
+      surfaces: { page: lightNeutral.page, surface: webLightSurface.surface, raised: webLightSurface.raised, popover: webPopover.light },
       dim: lightDimText,
       text: {
         primary: lightNeutral.textPrimary, secondary: lightNeutral.textSecondary,
         gold: lightAccentScale('gold').solid, link: lightAccentScale('blue').solid,
       },
       onFill: lightAccentScale('gold').onFill,
+      label: webLightLabel,
     },
   } as const;
   for (const mode of ['dark', 'light'] as const) {
-    const { surfaces, text, dim, onFill } = web[mode];
+    const { surfaces, text, dim, onFill, label } = web[mode];
     for (const [surface, under] of Object.entries(surfaces)) {
       for (const [role, colour] of Object.entries(text)) {
         rows.push(build('web', `${mode} ${role} text`, colour, surface, under, CONTRAST_FLOOR));
       }
-      if (surface !== 'popover') rows.push(build('web', `${mode} dim text`, dim, surface, under, CONTRAST_FLOOR));
+      rows.push(build('web', `${mode} dim text`, dim, surface, under, CONTRAST_FLOOR));
+      for (const [state, wash] of [['hover', webHover], ['button', webButton], ['hovered button', webButtonHover]] as const) {
+        const fill = compositeEmitted(wash[mode].color, wash[mode].alpha, under);
+        for (const role of ['primary', 'secondary'] as const) {
+          rows.push(build('web', `${mode} ${role} text`, text[role], `${state} on ${surface}`, fill, CONTRAST_FLOOR));
+        }
+      }
       const selected = compositeEmitted(webSelected[mode].color, webSelected[mode].alpha, under);
       for (const [role, colour] of Object.entries(text)) {
         rows.push(build('web', `${mode} ${role} text`, colour, `selected on ${surface}`, selected, CONTRAST_FLOOR));
       }
     }
     rows.push(build('web', `${mode} text on primary hover`, onFill, 'primary hover', webPrimaryHover[mode], CONTRAST_FLOOR));
+    rows.push(build('web', `${mode} label`, label, 'blue hover', webBlueHover[mode], CONTRAST_FLOOR));
+    rows.push(build('web', `${mode} label`, label, 'error hover', webErrorHover[mode], CONTRAST_FLOOR));
   }
+
+  for (const [surface, under] of Object.entries({ ...web.dark.surfaces, input: neutral.input, 'error.subtle': webSubtle.coral })) {
+    rows.push(build('web', 'dark error text', webDarkError, surface, under, CONTRAST_FLOOR));
+  }
+  rows.push(build('web', 'dark label', neutral.editor, 'error.fill', webDarkError, CONTRAST_FLOOR));
+  rows.push(build('web', 'dark comment', comment, 'code', webSunken.dark, CONTRAST_FLOOR));
+  rows.push(build('web', 'light comment', lightComment, 'code', webLightSurface.raised, CONTRAST_FLOOR));
+  rows.push(build('web', 'light label', webLightLabel, 'blue.fill', webLightBlueFill, CONTRAST_FLOOR));
+  rows.push(build('web', 'light warning text', statusLight.warning.text, 'warning.subtle', webLightWarningSubtle, CONTRAST_FLOOR));
 
   const lightGrounds = { ...web.light.surfaces, input: webLightSurface.input };
   for (const [surface, under] of Object.entries(lightGrounds)) {
@@ -295,7 +315,7 @@ export function checks(): Check[] {
   }
   rows.push(build('web', 'light error text', webLightError, 'error.subtle', statusLight.error.subtle, CONTRAST_FLOOR));
   rows.push(build('web', 'light label', webLightLabel, 'error.fill', webLightError, CONTRAST_FLOOR));
-  for (const name of ACCENT_NAMES.filter((accent) => !(accent in LIGHT_SPLIT))) {
+  for (const name of ACCENT_NAMES.filter((accent) => !(accent in LIGHT_SPLIT) && accent !== 'blue')) {
     rows.push(build('web', 'light label', webLightLabel, `${name}.fill`, lightAccentScale(name).fill, CONTRAST_FLOOR));
   }
 
