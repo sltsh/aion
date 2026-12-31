@@ -28,8 +28,12 @@ const PAGE = `
 }
 `;
 
+// The radius is no colour, so it stays out of the variable maps and their Tailwind names. It is
+// layered, so a site that sets `--aion-radius` anywhere wins.
 const BASE = `
 @layer base {
+  :root { --aion-radius: 3px; }
+
   html, [data-theme] {
     accent-color: var(--aion-gold-line);
     caret-color: var(--aion-caret);
@@ -64,9 +68,16 @@ const BASE = `
   code, kbd, samp, pre {
     background-color: var(--aion-bg-surface);
     color: var(--aion-fg-primary);
+    border-radius: var(--aion-radius);
   }
 
-  pre { border: 1px solid var(--aion-border-hairline); }
+  /* The Light code surface is a card's own colour, so the block needs its line on a card. */
+  pre {
+    background-color: var(--aion-bg-code);
+    border: 1px solid var(--aion-border-hairline);
+  }
+
+  pre :is(code, kbd, samp) { background-color: transparent; border-radius: 0; }
 
   kbd {
     border: 1px solid var(--aion-border-hairline);
@@ -95,31 +106,30 @@ const BASE = `
     background-color: var(--aion-bg-input);
     color: var(--aion-fg-primary);
     border: 1px solid var(--aion-border-ui);
+    border-radius: var(--aion-radius);
   }
 
   /* A plain button is neutral, because most buttons on a page are tabs, menus and icons.
-     Gold is one action and has to be asked for. The edge moves to dim text on hover: the UI
-     border drops to 2.7:1 there. */
+     Gold is one action and has to be asked for. A button is found by its label and its fill,
+     so it has no line. The transparent border is what high contrast mode draws. */
   button, input:is([type="submit"], [type="button"], [type="reset"]) {
-    background-color: var(--aion-bg-input);
+    background-color: var(--aion-bg-button);
     color: var(--aion-fg-primary);
-    border: 1px solid var(--aion-border-ui);
+    border: 1px solid transparent;
+    border-radius: var(--aion-radius);
   }
 
   :is(button, input:is([type="submit"], [type="button"], [type="reset"])):hover:not(:disabled) {
-    background-color: var(--aion-bg-hover);
-    border-color: var(--aion-fg-dim);
+    background-color: var(--aion-bg-button-hover);
   }
 
   :is(button, input)[data-variant="primary"] {
     background-color: var(--aion-gold-fill);
     color: var(--aion-gold-on-fill);
-    border-color: transparent;
   }
 
   :is(button, input)[data-variant="primary"]:hover:not(:disabled) {
     background-color: var(--aion-gold-fill-hover);
-    border-color: transparent;
   }
 
   :is(input, textarea, select):is([aria-invalid="true"], :user-invalid) {
@@ -132,19 +142,26 @@ const BASE = `
     border-color: var(--aion-border-hairline);
   }
 
+  /* A live button is a fill without a line, so a disabled one is a line without a fill. */
+  :is(button, input:is([type="submit"], [type="button"], [type="reset"])):disabled { background-color: transparent; }
+
   ::file-selector-button {
-    background-color: var(--aion-bg-surface);
+    background-color: var(--aion-bg-button);
     color: inherit;
-    border: 1px solid var(--aion-border-ui);
+    border: 1px solid transparent;
+    border-radius: var(--aion-radius);
   }
+
+  input:not(:disabled)::file-selector-button:hover { background-color: var(--aion-bg-button-hover); }
 
   :disabled::file-selector-button { background-color: transparent; border-color: var(--aion-border-hairline); }
 
   dialog, [popover] {
     background-color: var(--aion-bg-popover);
     color: var(--aion-fg-primary);
-    border: 1px solid var(--aion-border-divider);
-    box-shadow: 0 8px 24px -4px var(--aion-shadow);
+    border: 1px solid transparent;
+    border-radius: var(--aion-radius);
+    box-shadow: 0 0 1px var(--aion-shadow), 0 1px 3px var(--aion-shadow), 0 10px 28px -6px var(--aion-shadow);
   }
 
   dialog::backdrop { background-color: var(--aion-bg-scrim); }

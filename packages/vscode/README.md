@@ -115,7 +115,7 @@ override keys to the other one's decoration, so the fills carry every syntax col
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12754 |
+| Rows measured | 12818 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |

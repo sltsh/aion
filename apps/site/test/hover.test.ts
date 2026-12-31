@@ -19,12 +19,29 @@ it('moves nothing for visitors who ask for less motion', () => {
   }
 });
 
-it('stays flat: no shadow blur, rounding or filter outside the app pictures', () => {
+it('stays flat: no shadow blur or filter outside the app pictures', () => {
   for (const [name, css] of sheets) {
     expect(css, name).not.toMatch(/filter\s*:(?! none)|text-shadow/);
     // The pictures show other software as it looks. Nothing else on the page may borrow from them.
-    if (name === 'pictures.css') { for (const [, selectors] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*border-radius/g)) expect(selectors!.trim()).toMatch(/^\.(?:window|ovis|shell|review|kit)/); continue; }
-    expect(css, name).not.toMatch(/border-radius:\s*[1-9]/);
+    if (name === 'pictures.css') continue;
     for (const [shadow] of css.matchAll(/box-shadow:[^;}]*/g)) expect(shadow, name).toMatch(/inset -?\d+(?:px)? -?\d+(?:px)? 0 /);
   }
+});
+
+it('rounds uncut controls by one radius, and leaves cut ones and the structure square', () => {
+  const rounded: string[] = [];
+  for (const [name, css] of sheets) {
+    for (const [, selectors, body] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const radius = /border-radius:\s*([^;}]+)/.exec(body!)?.[1]?.trim();
+      if (!radius || radius === '0') continue;
+      const selector = selectors!.trim();
+      if (name === 'pictures.css') { expect(selector).toMatch(/^\.(?:window|ovis|shell|review|kit)/); continue; }
+      expect(radius.replaceAll('var(--site-radius)', '').replace(/[0\s]/g, ''), selector).toBe('');
+      expect(body, `${selector} is cut and rounded`).not.toContain('clip-path: polygon');
+      rounded.push(selector);
+    }
+  }
+  expect(rounded.sort()).toEqual(['.command', '.command button', '.how pre', '.page-status[data-visible]', '.pick']);
+  const resets = sheets.find(([name]) => name === 'base.css')![1];
+  expect(resets, 'the CSS package would round every button').toContain('button, select, input, code, pre { border-radius: 0; }');
 });

@@ -136,11 +136,16 @@
   --color-bg-popover: var(--aion-bg-popover);
   --color-bg-sunken: var(--aion-bg-sunken);
   --color-bg-scrim: var(--aion-bg-scrim);
+  --color-bg-button: var(--aion-bg-button);
+  --color-bg-button-hover: var(--aion-bg-button-hover);
   --color-bg-selected: var(--aion-bg-selected);
   --color-bg-disabled: var(--aion-bg-disabled);
   --color-fg-disabled: var(--aion-fg-disabled);
   --color-gold-fill-hover: var(--aion-gold-fill-hover);
+  --color-blue-fill-hover: var(--aion-blue-fill-hover);
+  --color-status-error-fill-hover: var(--aion-status-error-fill-hover);
   --color-shadow: var(--aion-shadow);
+  --color-bg-code: var(--aion-bg-code);
 
   --background-color-page: var(--aion-bg-page);
   --background-color-surface: var(--aion-bg-surface);
@@ -148,8 +153,11 @@
   --background-color-hover: var(--aion-bg-hover);
   --background-color-sunken: var(--aion-bg-sunken);
   --background-color-scrim: var(--aion-bg-scrim);
+  --background-color-button: var(--aion-bg-button);
+  --background-color-button-hover: var(--aion-bg-button-hover);
   --background-color-selected: var(--aion-bg-selected);
   --background-color-disabled: var(--aion-bg-disabled);
+  --background-color-code: var(--aion-bg-code);
 
   --border-color-hairline: var(--aion-border-hairline);
   --border-color-divider: var(--aion-border-divider);

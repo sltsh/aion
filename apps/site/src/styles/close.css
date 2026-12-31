@@ -12,9 +12,9 @@
 .close :focus-visible { outline-color: var(--a-gold-on-fill); }
 .close .cut-button:focus-visible { outline-color: var(--n-text-primary); }
 
-.command { display: inline-flex; align-items: stretch; max-width: 100%; background: var(--n-sidebar); color: var(--n-text-primary); font: 500 15px/1.4 var(--site-mono); }
-.command code { min-width: 0; padding: 15px 18px; font: inherit; overflow-wrap: anywhere; }
-.command button { display: grid; flex: none; place-items: center; padding: 0 18px; background: var(--n-hover); font: 600 15px var(--site-sans); }
+.command { display: inline-flex; align-items: stretch; max-width: 100%; background: var(--n-sidebar); border-radius: var(--site-radius); color: var(--n-text-primary); font: 500 15px/1.4 var(--site-mono); }
+.command code { min-width: 0; padding: 15px 18px; background: none; font: inherit; overflow-wrap: anywhere; }
+.command button { display: grid; flex: none; place-items: center; padding: 0 18px; background: var(--n-hover); border-radius: 0 var(--site-radius) var(--site-radius) 0; font: 600 15px var(--site-sans); }
 .command button:disabled { display: none; }
 .command button:focus-visible { outline-color: var(--a-gold); outline-offset: -4px; }
 /* Both labels share a cell, so the button keeps its width while it confirms. */

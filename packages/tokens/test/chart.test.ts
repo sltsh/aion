@@ -21,7 +21,7 @@ const apart = (a: Oklch, b: Oklch): number =>
 
 const GROUNDS = {
   dark: [neutral.editor, webDarkSurface, neutral.widget, webPopover.dark],
-  light: [lightNeutral.page, lightNeutral.surface, webLightSurface.raised, webPopover.light],
+  light: [lightNeutral.page, webLightSurface.surface, webLightSurface.raised, webPopover.light],
 };
 
 test.each(['dark', 'light'] as const)('%s chart colours show on every ground a chart sits on', (scheme) => {

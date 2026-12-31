@@ -33,6 +33,7 @@ export { obsidianLightSelection, obsidianLightHighlight, obsidianDarkActiveRow, 
 export { t3codeDiffMark } from './t3code.js';
 export {
   webDarkSurface, webLightSurface, webLightBorder, webLightLabel, webLightError, webLightErrorBorder, webPopover, webSunken, webScrim, webShadow, webHairline, webDivider, webSubtle, webSelected, webPrimaryHover, webDisabledText, webDisabledFill,
+  webBlueHover, webButton, webButtonHover, webDarkDim, webDarkError, webErrorHover, webHover, webLightBlueFill, webLightWarningSubtle,
 } from './web.js';
 export { CHART_ORDER, chart } from './chart.js';
 
