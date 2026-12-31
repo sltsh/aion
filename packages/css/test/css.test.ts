@@ -254,6 +254,12 @@ test('a live button is a fill and a disabled one a line, so the two do not look 
   expect(sheet.indexOf(`${disabled} {`)).toBeGreaterThan(sheet.indexOf(':is(button, input, textarea, select):disabled {'));
 });
 
+test('the README counts the values that carry an alpha byte', () => {
+  const [inDark, inLight] = SCHEMES.map(([, variables]) => Object.values(variables).filter((value) => /^#[0-9a-f]{8}$/i.test(value)).length);
+  expect([inDark, inLight]).toEqual([13, 10]);
+  expect(readFileSync(new URL('../README.md', import.meta.url), 'utf8')).toContain('Thirteen dark values and ten light ones carry an alpha byte.');
+});
+
 test('controls, code and floating layers share one radius that a site can set', () => {
   expect(sheet).toContain(':root { --aion-radius: 3px; }');
   for (const selector of ['input, textarea, select', PLAIN_BUTTON, '::file-selector-button', 'code, kbd, samp, pre', 'dialog, [popover]']) {
@@ -266,6 +272,10 @@ test('controls, code and floating layers share one radius that a site can set', 
 test('a code block shows on the page and a panel, and its syntax clears the floor', () => {
   expect(rule('  pre')).toContain('background-color: var(--aion-bg-code)');
   expect(rule('  pre')).toContain('var(--aion-border-hairline)');
+  // Code inside the block would paint its own surface over it.
+  expect(sheet.indexOf('  pre {')).toBeGreaterThan(sheet.indexOf('code, kbd, samp, pre {'));
+  expect(rule('  pre :is(code, kbd, samp)')).toContain('background-color: transparent');
+  expect(rule('  pre :is(code, kbd, samp)')).toContain('border-radius: 0');
   for (const [name, variables] of SCHEMES) {
     const code = hexToOklch(variables['--aion-bg-code']!);
     for (const surface of ['page', 'surface']) {
@@ -305,6 +315,10 @@ test('a disabled control is legible and clearly duller than a live one', () => {
       const ratio = contrastEmitted(hexToOklch(variables['--aion-fg-disabled']!), fill);
       expect(ratio, `${name} ${surface}`).toBeGreaterThan(2.2);
       expect(ratio, `${name} ${surface}`).toBeLessThan(3);
+      // A disabled button has no fill of its own.
+      const button = contrastEmitted(hexToOklch(variables['--aion-fg-disabled']!), hexToOklch(variables[`--aion-bg-${surface}`]!));
+      expect(button, `${name} button on ${surface}`).toBeGreaterThan(2.5);
+      expect(button, `${name} button on ${surface}`).toBeLessThan(3.5);
     }
   }
 });
@@ -374,6 +388,8 @@ test('a disabled control beats gold, and gold beats the plain hover', () => {
   const primary = ':is(button, input)[data-variant="primary"]';
   const disabled = ':is(button, input, textarea, select):disabled';
   expect(at(disabled)).toBeGreaterThan(at(primary));
+  expect(at(primary)).toBeGreaterThan(at(`  ${PLAIN_BUTTON}`));
+  expect(rule('input:not(:disabled)::file-selector-button:hover')).toContain('var(--aion-bg-button-hover)');
   expect(at(`${primary}:hover:not(:disabled)`)).toBeGreaterThan(at(`:is(${PLAIN_BUTTON}):hover:not(:disabled)`));
   for (const name of ['--aion-bg-disabled', '--aion-fg-disabled']) expect(rule(disabled)).toContain(name);
   expect(rule(':is(input, textarea):disabled::placeholder')).toContain('var(--aion-fg-disabled)');

@@ -1100,8 +1100,9 @@ site's copy buttons read `editorDark` and `editorLight`, which hold the editor v
   every card and row. The hairline lands near 1.25:1 and the divider near 1.45:1 on every surface.
   Field edges keep `border` and its 3:1.
 - **An edge is marked once,** by a change of surface or by a line. A page that draws both is a set of boxes.
-  So the sidebar, the card and the floating layer each stand 0.03 in OKLab from what is under them, and
-  `aion.css` gives a dialog a shadow and no outline.
+  So the sidebar and the card each stand 0.03 in OKLab from the page, and so does the Dark floating layer
+  from a card. The Light one is almost white with no room above a card, so its shadow marks the edge.
+  `aion.css` gives a dialog that shadow and no outline.
 - **A plain button is a see-through fill without a line.** It is named by its label, so it owes no 3:1 edge.
   An alpha of the text colour shows equally on a page, a panel, a card and a dialog; an opaque step
   matched one of them and vanished on it. Row hover works the same way, one step weaker. A disabled
@@ -1134,7 +1135,8 @@ site's copy buttons read `editorDark` and `editorLight`, which hold the editor v
   lightness band. Neighbours are at least 0.08 apart in OKLab under simulated red-green colour blindness
   and 0.15 without it. The first four hold 0.08 in any order, and all six 0.05.
 - **The selected row is a blue wash**, because the hover step is neutral and the two have to differ.
-- **Disabled text sits near 2.5:1.** It is exempt from the floor, and a test holds it between 2.2 and 3.
+- **Disabled text sits near 2.5:1.** It is exempt from the floor, and a test holds it between 2.2 and 3
+  in a field. A disabled button has no fill, so its text sits on the surface, between 2.5 and 3.5.
 
 ## 12. Naming
 

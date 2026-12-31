@@ -152,6 +152,8 @@ const BASE = `
     border-radius: var(--aion-radius);
   }
 
+  input:not(:disabled)::file-selector-button:hover { background-color: var(--aion-bg-button-hover); }
+
   :disabled::file-selector-button { background-color: transparent; border-color: var(--aion-border-hairline); }
 
   dialog, [popover] {

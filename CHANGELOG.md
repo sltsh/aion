@@ -19,12 +19,15 @@ unchanged.
 
 - CSS: **breaking.** `--aion-bg-hover` is see-through, so a hovered row shows equally on a page, a sidebar, a
   card and a menu. A row that covers what scrolls beneath it needs a surface under the hover.
-- CSS: a plain `<button>` is a soft fill without an outline, and a disabled one a faint outline without a fill.
+- CSS: **breaking.** A plain `<button>` is a soft see-through fill without an outline, and a disabled one a
+  faint outline without a fill. A button that floats over scrolling content or a picture needs a surface under it.
 - CSS: `<dialog>` and `popover` have no outline. A tighter shadow marks the edge, and in Dark they are lighter.
 - CSS: code blocks are darker than the page in Dark and lighter in Light. They blended into a sidebar before.
 - CSS: errors are red in Dark. They were a soft pink, close to the orange of a warning.
-- CSS: in Light, blue and info fills are brighter, so a blue button no longer outweighs the gold one. The
-  warning background is yellower, `surface` and `sunken` are a little darker, and so is the green for charts.
+- CSS: **breaking.** In Light, `--aion-blue-fill`, `--aion-status-info-fill` and the older
+  `--aion-status-info-solid` are brighter, so a blue button no longer outweighs the gold one. They are too
+  light for text on a sidebar or a tint: use `--aion-blue-text` or `--aion-status-info-text`.
+- CSS: in Light, the warning background is yellower, `surface` and `sunken` are a little darker, and so is the green for charts.
 - CSS: `--aion-fg-dim` is lighter in Dark and readable in a dialog. `--aion-fg-muted` is now the same colour,
   because it was too faint for text.
 - Tokens: **breaking.** `webLightSurface` has `surface` and no longer `hover`. Use `webHover`.

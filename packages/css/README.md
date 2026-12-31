@@ -47,7 +47,7 @@ the palette and its release status, see the [Light variant guide](../../docs/LIG
 | | `--aion-gold-line`, `--aion-gold-fill`, `--aion-gold-on-fill` |
 | | `--aion-gold-fill-hover` and `--aion-blue-fill-hover`, for those two only |
 | `--aion-chart-` | `--aion-chart-1` to `--aion-chart-6` |
-| `--aion-shadow` | The colour of a shadow: `box-shadow: 0 8px 24px -4px var(--aion-shadow)` |
+| `--aion-shadow` | The colour of a shadow. A menu without an outline needs one on all four sides: `box-shadow: 0 0 1px var(--aion-shadow), 0 1px 3px var(--aion-shadow), 0 10px 28px -6px var(--aion-shadow)` |
 | `--aion-status-` | `--aion-status-error-text`, `--aion-status-error-subtle` |
 | | `--aion-status-error-fill`, `--aion-status-error-on-fill`, `--aion-status-error-fill-hover` |
 | `--aion-syntax-` | `--aion-syntax-keyword`, `--aion-syntax-comment` |
@@ -209,7 +209,7 @@ import { dark, light, editorDark, editorLight } from '@sltsh/aion-css';
 `dark` and `light` return a map of custom property name to emitted hex, with the same keys. `editorDark`
 and `editorLight` return the colours of the editor themes, for a port to another app. They leave out the
 names only a page needs, such as `--aion-bg-popover`.
-Ten dark values and seven light ones carry an alpha byte.
+Thirteen dark values and ten light ones carry an alpha byte.
 
 ## Licence
 
