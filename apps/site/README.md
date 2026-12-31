@@ -59,8 +59,9 @@ its app. They run off both edges of a wide page and are swiped on a narrow one.
 `src/render/scenes.ts` holds the pictures beside the steps: captures of VS Code, Obsidian, T3 Code
 and Ovis running Aion, and drawings that apps of one kind share. An accent stays on the button.
 `src/pictures.ts` loads a capture's other scheme once the capture is in view, so the switch has it
-ready. `src/styles/pictures.css` is the only sheet that may round a
-corner or cast a shadow, because it shows other software as it looks.
+ready. `src/styles/pictures.css` is the only sheet that may cast a shadow or pick its own radius, because
+it shows other software as it looks. On the page itself, uncut controls take `--site-radius`, and
+elements with a 45 degree cut and the structure stay square.
 
 The site reads emitted CSS tokens, lab palette variables and Obsidian exports, and no source file
 holds a hex value. `src/pairs.ts` lists the readable foreground and surface pairs, and the tests
