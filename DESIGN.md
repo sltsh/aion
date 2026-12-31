@@ -73,7 +73,7 @@ ANSI slots are measured separately on the light panel and its terminal selection
 
 | What the gate checks | Count |
 |---|---:|
-| Rows measured | 12754 |
+| Rows measured | 12818 |
 | Below their floor | 0 |
 | Exempt rows, all documented | 5 |
 | Reading states per syntax colour | 559 |
@@ -1098,20 +1098,36 @@ site's copy buttons read `editorDark` and `editorLight`, which hold the editor v
 
 - **Lines are an alpha of the text colour.** An editor draws one line between two bars; a page rules
   every card and row. The hairline lands near 1.25:1 and the divider near 1.45:1 on every surface.
-  Control edges keep `border` and its 3:1.
+  Field edges keep `border` and its 3:1.
+- **An edge is marked once,** by a change of surface or by a line. A page that draws both is a set of boxes.
+  So the sidebar, the card and the floating layer each stand 0.03 in OKLab from what is under them, and
+  `aion.css` gives a dialog a shadow and no outline.
+- **A plain button is a see-through fill without a line.** It is named by its label, so it owes no 3:1 edge.
+  An alpha of the text colour shows equally on a page, a panel, a card and a dialog; an opaque step
+  matched one of them and vanished on it. Row hover works the same way, one step weaker. A disabled
+  button is the reverse, a hairline without a fill.
+- **`aion.css` rounds controls by `--aion-radius`, 3px.** A background on a `button` or a field switches off
+  the browser's own rounding, so the sheet made every site square by accident.
 - **Dark gold and copper tints are the accent laid over a neutral.** A dark yellow or orange is brown,
   so those two cannot be darkened in place. The other five keep the editor's tint.
-- **The Dark `surface` is lighter than the editor's panel**, 1.07:1 from the page where the panel is
-  1.03:1. A page uses it for sidebars and code blocks with no tab bar to mark the edge.
+- **`surface` stands further from the page than the editor's panel**, lighter in Dark and darker in Light.
+  A page uses it for sidebars and bars with no tab bar to mark the edge.
+- **A code block sits on `code`**: `sunken` in Dark and `raised` in Light, where `sunken` reads as a disabled
+  field.
 - **Light cards and fields sit above the page.** The editor's Light surfaces darken as they rise, which
-  makes a card look sunken and a field look disabled. Hover is darker than the page, so it shows on both.
-  The control edge can then be softer and still hold 3:1 on every surface but `hover` and `sunken`.
+  makes a card look sunken and a field look disabled. The field edge can then be softer and still hold
+  3:1 on every surface but `sunken`.
 - **Light error is red, not coral darkened below success.** As a filled button the editor's value reads as
-  wine beside a bright orange warning. It sits above success in lightness by the meaning-pair gap.
+  wine beside a bright orange warning. It sits above success in lightness by the meaning-pair gap. The
+  Light warning tint is yellower than copper's, because the copper tint matched the error tint.
+- **Dark error is red too.** Coral is a soft pink on a filled button and close to the warning orange.
+- **The Light blue fill is brighter than blue text.** At the text's depth a blue button outweighed the gold one.
+- **Dark dim text is lighter than the editor's**, so help text in a dialog clears 4.5:1. `muted` is an alias
+  of it: the editor's step is for line numbers, and its name asks a page to use it for captions.
 - **The Light gold button deepens on hover.** A lighter step washed out towards the page.
 - **A page brings its own floating layers.** `popover` stands above `raised`, `sunken` below the page,
   and `scrim` and `shadow` are colours only; `aion.css` holds the one shadow shape. Dim text is not
-  guaranteed on `popover` or `sunken`.
+  guaranteed on `sunken`.
 - **Charts have their own six colours in one order.** Dark uses the accents, with a deeper violet. Copper is out:
   without green cones it is the same colour as gold. The Light accents are three
   pale and four very dark fills, which stripes a stacked bar, so Light has its own set inside a 0.11
@@ -1136,7 +1152,8 @@ Consumers use the semantic layer. Changing what "keyword" means is one line.
 with custom properties, a Tailwind v4 `@theme inline` block and Shiki themes, the lab, and the
 public site. §3 counts what the theme sets.
 
-**Out.** Typography, spacing, radius, elevation and motion as shipped tokens; the web layer ships the
+**Out.** Typography, spacing, elevation and motion as shipped tokens, and a scale of radii: `aion.css` has
+one radius for controls. The web layer ships the
 colour of a shadow, not a scale of them. JetBrains
 and Neovim. Italic variants. More than six language overrides.
 

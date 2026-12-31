@@ -123,6 +123,11 @@ control a keyboard user has to find uses `border`, and it is measured on **both*
 it touches. A ratio against the editor alone is how `input.border` shipped at 1.41:1
 against the field it was supposed to delimit.
 
+In `packages/css` the edge rule holds for fields and chips only. A plain button has no line: its label
+names it, and its see-through fill is tested at 0.05 in OKLab on every surface, a dialog included. Mark
+each edge on a page once, by a change of surface or by a line. Measure a new web fill on `page`,
+`surface`, `raised` and `popover`, because a fill that shows on one of them has vanished on another.
+
 ## Structure that is deliberate
 
 - The editor is the darkest surface and the sidebar is raised above it. Every VS Code
@@ -210,6 +215,8 @@ Keep homepage sentences in `src/content.ts` so build-time and interactive copy s
 Consume the JSON measure island in chapter clients because `measures()` is build-time gate work.
 For site interaction or responsive changes, run the [production browser harness](apps/site/README.md#validation) and retain failed-case evidence because numerical gates do not prove rendering.
 Keep intentional opposite-scheme hero, chip and install previews separate from current-scheme visibility assertions.
+Round uncut controls with `--site-radius`; an element with a 45 degree cut and the page structure stay square.
+`aion.css` rounds every control, so `base.css` resets it and each control opts in.
 Use approved motion-token fallbacks because the production document root does not define the SLT motion variables.
 No rival comparison on the site. That table belongs to the READMEs.
 

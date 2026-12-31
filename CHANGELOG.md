@@ -5,6 +5,30 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+A site that uses `aion.css` looks softer after this update. The editor, terminal and Obsidian themes are
+unchanged.
+
+### Added
+
+- CSS: `--aion-radius` rounds buttons, fields, code and dialogs by 3px in `aion.css`. Set it to `0` for the
+  square corners from before.
+- CSS: `--aion-bg-button` and `--aion-bg-button-hover` for a plain button, and `--aion-bg-code` for a code block.
+- CSS: `--aion-blue-fill-hover` and `--aion-status-error-fill-hover`, for a blue or red button under the pointer.
+
+### Changed
+
+- CSS: **breaking.** `--aion-bg-hover` is see-through, so a hovered row shows equally on a page, a sidebar, a
+  card and a menu. A row that covers what scrolls beneath it needs a surface under the hover.
+- CSS: a plain `<button>` is a soft fill without an outline, and a disabled one a faint outline without a fill.
+- CSS: `<dialog>` and `popover` have no outline. A tighter shadow marks the edge, and in Dark they are lighter.
+- CSS: code blocks are darker than the page in Dark and lighter in Light. They blended into a sidebar before.
+- CSS: errors are red in Dark. They were a soft pink, close to the orange of a warning.
+- CSS: in Light, blue and info fills are brighter, so a blue button no longer outweighs the gold one. The
+  warning background is yellower, `surface` and `sunken` are a little darker, and so is the green for charts.
+- CSS: `--aion-fg-dim` is lighter in Dark and readable in a dialog. `--aion-fg-muted` is now the same colour,
+  because it was too faint for text.
+- Tokens: **breaking.** `webLightSurface` has `surface` and no longer `hover`. Use `webHover`.
+
 ## 2.1.0
 
 ### Added
