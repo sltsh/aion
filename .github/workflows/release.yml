@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release, for example 1.2.0'
+        description: 'Version to release, for example 1.2.0. A rehearsal needs no tag yet'
         required: true
       dry_run:
         description: 'Run every gate, say what would be published, and publish nothing'
@@ -30,8 +30,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ inputs.dry_run && github.ref || inputs.tag || github.ref }}
           fetch-depth: 0
+
+      # A version has no tag before its pull request is merged, and the release notes need one.
+      # This one stays inside the run.
+      - name: Tag the commit inside a rehearsal
+        if: ${{ inputs.dry_run }}
+        run: |
+          git rev-parse --quiet --verify "refs/tags/$TAG" > /dev/null || git tag "$TAG"
 
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
