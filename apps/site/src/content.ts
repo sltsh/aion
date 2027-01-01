@@ -23,7 +23,7 @@ export const CONTENT = {
   hero: {
     /** The edge between the two schemes comes to rest in the last word. */
     headline: ['Pick a', 'side'],
-    sub: 'Aion is a free dark and light theme for your editor, terminal and notes.',
+    sub: 'Or take both. Aion is a free dark and light theme for your editor, terminal and notes, with CSS and Tailwind for the sites you build.',
     install: 'Install for VS Code', preview: 'Try it in your browser', apps: 'All apps',
     slider: 'Share of the hero shown in the other scheme', darkName: SHELL.darkName, lightName: SHELL.lightName,
   },
@@ -71,10 +71,10 @@ export const CONTENT = {
     },
   },
   why: {
-    title: 'Your eyes already know it',
-    lead: 'Functions are blue, strings green, keywords violet and types gold, the way many themes do it. In Aion you can also read the comments.',
+    title: 'Faint text does not ship',
+    lead: 'Select a line, search for a word, open a diff. Your code has to stay readable in all of them before a new version of Aion goes out.',
     facts: [
-      { title: 'Checked on every change', body: 'Each colour is measured on every background it can land on, also under a selection, a search hit or a diff. Text that is too faint does not ship.' },
+      { title: 'Colours you already know', body: 'Functions are blue, strings green, keywords violet and types gold, the way many themes do it.' },
       { title: 'One palette for every app', body: 'Colours are defined once and generated for each app, so your terminal matches your editor.' },
       { title: 'A light theme that is not white', body: 'Aion Light sits on pale grey, so a full screen of code does not glare.' },
     ],

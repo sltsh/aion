@@ -10,7 +10,7 @@
 
 .hero-copy { padding: clamp(20px, 3vw, 40px) var(--site-gutter) 0; text-align: center; }
 .hero-headline { margin-inline: auto; white-space: nowrap; }
-.hero-sub { max-width: none; margin-top: 20px; color: var(--n-text-secondary); text-wrap: balance; }
+.hero-sub { max-width: 38em; margin: 20px auto 0; color: var(--n-text-secondary); text-wrap: balance; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 24px; margin-top: 28px; }
 .hero-primary:active { transform: translateY(2px); }
 .hero-secondary { display: inline-flex; align-items: center; min-height: 44px; color: var(--slt-link); text-decoration: underline 1.5px; text-underline-offset: 4px; }
