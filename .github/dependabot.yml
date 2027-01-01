@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Grouped, monthly and never rebased on its own, because every push to a PR runs CI.
+  # Security fixes don't wait for the schedule.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    rebase-strategy: "disabled"
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
