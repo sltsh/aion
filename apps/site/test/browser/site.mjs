@@ -367,7 +367,7 @@ async function engineRun(name) {
     });
     await run('editor-and-seam', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
       await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(900); const box = await p.locator('.code-input').boundingBox(), rest = (await themeState(p)).share;
-      const seam = await p.locator('[data-hero-seam]').evaluate((line) => Number(line.getAttribute('x1'))), y = box.y + 200, x = seam - y;
+      const seam = await p.locator('[data-hero-seam]').evaluate((line) => Number(line.getAttribute('x1'))), y = box.y + 120, x = seam - y;
       await p.mouse.move(x - 40, y); await p.mouse.down(); await p.mouse.move(x - 140, y + 60, { steps: 4 }); await p.mouse.up();
       assert.equal((await themeState(p)).share, rest, 'selecting text moved the seam'); assert.ok(await p.locator('.code-input').evaluate((e) => e.selectionEnd > e.selectionStart), 'text beside the seam cannot be selected');
       await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 120, y, { steps: 6 }); await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(700);

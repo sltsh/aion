@@ -35,6 +35,8 @@
   .hero-secondary:hover { text-decoration-thickness: 2.5px; }
 }
 @media (max-width: 600px) {
+  /* Four short lines, so the longest stays clear of the corner at every width. */
+  .hero-sub { max-width: 17em; }
   .hero-actions .on-wide { display: none; }
   .hero-actions .on-phone { display: inline-flex; }
   /* A phone keeps the other scheme in one corner, with nothing to drag. */
