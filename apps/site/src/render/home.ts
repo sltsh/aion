@@ -12,4 +12,4 @@ const why = (): string => `<section class="why slt-blue" id="why" aria-labelledb
   <dl>${CONTENT.why.facts.map(({ title, body }) => `<div><dt>${title}</dt><dd>${body}</dd></div>`).join('')}</dl></section>`;
 
 export const landing = (flags: SiteFlags): string => `${renderBar()}${renderHero(flags)}<main id="content" tabindex="-1">${renderPalette()}${why()}${renderWindows()}${renderInstall(flags)}</main>
-${renderFooter()}<p class="page-status" role="status"></p>${rulesIsland()}`;
+${renderFooter()}<p class="page-status slt-float" role="status"></p>${rulesIsland()}`;

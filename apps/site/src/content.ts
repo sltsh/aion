@@ -46,7 +46,7 @@ export const CONTENT = {
   install: {
     title: 'Aion for', every: 'your apps', change: 'Choose another app',
     find: 'Find your app', matches: (count: number): string => count === 1 ? '1 app' : `${count} apps`,
-    download: (name: string): string => `Download ${name}`, both: 'both themes', orDownload: (files: string): string => `Or download ${files}.`, guide: 'Full guide',
+    download: (name: string): string => `Download ${name}`, both: 'both themes', guide: 'Full guide',
     missing: 'Can’t find your app?', none: 'Nothing found for “*”', request: 'Request a port on GitHub',
   },
   scenes: {

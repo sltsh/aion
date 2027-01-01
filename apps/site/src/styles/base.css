@@ -30,11 +30,11 @@ button:disabled { cursor: default; }
 [hidden] { display: none !important; }
 img { display: block; max-width: 100%; height: auto; }
 ::selection { background: var(--o-selection); }
-/* The fields mark focus themselves: the search field by its line, the code field by its tab. */
-.slt main:focus-visible, .slt .code-input:focus-visible, .slt .picker-field input:focus-visible { outline: 0; }
+/* The code field marks focus by its tab. */
+.slt main:focus-visible, .slt .code-input:focus-visible { outline: 0; }
 .icon { width: 1.1rem; height: 1.1rem; flex: none; }
-.visually-hidden, .page-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.page-status[data-visible] { position: fixed; z-index: 20; bottom: 24px; left: 50%; width: max-content; max-width: calc(100vw - 32px); height: auto; clip-path: none; transform: translateX(-50%); padding: 12px 18px; background: var(--n-widget); border: 1px solid var(--aion-status-error-solid); border-radius: var(--site-radius); font-size: 16px; white-space: normal; }
+.visually-hidden, .page-status:not([data-visible]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.page-status[data-visible] { position: fixed; z-index: 20; bottom: 24px; left: 50%; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); color: var(--slt-status-error); font-weight: 600; }
 
 /* The code colours, named by role so one tokenised text serves both schemes. */
 .t-keyword { color: var(--s-keyword); }
@@ -58,7 +58,7 @@ img { display: block; max-width: 100%; height: auto; }
 @media (prefers-color-scheme: light) { :root:not([data-theme]) [data-only="light"] { display: grid; } }
 
 /* The answer to a copy: a green tick before the word. */
-.is-copied::before { content: ''; display: inline-block; width: 1em; height: 1em; margin-right: .4em; vertical-align: -.12em; background: var(--a-green); forced-color-adjust: none; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.4'%3E%3Cpath d='M2 8.6l4 4 8-9'/%3E%3C/svg%3E") center / contain no-repeat; }
+.is-copied::before { content: ''; display: inline-block; width: 1em; height: 1em; margin-block: -.3em; margin-right: .4em; vertical-align: calc(.5cap - .2em); background: var(--a-green); forced-color-adjust: none; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.4'%3E%3Cpath d='M2 8.6l4 4 8-9'/%3E%3C/svg%3E") center / contain no-repeat; }
 :root[data-theme="dark"] .theme-image [data-theme-asset="dark"], :root[data-theme="light"] .theme-image [data-theme-asset="light"] { display: block; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .theme-image [data-theme-asset="dark"] { display: block; } }
 @media (prefers-color-scheme: light) { :root:not([data-theme]) .theme-image [data-theme-asset="light"] { display: block; } }

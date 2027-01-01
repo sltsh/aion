@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { APPS, KINDS, listed, PICTURES, portGuide } from '../src/apps.js';
+import { APPS, KINDS, listed, NPM, PICTURES, portGuide } from '../src/apps.js';
 import { COMMAND, CONTENT, portRequest } from '../src/content.js';
 import { mountCopy } from '../src/copy.js';
 import { DOWNLOADS, PORTS } from '../src/downloads.js';
@@ -21,7 +21,7 @@ const pictures = Object.fromEntries(html.slice(html.indexOf('<div class="stage-v
 
 describe('where Aion is available', () => {
   it('lists every app once under its kind, each with steps and a picture to go with them', () => {
-    const shown = steps(html), choices = [...html.matchAll(/<a href="#([^"]+)" data-app="([^"]+)"/g)];
+    const shown = steps(html), choices = [...html.matchAll(/<a class="slt-second" href="#([^"]+)" data-app="([^"]+)"/g)];
     expect(choices.map((match) => match[1])).toEqual(choices.map((match) => match[2])); expect(new Set(choices.map((match) => match[1])).size).toBe(choices.length);
     expect(choices.map((match) => match[1]).sort()).toEqual(listed(PORTS).map((app) => app.id).sort()); expect(Object.keys(shown)).toEqual(listed(PORTS).map((app) => app.id));
     for (const kind of KINDS) expect(APPS.some((app) => app.kind === kind), kind).toBe(true);
@@ -59,7 +59,7 @@ describe('where Aion is available', () => {
     const asked = new URL(portRequest('Zed & "co"')); expect(asked.origin + asked.pathname).toBe('https://github.com/sltsh/aion/issues/new'); expect([...asked.searchParams]).toEqual([['title', 'Port request: Zed & "co"']]);
   });
   it('shows whole windows above the steps, each a link to its app with the captures of that app', () => {
-    const windows = [...renderWindows().matchAll(/<li><a href="#([^"]+)">(.*?)<b>([^<]+)<\/b><\/a><\/li>/g)]; expect(windows.map((match) => match[1])).toEqual(['obsidian', 't3code', 'ovis']);
+    const windows = [...renderWindows().matchAll(/<li><a href="#([^"]+)">(.*?)<b class="slt-link">([^<]+)<\/b><\/a><\/li>/g)]; expect(windows.map((match) => match[1])).toEqual(['obsidian', 't3code', 'ovis']);
     for (const [, id, view, name] of windows) {
       expect(APPS.find((app) => app.id === id)?.name).toBe(name); expect(view!.match(/<img /g)).toHaveLength(2);
       for (const [image] of view!.matchAll(/<img [^>]+>/g)) { expect(pictures[id!], id).toContain(image); expect(image).toContain('alt=""'); }
@@ -71,8 +71,20 @@ describe('where Aion is available', () => {
     expect(landing({ released: false })).not.toContain(COMMAND);
     expect(landing({ released: true })).toContain(`data-text="${COMMAND}"`);
   });
-  it('gives each app one gold button, and a second download the plain one', () => {
-    for (const [id, page] of Object.entries(steps(html))) { const buttons = [...page.slice(0, page.indexOf('<ol>')).matchAll(/<a class="(slt-[a-z]+)"/g)].map((match) => match[1]); expect(buttons.slice(1).every((name) => name === 'slt-second') && (buttons[0] ?? 'slt-action') === 'slt-action', id).toBe(true); }
+  it('makes a store gold, every download blue with its icon, and npm a place to go', () => {
+    const shown = steps(html);
+    for (const app of APPS) {
+      const page = shown[app.id]!, links = [...page.matchAll(/<a class="([^"]+)" href="([^"]+)"( download)?><svg/g)], npm = app.store?.href === NPM;
+      for (const [, name, href, download] of links) { expect(name!.includes('slt-transfer'), `${app.id} ${href}`).toBe(Boolean(download)); expect(href!.startsWith('/downloads/')).toBe(Boolean(download)); }
+      expect(page.match(/href="\/downloads\//g)?.length ?? 0, app.id).toBe(links.filter((link) => link[3]).length);
+      expect(links.filter((link) => link[1] === 'slt-action').map((link) => link[2]), app.id).toEqual(app.store && !npm ? [app.store.href] : []);
+      expect(page.includes(`<div class="slt-links"><a href="${NPM}">`), app.id).toBe(npm);
+    }
+  });
+  it('shows the kind of every app in one colour, in the list and beside its steps', () => {
+    const shown = steps(html), list = html.slice(html.indexOf('data-picker hidden'), html.indexOf('data-stage'));
+    for (const [index, kind] of KINDS.entries()) expect(list).toContain(`<p class="slt-tag" id="kind-${index}" data-kind="${index}">${kind}</p>`);
+    for (const app of APPS) expect(shown[app.id], app.id).toContain(`<p class="slt-tag" data-kind="${KINDS.indexOf(app.kind)}">${app.kind}</p>`);
   });
   it('shows real captures of the apps, one per scheme, and ships every file', () => {
     const shots = Object.fromEntries(Object.entries(pictures).map(([id, item]) => [id, [...item.matchAll(/<img class="shot"[^>]* src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map((match) => match.slice(1))]));

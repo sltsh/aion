@@ -28,7 +28,8 @@ export interface App {
 
 const readme = (path: string): string => `${REPO}/blob/main/${path}`;
 const PORT_GUIDE = readme('packages/terminal/README.md'), CSS_GUIDE = readme('packages/css/README.md');
-const OPEN_VSX = 'https://open-vsx.org/extension/sltsh/aion-theme', NPM = 'https://www.npmjs.com/package/@sltsh/aion-css';
+const OPEN_VSX = 'https://open-vsx.org/extension/sltsh/aion-theme';
+export const NPM = 'https://www.npmjs.com/package/@sltsh/aion-css';
 const PICK_THEME: Step = ['Choose Aion or Aion Light under Preferences: Color Theme.'];
 const PACKAGE = 'npm install @sltsh/aion-css';
 const tinty = (system: 'base16' | 'base24'): string => `dir=~/.local/share/tinted-theming/tinty/custom-schemes/${system}

@@ -249,11 +249,16 @@ async function engineRun(name) {
     });
     await run('pointer-feedback', {}, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p);
-      for (const selector of ['.hero-base .hero-primary', '[data-pick]']) {
-        const look = () => p.locator(selector).evaluate((e) => ({ ground: getComputedStyle(e).backgroundColor, box: JSON.stringify([e.offsetWidth, e.offsetHeight]) }));
-        await p.locator(selector).scrollIntoViewIfNeeded(); await p.mouse.move(0, 0); const rest = await look(); await p.locator(selector).hover(); const over = await look();
-        assert.notEqual(over.ground, rest.ground, `${selector} does not answer the pointer`); assert.equal(over.box, rest.box); row.measurements[selector] = { rest, over };
-      }
+      const look = (selector) => p.locator(selector).first().evaluate((e) => { const style = getComputedStyle(e); return { paint: [style.backgroundColor, style.borderColor, style.color, style.textDecorationLine, style.outlineStyle].join(' '), box: JSON.stringify([e.offsetWidth, e.offsetHeight]) }; });
+      const answers = async (selector, seen = [selector]) => {
+        await p.locator(selector).first().scrollIntoViewIfNeeded(); await p.mouse.move(0, 0); const rest = await Promise.all(seen.map(look)); await p.locator(selector).first().hover(); const over = await Promise.all(seen.map(look));
+        for (const [index, one] of seen.entries()) { assert.notEqual(over[index].paint, rest[index].paint, `${one} does not answer the pointer`); assert.equal(over[index].box, rest[index].box, `${one} changes size under the pointer`); }
+        row.measurements[selector] = { rest, over };
+      };
+      // The other layer lies over the live one, so it has to answer as well.
+      for (const part of ['.hero-primary', '.hero-secondary.on-wide', '.source-link', '.code-own']) await answers(`.hero-base ${part}`, [`.hero-base ${part}`, `.hero-far ${part}`]);
+      for (const selector of ['.hero-handle', '.code-file:not([data-on])', '.roles .hex', '.every-colour summary', '[data-pick]', '#vscode .slt-action', '#vscode .copy', '.missing a', '.site-foot .slt-links a']) await answers(selector);
+      await p.goto(`${base}#iterm2`); await p.reload(); await settled(p); await answers('#iterm2 .slt-transfer');
       await capture();
     });
 

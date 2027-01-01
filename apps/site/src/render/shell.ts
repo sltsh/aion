@@ -21,12 +21,12 @@ export const renderToggle = (): string => `<button type="button" class="scheme-t
 
 const brand = `<a class="site-brand" href="#overview">${lockup}</a>`;
 const navLinks = SHELL.nav.map(({ id, label }) => `<a href="#${id}">${withLogo(label)}</a>`).join('');
-const sourceLink = `<a class="source-link" href="${REPO}" aria-label="${SHELL.github}">${icon('github')}</a>`;
+const sourceLink = `<a class="source-link slt-second slt-quiet slt-icon-only" href="${REPO}" aria-label="${SHELL.github}">${icon('github')}</a>`;
 
 export function renderHeader(mode: Mode): string {
   if (mode === 'picture') return `<div class="site-head"><span class="site-brand">${lockup}</span>
     <div class="site-nav">${SHELL.nav.map(({ label }) => `<span>${withLogo(label)}</span>`).join('')}</div>
-    <div class="site-controls"><span class="scheme-toggle" data-scheme-picture data-state="dark" hidden>${switchFace}</span><span class="source-link">${icon('github')}</span></div></div>`;
+    <div class="site-controls"><span class="scheme-toggle" data-scheme-picture data-state="dark" hidden>${switchFace}</span><span class="source-link slt-second slt-quiet slt-icon-only">${icon('github')}</span></div></div>`;
   return `<a class="skip-link" href="#content">${SHELL.skip}</a><header class="site-head">${brand}
     <nav class="site-nav" aria-label="${SHELL.navigation}">${navLinks}</nav>
     <div class="site-controls">${renderToggle()}${sourceLink}</div></header>`;
@@ -38,5 +38,5 @@ export const renderBar = (): string => `<div class="site-bar" data-bar>${brand}<
 /** SLT's own artwork, as it is: the brand rules allow no other colours or shapes for it. */
 const maker = `<a class="site-maker" href="${SHELL.maker.href}">${themedImage('maker-wordmark', '/slt-wordmark.webp', '/slt-wordmark-light.webp', SHELL.maker.label, 384, 112)}</a>`;
 
-export const renderFooter = (): string => `<footer class="site-foot"><nav aria-label="${SHELL.footerNavigation}">${SHELL.footer.map(({ href, label, icon: name }) =>
-  `<a href="${href}">${icon(name)}<span>${label}</span></a>`).join('')}${maker}</nav><p>${SHELL.name} ${SHELL.licence}</p></footer>`;
+export const renderFooter = (): string => `<footer class="site-foot"><nav aria-label="${SHELL.footerNavigation}"><div class="slt-links">${SHELL.footer.map(({ href, label, icon: name }) =>
+  `<a href="${href}">${icon(name)}<span>${label}</span></a>`).join('')}</div>${maker}</nav><p>${SHELL.name} ${SHELL.licence}</p></footer>`;

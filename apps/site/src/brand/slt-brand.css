@@ -10,8 +10,8 @@
 @font-face { font-family: 'Archivo stand-in'; font-weight: 400 800; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 99.5%; ascent-override: 88.2%; descent-override: 21.1%; line-gap-override: 0%; }
 @font-face { font-family: 'Big Shoulders stand-in'; font-weight: 800 900; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); size-adjust: 70%; ascent-override: 140.6%; descent-override: 30.4%; line-gap-override: 0%; }
 
-/* A panel and a blue section start from the page roles again, also inside another section. */
-:root, [data-theme], .slt-panel, .slt-blue {
+/* A panel, a floating part, a notice and a blue section start from the page roles again, also inside another section. */
+:root, [data-theme], .slt-panel, .slt-blue, .slt-dialog, .slt-float, .slt-notice {
   --slt-display: 'Big Shoulders Display', 'Big Shoulders stand-in', sans-serif;
   --slt-text: 'Archivo', 'Archivo stand-in', system-ui, sans-serif;
   --slt-field: var(--aion-bg-page);
@@ -27,11 +27,36 @@
   --slt-second: var(--aion-bg-button);
   --slt-second-hover: var(--aion-bg-button-hover);
   --slt-second-ring: transparent;
+  --slt-selected: var(--aion-bg-selected);
   --slt-hover-line: none;
   --slt-status-now: var(--aion-gold-text);
   --slt-status-good: var(--aion-status-success-text);
   --slt-status-warning: var(--aion-status-warning-text);
   --slt-status-error: var(--aion-status-error-text);
+  --slt-info: var(--aion-status-info-text);
+  --slt-none: var(--aion-fg-dim);
+  --slt-tag-now: var(--aion-gold-subtle);
+  --slt-tag-good: var(--aion-status-success-subtle);
+  --slt-tag-warning: var(--aion-status-warning-subtle);
+  --slt-tag-error: var(--aion-status-error-subtle);
+  --slt-tag-info: var(--aion-status-info-subtle);
+  --slt-transfer: var(--aion-blue-subtle);
+  --slt-transfer-ink: var(--aion-blue-text);
+  --slt-stop: var(--aion-status-warning-subtle);
+  --slt-stop-ink: var(--aion-status-warning-text);
+  --slt-delete: var(--aion-status-error-subtle);
+  --slt-delete-ink: var(--aion-status-error-text);
+  --slt-transfer-hover: var(--aion-blue-fill);
+  --slt-transfer-hover-ink: var(--aion-blue-on-fill);
+  --slt-stop-hover: var(--aion-status-warning-fill);
+  --slt-stop-hover-ink: var(--aion-status-warning-on-fill);
+  --slt-delete-hover: var(--aion-status-error-fill);
+  --slt-delete-hover-ink: var(--aion-status-error-on-fill);
+  --slt-second-edge: var(--aion-border-ui);
+  --slt-link-line: var(--aion-blue-border);
+  --slt-delete-final: var(--aion-status-error-fill);
+  --slt-delete-final-hover: var(--aion-status-error-fill-hover);
+  --slt-delete-final-ink: var(--aion-status-error-on-fill);
 }
 
 /* Put slt on the body. A colour section sets the same roles again, so everything inside it follows. At most one per page. */
@@ -51,17 +76,42 @@
   --slt-second: transparent;
   --slt-second-hover: transparent;
   --slt-second-ring: var(--slt-ink);
+  --slt-selected: transparent;
   --slt-hover-line: underline;
   --slt-status-now: var(--slt-ink);
   --slt-status-good: var(--slt-ink);
   --slt-status-warning: var(--slt-ink);
   --slt-status-error: var(--slt-ink);
+  --slt-transfer: var(--slt-second);
+  --slt-transfer-ink: var(--slt-ink);
+  --slt-stop: var(--slt-second);
+  --slt-stop-ink: var(--slt-ink);
+  --slt-delete: var(--slt-second);
+  --slt-delete-ink: var(--slt-ink);
+  --slt-transfer-hover: var(--slt-ink);
+  --slt-transfer-hover-ink: var(--slt-field);
+  --slt-stop-hover: var(--slt-ink);
+  --slt-stop-hover-ink: var(--slt-field);
+  --slt-delete-hover: var(--slt-ink);
+  --slt-delete-hover-ink: var(--slt-field);
+  --slt-second-edge: var(--slt-ink);
+  --slt-link-line: var(--slt-ink);
+  --slt-tag-now: var(--slt-second);
+  --slt-tag-good: var(--slt-second);
+  --slt-tag-warning: var(--slt-second);
+  --slt-tag-error: var(--slt-second);
+  --slt-tag-info: var(--slt-second);
+  --slt-info: var(--slt-ink);
+  --slt-none: var(--slt-ink);
 }
 .slt-blue {
   --slt-field: var(--aion-blue-subtle);
   --slt-title: var(--aion-blue-text);
   --slt-link: var(--aion-blue-text);
   --slt-rule: var(--aion-blue-border);
+  --slt-transfer: var(--slt-second);
+  --slt-tag-info: var(--slt-second);
+  --slt-none: var(--aion-fg-secondary);
 }
 .slt-inverted {
   --slt-field: var(--aion-fg-primary);
@@ -77,11 +127,33 @@
   --slt-second: transparent;
   --slt-second-hover: transparent;
   --slt-second-ring: var(--slt-ink);
+  --slt-selected: transparent;
   --slt-hover-line: underline;
   --slt-status-now: var(--slt-ink);
   --slt-status-good: var(--slt-ink);
   --slt-status-warning: var(--slt-ink);
   --slt-status-error: var(--slt-ink);
+  --slt-transfer: var(--slt-second);
+  --slt-transfer-ink: var(--slt-ink);
+  --slt-stop: var(--slt-second);
+  --slt-stop-ink: var(--slt-ink);
+  --slt-delete: var(--slt-second);
+  --slt-delete-ink: var(--slt-ink);
+  --slt-transfer-hover: var(--slt-ink);
+  --slt-transfer-hover-ink: var(--slt-field);
+  --slt-stop-hover: var(--slt-ink);
+  --slt-stop-hover-ink: var(--slt-field);
+  --slt-delete-hover: var(--slt-ink);
+  --slt-delete-hover-ink: var(--slt-field);
+  --slt-second-edge: var(--slt-ink);
+  --slt-link-line: var(--slt-ink);
+  --slt-tag-now: var(--slt-second);
+  --slt-tag-good: var(--slt-second);
+  --slt-tag-warning: var(--slt-second);
+  --slt-tag-error: var(--slt-second);
+  --slt-tag-info: var(--slt-second);
+  --slt-info: var(--slt-ink);
+  --slt-none: var(--slt-ink);
 }
 
 /* Tall lettering. The padding keeps accents inside the box, where the stripes are cut to the letters. */
@@ -141,18 +213,57 @@
   text-box: trim-both cap alphabetic;
   cursor: pointer;
 }
-.slt-action { border-radius: 0; background: var(--slt-action); color: var(--slt-action-ink); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.slt-action { border-radius: 0; background: var(--slt-action); color: var(--slt-action-ink); clip-path: polygon(0 0, calc(100% - var(--slt-cut-corner, 10px)) 0, 100% var(--slt-cut-corner, 10px), 100% 100%, var(--slt-cut-corner, 10px) 100%, 0 calc(100% - var(--slt-cut-corner, 10px))); }
 .slt-second { border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); border-color: var(--slt-second-ring); color: var(--slt-ink); }
+/* Add one to slt-second when the button does more than ordinary work. slt-transfer: data goes in or out. slt-stop: it ends, its record stays.
+   slt-delete: it goes away. slt-delete-final: the last click that deletes it, in the confirmation. */
+.slt-transfer { background: var(--slt-transfer); color: var(--slt-transfer-ink); }
+.slt-stop { background: var(--slt-stop); color: var(--slt-stop-ink); }
+.slt-delete { background: var(--slt-delete); color: var(--slt-delete-ink); }
+.slt-delete-final { background: var(--slt-delete-final); color: var(--slt-delete-final-ink); }
 .slt-small { padding: 12px 13px; font-size: 14px; }
-.slt-action:hover { background: var(--slt-action-hover); }
-.slt-second:hover { background: var(--slt-second-hover); }
-.slt-action:hover, .slt-second:hover { text-decoration: var(--slt-hover-line) 2px; text-underline-offset: 4px; }
+/* An icon stands before the label. It adds no height, so the label stays in the middle. */
+:is(.slt-action, .slt-second) > svg { display: inline-block; width: 20px; height: 20px; margin: -5px 8px -5px 0; vertical-align: calc(0.5cap - 5px); }
+.slt-small > svg { width: 16px; height: 16px; margin-block: -3px; }
+/* A finger needs 44px. */
+@media (pointer: coarse) {
+  .slt-small { padding-block: 16px; }
+  .slt-icon-only.slt-small { width: 44px; height: 44px; padding: 0; }
+}
+/* Only an icon, for an action that everyone knows, such as close. It needs an aria-label. */
+.slt-icon-only { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; }
+.slt-icon-only.slt-small { width: 36px; height: 36px; }
+.slt-icon-only > svg { margin: 0; }
+/* No ground until it is pointed at, for actions that repeat or matter little. */
+.slt-quiet { background: transparent; box-shadow: none; border-color: transparent; }
+.slt-quiet:not(.slt-transfer, .slt-stop, .slt-delete, :hover) { color: var(--slt-soft); }
+/* Pointed at, each button changes in a way nobody can miss: gold cuts deeper, neutral gets an edge, a tint fills up, and solid red shifts in brightness. */
+@media (hover: hover) {
+  .slt-action:hover { --slt-cut-corner: 16px; background: linear-gradient(var(--aion-bg-hover) 0 0), var(--slt-action-hover); }
+  .slt-second:hover { border-color: var(--slt-second-edge); background: var(--slt-second-hover); color: var(--slt-ink); }
+  .slt-transfer:hover { border-color: transparent; background: var(--slt-transfer-hover); color: var(--slt-transfer-hover-ink); }
+  .slt-stop:hover { border-color: transparent; background: var(--slt-stop-hover); color: var(--slt-stop-hover-ink); }
+  .slt-delete:hover { border-color: transparent; background: var(--slt-delete-hover); color: var(--slt-delete-hover-ink); }
+  .slt-delete-final:hover { border-color: transparent; background: linear-gradient(var(--aion-bg-button-hover) 0 0), var(--slt-delete-final-hover); color: var(--slt-delete-final-ink); }
+  .slt-action:hover, .slt-second:hover { text-decoration: var(--slt-hover-line) 2px; text-underline-offset: 4px; }
+}
+/* Chosen: a filter, a tab, a toggle, a button whose menu is open. The line says it without the colour. */
+.slt-second:not(:disabled):is([aria-pressed="true"], [aria-expanded="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) { background: var(--slt-selected); box-shadow: inset 0 -3px var(--slt-focus), inset 0 0 0 1px var(--slt-second-ring); color: var(--slt-ink); }
+/* A set to choose from stands close together. */
+.slt-choices { display: flex; flex-wrap: wrap; gap: 2px; }
+/* Running: the label says so too, such as "Saving". */
+:is(.slt-action, .slt-second)[aria-busy="true"] { cursor: progress; }
 .slt-action:disabled, .slt-second:disabled { background: var(--aion-bg-disabled); color: var(--aion-fg-disabled); cursor: not-allowed; }
 @media (forced-colors: active) { .slt-action, .slt-second { border-color: ButtonBorder; clip-path: none; } }
 
 /* No specificity, so a menu can style its own links. */
-:where(.slt a) { color: var(--slt-link); text-decoration: underline 1.5px; text-underline-offset: 4px; }
-:where(.slt a:hover) { text-decoration-thickness: 2.5px; }
+:where(.slt a) { color: var(--slt-link); text-decoration: underline 1px var(--slt-link-line); text-underline-offset: 0.2em; }
+:where(.slt a:hover) { text-decoration: underline 2px currentColor; }
+/* A link that stands alone: in a list, beside a heading or a button. Its icon or its arrow says that it is a link, so the line waits for the pointer. */
+.slt-link { color: var(--slt-link); font-weight: 600; text-decoration: none; }
+.slt-link:hover { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+.slt-link > svg { display: inline-block; width: 18px; height: 18px; margin-inline-end: 6px; vertical-align: calc(0.5cap - 9px); }
+.slt-link:not(:has(> svg))::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline: 6px 3px; vertical-align: calc(0.5cap - 4px); border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .slt :focus-visible { outline: 2px solid var(--slt-focus); outline-offset: 3px; }
 /* A cut edge would hide an outline outside it. */
 .slt .slt-action:focus-visible { outline-color: var(--slt-action-ink); outline-offset: -6px; }
@@ -166,38 +277,143 @@
 .slt-menu a:hover, .slt-menu a[aria-current] { color: var(--slt-ink); }
 .slt-menu a[aria-current] { box-shadow: inset 0 -3px var(--slt-focus); }
 
-/* A group of controls or facts that belong together. */
-.slt-panel { --slt-field: var(--aion-bg-surface); padding: 20px; }
+/* Links that are places to go and not words in a sentence: a list or nav of links, each with an icon and its name in a span. */
+.slt-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.slt-links a { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 48px; padding: 0 16px; border: 1px solid transparent; border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); color: var(--slt-ink); font-weight: 600; line-height: 1; text-decoration: none; }
+/* The blue icon tells a link from a button. */
+.slt-links svg { flex: none; width: 20px; height: 20px; color: var(--slt-link); }
+.slt-links a:hover { border-color: var(--slt-link); background: var(--slt-second-hover); text-decoration: var(--slt-hover-line) 2px; text-underline-offset: 4px; }
+.slt-links span { text-box: trim-both cap alphabetic; }
+@media (forced-colors: active) { .slt-links a { border-color: LinkText; } }
 
-/* Put slt-field on the label; the input or select goes inside it, after the words. */
+/* A group of controls or facts that belong together. */
+/* Lighter than the page in both themes. A bar or sidebar takes --aion-bg-surface. */
+.slt-panel { --slt-field: var(--aion-bg-raised); padding: 20px; }
+
+/* Put slt-field on the label; the input or select goes inside it, after the words. With help or an error, slt-field is a div
+   around the label, the input and the text, so the text is not read as part of the name. */
 .slt-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 14px; font-weight: 600; }
-.slt-field :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--aion-border-ui); border-radius: 3px; background: var(--aion-bg-input); color: var(--aion-fg-primary); font: 400 16px/1.5 var(--slt-text); }
+.slt-field :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--aion-border-ui); border-radius: 3px; background: var(--aion-bg-input); color: var(--aion-fg-primary); font: 400 16px/1.5 var(--slt-text); }
 .slt-field input[type="search"] { -webkit-appearance: none; appearance: none; }
 .slt-field textarea { padding-block: 12px; }
+.slt-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--aion-status-error-text); }
+/* Under the input, tied to it with aria-describedby: help in slt-hint, what is wrong in slt-error. */
+.slt-hint { color: var(--slt-soft); font-size: 14px; font-weight: 400; }
+/* A checkbox or radio before its words. */
+.slt-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.slt :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--slt-action); }
+.slt-check input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-content: center; box-sizing: border-box; width: 20px; height: 20px; margin: 0; border: 1px solid var(--aion-border-ui); border-radius: 3px; background: var(--aion-bg-input); cursor: pointer; }
+.slt-check input[type="radio"] { border-radius: 50%; }
+.slt-check input::before { content: ""; width: 4px; height: 9px; margin-top: -2px; border: solid var(--aion-gold-on-fill); border-width: 0 2px 2px 0; transform: rotate(45deg); visibility: hidden; }
+.slt-check input[type="radio"]::before { width: 8px; height: 8px; margin: 0; border: 0; border-radius: 50%; background: var(--aion-gold-on-fill); transform: none; }
+.slt-check:hover input:not(:disabled) { border-color: var(--slt-focus); box-shadow: inset 0 0 0 1px var(--slt-focus); }
+.slt-check input:checked { border-color: var(--slt-focus); background: var(--aion-gold-fill); }
+.slt-check input:checked::before { visibility: visible; }
+.slt-check input:disabled { border-color: var(--aion-border-divider); background: var(--aion-bg-disabled); cursor: not-allowed; }
+@media (forced-colors: active) { .slt-check input { -webkit-appearance: auto; appearance: auto; } .slt-check input::before { content: none; } }
 
+.slt-table tfoot :is(th, td) { border-bottom: 0; color: var(--slt-ink); font-weight: 700; }
+/* The sorted column. Put a button in the th; the arrow says which way. */
+.slt-table th[aria-sort] :is(button, a) { padding: 0; white-space: nowrap; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.slt-table th[aria-sort]:not([aria-sort="none"]) { color: var(--slt-ink); }
+.slt-table th[aria-sort="ascending"] :is(button, a)::after { content: " \2191"; }
+.slt-table th[aria-sort="descending"] :is(button, a)::after { content: " \2193"; }
+/* Each row opens something. */
+.slt-rows tbody tr:hover { background: var(--aion-bg-hover); }
+.slt-table tr[aria-selected="true"] { background: var(--slt-selected); }
+/* An action repeats on every row, so in a table only its label is coloured. */
+.slt-table { --slt-transfer: var(--aion-bg-hover); --slt-stop: var(--aion-bg-hover); --slt-delete: var(--aion-bg-hover); }
+/* Red is readable on blue or a lighter surface only without a ground. */
+:is(.slt-blue, .slt-panel, .slt-dialog) .slt-table { --slt-delete: transparent; }
 /* Table. With slt-stack, a narrow screen shows each row as a block, and data-label names each value. Give a cell with a sentence slt-wide. */
 .slt-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .slt-table :is(th, td) { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--slt-rule); text-align: start; }
 .slt-table :is(th, td):last-child { padding-right: 0; }
 .slt-table thead th { color: var(--slt-soft); font-size: 14px; font-weight: 600; }
 .slt-table tbody th { color: var(--slt-ink); font-weight: 600; }
-.slt-table td { color: var(--slt-soft); }
+/* No specificity, so a state or a key value in a cell keeps its own colour. */
+:where(.slt-table td) { color: var(--slt-soft); }
 .slt-table .slt-amount { text-align: end; white-space: nowrap; }
 @media (max-width: 720px) {
-  .slt-stack, .slt-stack tbody { display: block; }
+  .slt-stack, .slt-stack :is(tbody, tfoot) { display: block; }
   .slt-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .slt-stack tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding-block: 16px; border-bottom: 1px solid var(--slt-rule); }
   .slt-table.slt-stack :is(tbody th, tbody td) { padding: 0; border: 0; text-align: start; }
   .slt-stack :is(tbody th, .slt-wide) { grid-column: 1 / -1; }
-  .slt-stack td[data-label]::before { content: attr(data-label); display: block; color: var(--slt-soft); font-size: 14px; }
+  .slt-stack td[data-label]::before { content: attr(data-label); display: block; color: var(--slt-soft); font-size: 14px; font-weight: 400; }
 }
 
-/* Status. Always with a word, never the colour alone. slt-now is for what is open or running. */
+/* In a list or table: the value that people look for, and one that is missing. */
+.slt-key { color: var(--slt-ink); font-weight: 600; }
+.slt-none { color: var(--slt-none); }
+
+/* How far something is, on a progress element beside its number. Gold while it runs; add slt-good when it is complete. */
+.slt-progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 0; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); color: var(--slt-action); }
+.slt-progress::-webkit-progress-bar { background: transparent; }
+.slt-progress::-webkit-progress-value { background-color: currentColor; }
+.slt-progress::-moz-progress-bar { background-color: currentColor; }
+
+/* Status. Always with a word, never the colour alone. slt-now is for what is open or running, slt-info for what is planned, paused or good to know. */
 .slt-now { color: var(--slt-status-now); font-weight: 600; }
 .slt-good { color: var(--slt-status-good); font-weight: 600; }
 .slt-warning { color: var(--slt-status-warning); font-weight: 600; }
 .slt-error { color: var(--slt-status-error); font-weight: 600; }
+/* A tag makes a state or a kind visible among other text. Words in blue are links, so slt-info is always a tag. */
+.slt-tag { display: inline-block; padding: 6px 8px; border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); font: 600 14px/1 var(--slt-text); text-box: trim-both cap alphabetic; white-space: nowrap; }
+.slt-tag.slt-now { background: var(--slt-tag-now); }
+.slt-tag.slt-good { background: var(--slt-tag-good); }
+.slt-tag.slt-warning { background: var(--slt-tag-warning); }
+.slt-tag.slt-error { background: var(--slt-tag-error); }
+.slt-tag.slt-info { background: var(--slt-tag-info); color: var(--slt-info); }
+
+/* A small mark before a state where a tag is too much, such as in a dense list. */
+.slt-dot::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 8px; border-radius: 50%; background-color: currentColor; }
+/* Not certain or not final yet: expected, partial, draft. */
+.slt-tag.slt-tentative { padding: 5px 7px; border: 1px dashed currentColor; background: transparent; box-shadow: none; }
+/* No longer counts, such as a cancelled amount. */
+.slt-void { color: var(--slt-soft); text-decoration: line-through; }
+
+/* Separate steps, done in any order or one after another: an ol with data-done on what is done and aria-current="step" on the open one. */
+.slt-steps { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.slt-steps li { flex: 1; min-width: 0; padding-top: 8px; border-top: 6px solid var(--slt-second); color: var(--slt-soft); font-size: 14px; }
+.slt-steps li[data-done] { border-color: var(--slt-status-good); }
+.slt-steps li[data-done]::before { content: "\2713\00a0"; color: var(--slt-status-good); font-weight: 700; }
+.slt-steps li[aria-current="step"] { border-color: var(--slt-action); color: var(--slt-ink); font-weight: 600; }
+
+/* Names and values: a dl with a div around each pair. */
+.slt-facts { display: grid; gap: 8px; margin: 0; font-variant-numeric: tabular-nums; }
+.slt-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.slt-facts dt { color: var(--slt-soft); }
+.slt-facts dd { margin: 0; font-weight: 600; }
+
+/* A message in the page. Add slt-info, slt-good, slt-warning or slt-error; its strong and its icon take that colour. */
+.slt-notice { --slt-field: var(--aion-bg-raised); --slt-mark: var(--slt-ink); padding: 14px 16px; border-radius: 3px; background: var(--slt-field); color: var(--slt-ink); font-weight: 400; }
+.slt-notice.slt-info { --slt-field: var(--slt-tag-info); --slt-mark: var(--slt-info); }
+.slt-blue .slt-notice.slt-info { --slt-field: var(--aion-bg-raised); }
+.slt-notice.slt-good { --slt-field: var(--slt-tag-good); --slt-mark: var(--slt-status-good); }
+.slt-notice.slt-warning { --slt-field: var(--slt-tag-warning); --slt-mark: var(--slt-status-warning); }
+.slt-notice.slt-error { --slt-field: var(--slt-tag-error); --slt-mark: var(--slt-status-error); }
+.slt-notice:is(.slt-info, .slt-good, .slt-warning, .slt-error) { color: var(--slt-ink); font-weight: 400; }
+.slt-notice > :is(strong, svg), .slt-notice > p > strong { color: var(--slt-mark); }
+
+/* What lies over the page: slt-dialog on a dialog element, slt-float on a menu, a tooltip or a short message. */
+.slt-dialog, .slt-float { --slt-field: var(--aion-bg-popover); box-sizing: border-box; border: 1px solid transparent; border-radius: 3px; background: var(--slt-field); color: var(--slt-ink); box-shadow: 0 0 1px var(--aion-shadow), 0 1px 3px var(--aion-shadow), 0 10px 28px -6px var(--aion-shadow); }
+.slt-dialog { width: min(480px, calc(100% - 32px)); padding: 24px; }
+.slt-dialog::backdrop { background: var(--aion-bg-scrim); }
+.slt-float { width: fit-content; max-width: min(360px, calc(100vw - 32px)); padding: 12px 16px; }
+/* The buttons at the end of a dialog or form. The safe one comes first. */
+.slt-end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+/* Details that open: a details element with a summary. */
+.slt-disclosure > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; list-style: none; cursor: pointer; }
+.slt-disclosure > summary::-webkit-details-marker { display: none; }
+.slt-disclosure > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin-inline: 3px 2px; border: solid var(--slt-soft); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.slt-disclosure[open] > summary::before { border-color: var(--slt-focus); transform: rotate(45deg); }
+
+/* The place of something that is still loading. Give it the size of what comes. */
+.slt-loading { min-height: 1em; border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); }
 
 /* Code, paths and commands. */
-.slt :is(code, pre) { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; }
+.slt :is(code, pre, kbd) { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; }
 .slt pre { margin: 12px 0 0; padding: 16px 20px; overflow-x: auto; border: 0; background: var(--aion-bg-input); line-height: 1.6; }
+.slt kbd { padding: 2px 6px; border-radius: 3px; background: var(--slt-second); }

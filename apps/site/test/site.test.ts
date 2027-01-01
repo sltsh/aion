@@ -180,7 +180,7 @@ describe('the page', () => {
     for (const name of ['slt-word', 'slt-stripes', 'slt-blue', 'slt-claim']) expect(near.match(new RegExp(`class="[^"]*\\b${name}\\b`, 'g')), name).toHaveLength(1);
     expect(near).not.toMatch(/slt-(?:gold|inverted|cut)\b/);
     expect(/class="hero-primary slt-action" href="([^"]+)">([^<]+)/.exec(near)!.slice(1)).toEqual([MARKETPLACE, CONTENT.hero.install]);
-    expect(/<article class="how" id="vscode".*?class="slt-action" href="([^"]+)">.*?<span>([^<]+)/s.exec(near)!.slice(1)).toEqual([MARKETPLACE, CONTENT.hero.install]);
+    expect(/<article class="how" id="vscode".*?class="slt-action" href="([^"]+)"><svg.*?<\/svg>([^<]+)/s.exec(near)!.slice(1)).toEqual([MARKETPLACE, CONTENT.hero.install]);
   });
   it('compares Aion with no other theme and measures nothing at the visitor', () => {
     const html = landing(FLAGS).replace(/<script[\s\S]*?<\/script>/g, '');
@@ -225,8 +225,8 @@ describe('the page', () => {
   });
   it('gives every header and footer target 44px', () => {
     const css = readFileSync(join(root, 'src/styles/shell.css'), 'utf8');
-    for (const selector of ['.site-nav a, .site-nav > span', '.site-bar .site-nav a', '.scheme-toggle', '.site-foot a']) expect(Number(new RegExp(`(?:^|\\n)${selector.replaceAll('.', '\\.')} \\{[^}]*min-height: (\\d+)px`).exec(css)?.[1]), selector).toBeGreaterThanOrEqual(44);
-    expect(css).toMatch(/\.source-link \{[^}]*width: 44px; height: 44px/);
+    for (const selector of ['.site-nav a, .site-nav > span', '.site-bar .site-nav a', '.scheme-toggle', '.site-maker']) expect(Number(new RegExp(`(?:^|\\n)${selector.replaceAll('.', '\\.')} \\{[^}]*min-height: (\\d+)px`).exec(css)?.[1]), selector).toBeGreaterThanOrEqual(44);
+    expect(renderFooter()).toContain('<div class="slt-links"><a '); expect(css).toMatch(/\.source-link \{[^}]*width: 44px; height: 44px/);
   });
 });
 

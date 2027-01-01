@@ -21,10 +21,14 @@ site's own sheets in `src/styles` load after it. Buttons, headings and the blue 
 
 - The heading of the hero is the one oversized line, in Big Shoulders Display. The blue section has
   the one large claim. Other section headings are smaller.
-- Gold fills the install action and nothing else that can be pressed, apart from the thumb of the
-  scheme switch. Links are blue.
+- Colour says what something does. Gold is a button that installs from a store, and the thumb of the
+  scheme switch. Blue is a link, a download or the button that takes your own code. Everything else that can
+  be pressed is neutral. A gold line under a button means it is chosen or open.
+- Each kind of app has one colour, shown as a small tag in the list and beside the steps.
+- A link inside a sentence is underlined. Alone it has an icon or an arrow, and in the footer it is a tile.
+- Every control changes visibly under the pointer. In the hero the other layer has to change with it.
 - The seam is the one large 45 degree cut on the page.
-- No shadows on the page itself. A surface or a line marks an edge.
+- No shadows on the page itself, apart from the message that a copy failed. A surface or a line marks an edge.
 
 ## Structure
 

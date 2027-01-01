@@ -9,10 +9,11 @@
 .windows li:nth-child(2) a { text-align: center; }
 .windows .window { display: block; position: relative; inset: auto; width: auto; height: var(--site-row); }
 .windows .shot { width: auto; max-width: none; }
-.windows b { display: inline-block; margin-top: 16px; font-weight: 600; text-decoration: underline 1.5px; text-underline-offset: 4px; }
+.windows b { display: inline-block; margin-top: 16px; }
 
 @media (hover: hover) {
-  .windows a:hover b { text-decoration-thickness: 2.5px; }
+  .windows a:hover b { text-decoration: underline 2px; text-underline-offset: .2em; }
+  .windows a:hover .window { outline: 2px solid var(--slt-link); outline-offset: 4px; }
 }
 @media (max-width: 900px) {
   .windows { --site-row: max(44vw, min(68vw, 260px)); }

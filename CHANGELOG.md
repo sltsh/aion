@@ -9,6 +9,8 @@ the versions follow Semantic Versioning.
 
 - Site: a new look. One large heading with the edge between Aion and Aion Light running through it, a
   blue section on why Aion exists, and the install steps at the end of the page.
+- Site: every download is a blue button, each kind of app has its own colour, and buttons and links show
+  more clearly when the pointer is on them.
 - Site: a link to the site shows a picture of both themes instead of the logo alone.
 
 ## 3.0.0

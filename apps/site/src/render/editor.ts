@@ -43,7 +43,7 @@ export function renderEditor(mode: Mode): string {
     <div class="code-activity" aria-hidden="true">${(['files', 'search', 'branch', 'debug', 'blocks'] as const).map((name) => `<span>${icons[name]}</span>`).join('')}</div>
     <div class="code-files"${live ? ` role="group" aria-label="${editor.files}"` : ''}><b>${editor.project}</b>${files}</div>
     <div class="code-tabs"><span class="code-tab" data-tab>${editor.file}.${LANGUAGES[first].ext}</span>${live
-      ? `<button type="button" class="code-own" data-own hidden>${editor.own}</button>` : `<span class="code-own" data-own hidden>${editor.own}</span>`}</div>
+      ? `<button type="button" class="code-own slt-second slt-transfer" data-own hidden>${editor.own}</button>` : `<span class="code-own slt-second slt-transfer" data-own hidden>${editor.own}</span>`}</div>
     <div class="code-view" data-code><div class="code-lines">${OPENING.lines.map(lineMarkup).join('')}</div></div>
     <div class="code-status"><span class="code-branch" aria-hidden="true">${icons.branch} ${editor.branch}</span><span>${editor.privacy}</span>${language}</div>
   </div></div>`;

@@ -13,17 +13,17 @@
 .hero-sub { max-width: 38em; margin: 20px auto 0; color: var(--n-text-secondary); text-wrap: balance; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 24px; margin-top: 28px; }
 .hero-primary:active { transform: translateY(2px); }
-.hero-secondary { display: inline-flex; align-items: center; min-height: 44px; color: var(--slt-link); text-decoration: underline 1.5px; text-underline-offset: 4px; }
+.hero-secondary { display: inline-flex; align-items: center; min-height: 44px; }
 .hero-actions .on-phone { display: none; }
 @media (min-width: 601px) {
   /* The stripes run along the edge between the schemes. Until it arrives there are none. */
   .js .hero-headline { --slt-stripes-at: calc(var(--site-edge, 99em) - .62em); }
 }
 
-/* The change of colour is the edge. It gets a line only while it is held. */
+/* The change of colour is the edge. It gets a line only while it is pointed at, focused or held. */
 .hero-seam-svg { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-.hero-dragging .hero-seam-svg line { stroke: var(--a-gold-line); stroke-width: 3; }
+.hero-dragging .hero-seam-svg line, .hero-seam-svg:has(+ .hero-handle:focus-visible) line { stroke: var(--a-gold-line); stroke-width: 3; }
 .hero-handle { position: absolute; z-index: 6; transform: translate(-50%, -50%); cursor: grab; touch-action: none; border-radius: var(--site-radius); font: 600 14px/1 var(--site-sans); white-space: nowrap; user-select: none; -webkit-user-select: none; }
 .hero-handle span { display: inline-block; padding: 12px; background: var(--n-widget); color: var(--n-text-primary); text-box: trim-both cap alphabetic; }
 .hero-handle span:first-child { border-radius: var(--site-radius) 0 0 var(--site-radius); }
@@ -31,8 +31,10 @@
 .hero-handle:focus-visible { outline-offset: 3px; }
 
 @media (hover: hover) {
-  .hero-base:has(.hero-primary:hover) + .hero-far .hero-primary { background: var(--slt-action-hover); }
-  .hero-secondary:hover { text-decoration-thickness: 2.5px; }
+  .hero-base:has(.hero-primary:hover) + .hero-far .hero-primary { --slt-cut-corner: 16px; background: linear-gradient(var(--aion-bg-hover) 0 0), var(--slt-action-hover); }
+  .hero-base:has(.hero-secondary:hover) + .hero-far .hero-secondary { text-decoration: underline 2px; text-underline-offset: .2em; }
+  .hero-handle:hover:not(:focus-visible) { outline: 1px solid var(--n-border); }
+  .hero-seam-svg:has(+ .hero-handle:hover) line { stroke: var(--a-gold-line); stroke-width: 3; }
 }
 @media (max-width: 600px) {
   /* Four short lines, so the longest stays clear of the corner at every width. */

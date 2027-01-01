@@ -9,8 +9,7 @@
 .site-nav a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--a-gold-line); transform: scaleX(0); transform-origin: left; }
 .site-nav a:focus-visible::after, .site-nav a[aria-current]::after { transform: scaleX(1); }
 .site-controls { display: flex; align-items: center; gap: 12px; }
-.source-link { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; }
-.source-link .icon { width: 1.3rem; height: 1.3rem; }
+.source-link { width: 44px; height: 44px; }
 
 /* The header, thin, once the hero has scrolled away. */
 .site-bar { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 32px; height: 48px; padding: 0 var(--site-gutter); background: var(--aion-bg-surface); visibility: hidden; transform: translateY(-100%); }
@@ -28,19 +27,16 @@
 [data-state="dark"] > .switch .icon:first-child, [data-state="light"] > .switch .icon:last-child { color: var(--aion-fg-on-accent); }
 
 .site-foot { margin-top: clamp(72px, 9vw, 120px); border-top: 1px solid var(--n-divider); }
-.site-foot nav { display: flex; gap: 32px; padding: 12px var(--site-gutter) 0; }
-.site-foot a { display: flex; align-items: center; gap: 10px; min-height: 56px; color: inherit; font-weight: 600; text-decoration: none; }
-.site-foot a .icon { width: 1.25rem; height: 1.25rem; color: var(--n-text-secondary); }
+.site-foot nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 24px var(--site-gutter) 0; }
 /* The maker's mark, across from the links. */
-.site-foot .site-maker { margin-left: auto; }
+.site-maker { display: flex; align-items: center; min-height: 48px; }
 .maker-wordmark img { width: auto; height: 22px; max-width: none; }
-.site-foot p { padding: 8px var(--site-gutter) 32px; font-size: 14px; color: var(--n-text-secondary); }
+.site-foot p { padding: 16px var(--site-gutter) 32px; font-size: 14px; color: var(--n-text-secondary); }
 
 @media (hover: hover) {
   .site-nav a:hover::after { transform: scaleX(1); }
-  .source-link:hover { color: var(--n-text-secondary); }
+  .hero-base:has(.source-link:hover) + .hero-far .source-link { border-color: var(--slt-second-edge); background: var(--slt-second-hover); color: var(--slt-ink); }
   .scheme-toggle:hover .switch, .hero-base:has(.scheme-toggle:hover) + .hero-far .switch { border-color: var(--n-text-primary); }
-  .site-foot a:hover { text-decoration: underline 1.5px; text-underline-offset: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .site-nav a::after { transition: transform var(--site-feedback) var(--site-ease); }
@@ -62,7 +58,6 @@
   /* No room for the name as well, and the menu beside it says it. */
   .lockup img { width: 24px; object-fit: cover; object-position: left; }
   .site-bar .lockup img { width: 18px; }
-  .site-foot nav { flex-wrap: wrap; gap: 0 24px; }
 }
 @media (max-width: 360px) {
   .source-link { display: none; }

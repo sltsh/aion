@@ -2,6 +2,7 @@ import { CONTENT, MARKETPLACE, PREVIEW } from '../content.js';
 import type { SiteFlags } from '../flags.js';
 import { renderEditor } from './editor.js';
 import { storeLink } from './links.js';
+import { icon } from './icons.js';
 import { renderHeader } from './shell.js';
 import type { Mode } from './shell.js';
 
@@ -13,7 +14,7 @@ export function renderHero(flags: SiteFlags): string {
     return `${renderHeader(mode)}
     <div class="hero-copy"><${heading} class="hero-headline slt-word slt-stripes"${live ? ' id="hero-title"' : ''}>${hero.headline[0]} <span data-hero-edge>${hero.headline[1]}</span></${heading}>
     <p class="hero-sub slt-lead">${hero.sub}</p>
-    <div class="hero-actions">${action('hero-primary slt-action', storeLink(MARKETPLACE, flags), hero.install)}${action('hero-secondary on-wide', storeLink(PREVIEW, flags), hero.preview)}${action('hero-secondary on-phone', '#install', hero.apps)}</div></div>
+    <div class="hero-actions">${action('hero-primary slt-action', storeLink(MARKETPLACE, flags), hero.install)}${action('hero-secondary slt-link on-wide', storeLink(PREVIEW, flags), icon('external') + hero.preview)}${action('hero-secondary slt-link on-phone', '#install', hero.apps)}</div></div>
     ${renderEditor(mode)}`;
   };
   return `<div class="hero-shell"><section class="diptych" id="overview" aria-labelledby="hero-title" data-hero>

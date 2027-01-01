@@ -2,14 +2,15 @@
 /* The heading is the control: it names the app, and pressing the name opens the list. */
 .install h2 { display: flex; align-items: center; gap: .3em; margin-bottom: 32px; white-space: nowrap; }
 .install h2 .theme-image { align-self: center; }
-.pick { display: inline-flex; align-items: center; gap: .3em; padding: .22em .36em; background: var(--aion-bg-button); border-radius: var(--site-radius); color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; }
+.pick { display: inline-flex; align-items: center; gap: .3em; padding: .22em .36em; background: var(--aion-bg-button); border-radius: var(--site-radius); box-shadow: inset 0 0 0 1px var(--n-border); color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; }
 .pick b { font-weight: inherit; text-box: trim-both cap alphabetic; }
-.pick .icon { width: .52em; height: .52em; color: var(--n-text-secondary); stroke-width: 2.6; }
+.pick .icon { width: .52em; height: .52em; stroke-width: 2.6; }
+.pick[aria-expanded="true"] { background: var(--slt-selected); box-shadow: inset 0 -4px var(--slt-focus); }
 .pick[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .pick-all { display: none; }
 
 /* The list and the steps take turns in one place, on the same ground. */
-.stage, .picker { min-height: clamp(560px, 40vw, 720px); padding: 32px; background: var(--aion-bg-surface); }
+.stage, .picker { min-height: clamp(560px, 40vw, 720px); padding: 32px; }
 .stage { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; overflow: hidden; }
 .stage-steps { min-width: 0; }
 .stage-view { position: relative; min-width: 0; }
@@ -20,46 +21,45 @@
 
 /* A link to one app stops at the heading above its steps. */
 .how { display: grid; align-content: start; gap: 24px; min-width: 0; scroll-margin-top: 210px; }
-.how-get { display: flex; flex-wrap: wrap; gap: 12px; }
-.how-get a { display: inline-flex; align-items: center; gap: 10px; }
-.how-get span { text-box: trim-both cap alphabetic; }
-.how-get .icon { margin-block: -4px; }
+.how-get, .how-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.how-more { gap: 12px 8px; }
+.how-more .slt-link { display: inline-flex; align-items: center; min-height: 44px; }
+.how-more .slt-transfer + .slt-link { margin-left: 12px; }
+.how .slt-tag, .picker .slt-tag { justify-self: start; align-self: start; }
+[data-kind="0"] { background: var(--aion-blue-subtle); color: var(--aion-blue-text); }
+[data-kind="1"] { background: var(--aion-teal-subtle); color: var(--aion-teal-text); }
+[data-kind="2"] { background: var(--aion-violet-subtle); color: var(--aion-violet-text); }
+[data-kind="3"] { background: var(--aion-copper-subtle); color: var(--aion-copper-text); }
 .how ol { display: grid; gap: 22px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .how li { min-width: 0; line-height: 1.5; }
 .step { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
 .step p { max-width: 48ch; text-wrap: pretty; }
 .how pre { margin: 8px 0 0; padding: 14px 16px; overflow-x: auto; background: var(--n-editor); border: 0; border-radius: var(--site-radius); font: 400 14px/1.7 var(--site-mono); scrollbar-width: thin; }
 .how pre:focus-visible { outline-offset: 0; }
-.how-more { color: var(--n-text-secondary); }
 
 /* Both labels share a cell, so the button keeps its width while it confirms. */
-.copy { display: grid; flex: none; min-height: 44px; margin-bottom: -8px; font: 600 15px/1 var(--site-sans); color: var(--n-text-secondary); }
+.copy { display: grid; flex: none; }
 .copy:disabled { display: none; }
-.copy span { grid-area: 1 / 1; justify-self: end; display: inline-flex; align-items: center; gap: 7px; }
-.copy .icon { width: 15px; height: 15px; }
+.copy span { grid-area: 1 / 1; text-box: trim-both cap alphabetic; }
+.copy .icon { display: inline-block; width: 16px; height: 16px; margin-block: -3px; margin-right: 6px; vertical-align: calc(.5cap - 5px); }
 .copy-done, .copy[data-copied] .copy-label { visibility: hidden; }
 .copy[data-copied] .copy-done { visibility: visible; }
 
-.picker-field { position: relative; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--n-border); }
-.picker-field .icon { width: 24px; height: 24px; color: var(--n-text-secondary); }
-.picker-field input { width: 100%; min-width: 0; height: 64px; padding: 0; background: none; border: 0; border-radius: 0; outline: 0; color: inherit; font: 500 20px/1 var(--site-sans); caret-color: var(--a-gold-line); }
-.picker-field input::placeholder { color: var(--n-text-secondary); font-weight: 400; opacity: 1; }
-.picker-field:focus-within { border-color: var(--a-gold-line); box-shadow: inset 0 -1px 0 var(--a-gold-line); }
-.picker-kind { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 32px; padding: 14px 0; border-top: 1px solid var(--n-divider); }
-.picker-field + .picker-kind { border-top: 0; }
-.picker-kind p { padding-top: 9px; line-height: 26px; color: var(--n-text-secondary); }
-.picker-kind ul { display: flex; flex-wrap: wrap; gap: 0 32px; }
-.picker-kind a { position: relative; display: flex; align-items: center; min-height: 44px; color: inherit; font-size: 17px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.picker-kind a:focus-visible { outline-offset: 0; }
-/* Gold marks the app on show, or while someone types, the one the Enter key takes. */
-.picker-kind a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--a-gold-line); transform: scaleX(0); transform-origin: left; }
-.picker-kind a[aria-current]::after, .picker-kind a[data-best]::after { transform: none; }
-.picker:has([data-best]) a[aria-current]:not([data-best])::after { transform: scaleX(0); }
+.picker-field { position: relative; margin-bottom: 14px; }
+.picker-field .icon { position: absolute; top: 14px; left: 14px; width: 20px; height: 20px; color: var(--n-text-secondary); pointer-events: none; }
+.picker-field input[data-picker-field] { padding-left: 44px; caret-color: var(--a-gold-line); }
+.picker-field input::placeholder { color: var(--n-text-secondary); opacity: 1; }
+.picker-kind { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 32px; padding: 14px 0; }
+.picker-kind:not([hidden]) ~ .picker-kind { border-top: 1px solid var(--n-divider); }
+.picker-kind .slt-tag { margin-top: 11px; }
+.picker-kind a { padding: 16px 15px; white-space: nowrap; }
+/* The gold line is under the app on show, or while someone types, under the one the Enter key takes. */
+.picker-kind a[data-best] { background: var(--slt-selected); box-shadow: inset 0 -3px var(--slt-focus); }
+.picker:has([data-best]) .picker-kind a[aria-current]:not([data-best]) { background: var(--slt-second); box-shadow: none; }
 .picker-none { padding-top: 32px; }
 .picker-none b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.picker-none a, .missing a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.picker-none a, .missing a { display: inline-flex; align-items: center; min-height: 44px; }
 .picker-none a { margin-top: 6px; }
-.picker-none .icon, .missing .icon { flex: none; width: 20px; height: 20px; }
 
 /* On the columns of the panel above. */
 .missing { display: grid; grid-template-columns: 5fr 7fr; align-items: center; justify-items: start; gap: 4px 48px; padding: 28px 32px 0; }
@@ -72,12 +72,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .picker { animation: panel-in calc(var(--site-scene) / 2) var(--site-ease); }
   .stage-view > [data-arriving] { animation: picture-in var(--site-scene) var(--site-ease); }
-  .pick .icon, .picker-kind a::after { transition: transform var(--site-feedback) var(--site-ease); }
+  .pick .icon { transition: transform var(--site-feedback) var(--site-ease); }
 }
 @media (hover: hover) {
   .pick:hover { background: var(--aion-bg-button-hover); }
-  .copy:hover { color: var(--n-text-primary); }
-  .picker-kind a:hover::after { transform: none; }
+  .pick[aria-expanded="false"]:hover { box-shadow: inset 0 0 0 2px var(--n-text-primary); }
 }
 /* No list without a client to work it: every app's steps stand one under another. The page's first script waits four seconds for the client. */
 :root:not([data-client]) :is(.pick, .stage-view) { display: none; }
@@ -96,12 +95,8 @@
   .install h2 { margin-bottom: 24px; }
   .stage, .picker { padding: 20px; }
   .stage { grid-template-rows: auto 340px; }
-  .picker { padding-top: 8px; }
-  .picker-field { gap: 12px; }
-  .picker-field input { height: 56px; }
   .picker-kind { grid-template-columns: minmax(0, 1fr); padding: 14px 0 8px; }
-  .picker-kind p { padding: 0; font-size: 15px; line-height: 20px; }
-  .picker-kind ul { gap: 0 18px; }
+  .picker-kind .slt-tag { margin: 0 0 10px; }
   .missing { grid-template-columns: minmax(0, 1fr); padding: 24px 20px 0; }
 }
 @media (max-width: 600px) {
