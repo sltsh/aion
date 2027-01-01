@@ -185,35 +185,35 @@ async function engineRun(name) {
         const near = hero.querySelector('[data-hero-base]'), far = hero.querySelector('[data-hero-far]'), box = (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
         const pairs = ['.site-nav', '.scheme-toggle', '.source-link', '.hero-headline', '.hero-sub', '.hero-primary', '.hero-secondary.on-wide', '.hero-secondary.on-phone', '.code-window', '.code-tab', '.code-own', '.code-line:nth-child(9) > span', '.code-status > span:nth-child(2)', ...[1, 2, 3, 4, 5, 6].map((n) => `.code-file:nth-of-type(${n})`)];
         const headline = getComputedStyle(near.querySelector('.hero-headline')), handle = box(hero.querySelector('[data-hero-handle]')), controls = [...near.querySelectorAll('a, button, select')].filter((e) => e.getClientRects().length).map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent.slice(0, 20), box: box(e) }));
-        return { apart: pairs.map((s) => { const a = box(near.querySelector(s)), b = box(far.querySelector(s)); return { s, delta: Math.max(...a.map((value, i) => Math.abs(value - b[i]))) }; }).filter((pair) => pair.delta >= 1), weight: headline.fontWeight, stretch: headline.fontStretch, size: box(hero), clip: getComputedStyle(far).clipPath, handle, controls, farIds: far.querySelectorAll('[id], a, button').length };
+        return { apart: pairs.map((s) => { const a = box(near.querySelector(s)), b = box(far.querySelector(s)); return { s, delta: Math.max(...a.map((value, i) => Math.abs(value - b[i]))) }; }).filter((pair) => pair.delta >= 1), weight: headline.fontWeight, family: headline.fontFamily, size: box(hero), clip: getComputedStyle(far).clipPath, handle, controls, farIds: far.querySelectorAll('[id], a, button').length };
       });
-      assert.deepEqual(hero.apart, [], 'the two layers do not line up'); assert.equal(hero.weight, '800'); assert.equal(hero.stretch, '125%'); assert.equal(hero.farIds, 0);
+      assert.deepEqual(hero.apart, [], 'the two layers do not line up'); assert.equal(hero.weight, '900'); assert.match(hero.family, /^"?Big Shoulders Display/); assert.equal(hero.farIds, 0);
       if (width > 600) assert.ok(Math.abs(Number([...hero.clip.matchAll(/(-?[\d.]+)px/g)].at(-1)[1]) - hero.size[3]) < .02, 'clip height differs from the hero');
       assert.equal(hero.handle[2] > 0, width > 600, 'the seam handle belongs to screens wider than a phone');
       assert.ok(hero.handle[0] >= 0 && hero.handle[0] + hero.handle[2] <= width + 1, `seam handle leaves the page ${hero.handle}`);
       const covered = hero.controls.filter(({ box: [x, y, w, h] }) => { const [hx, hy, hw, hh] = hero.handle; return hx < x + w - 1 && hx + hw > x + 1 && hy < y + h - 1 && hy + hh > y + 1; });
       assert.deepEqual(covered.map((control) => control.name), [], 'the seam handle covers a control');
       const layout = row.measurements.layout = await p.evaluate(() => {
-        const columns = (selector) => getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(' ').length, box = (e) => e.getBoundingClientRect(), nav = document.querySelector('header .site-nav'), head = document.querySelector('header.site-head');
-        const clipped = [...document.querySelectorAll('h1, h2, h3, p, .cut-button, .hex, .percent, .command, .site-foot a, .roles b')].filter((e) => { const r = box(e); return r.width && !e.closest('[data-hero-far], .every-colour, .page-status, .app-picture') && (r.left < -1 || r.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.className || e.textContent.slice(0, 30));
-        const squashed = [...document.querySelectorAll('header img, .site-bar img, h2 img, footer img')].filter((e) => e.getClientRects().length && Math.abs(box(e).width / box(e).height / (e.naturalWidth / e.naturalHeight) - 1) > .03).map((e) => e.src);
-        return { squashed, roles: columns('.roles'), beside: box(document.querySelector('.stage-view')).left > box(document.querySelector('.stage-steps')).right, nav: nav.getClientRects().length ? box(nav).left + box(nav).width / 2 - box(head).left - box(head).width / 2 : null, clipped, strip: [...document.querySelectorAll('.strip i')].reduce((sum, e) => sum + Number(getComputedStyle(e).flexGrow), 0), shots: [...document.querySelectorAll('.shot')].filter((e) => e.getClientRects().length).map((e) => e.naturalWidth > 0 && getComputedStyle(e).objectFit === 'cover'),
+        const columns = (selector) => getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(' ').length, box = (e) => e.getBoundingClientRect();
+        const clipped = [...document.querySelectorAll('h1, h2, h3, p, .slt-action, .slt-second, .hex, .percent, .site-foot a, .roles b')].filter((e) => { const r = box(e); return r.width && !e.closest('[data-hero-far], .every-colour, .page-status, .app-picture') && (r.left < -1 || r.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.className || e.textContent.slice(0, 30));
+        const squashed = [...document.querySelectorAll('header img, .site-bar img, h2 img, footer img')].filter((e) => e.getClientRects().length && getComputedStyle(e).objectFit !== 'cover' && Math.abs(box(e).width / box(e).height / (e.naturalWidth / e.naturalHeight) - 1) > .03).map((e) => e.src);
+        return { squashed, roles: columns('.roles'), beside: box(document.querySelector('.stage-view')).left > box(document.querySelector('.stage-steps')).right, clipped, strip: [...document.querySelectorAll('.strip i')].reduce((sum, e) => sum + Number(getComputedStyle(e).flexGrow), 0), shots: [...document.querySelectorAll('.shot')].filter((e) => e.getClientRects().length).map((e) => e.naturalWidth > 0 && getComputedStyle(e).objectFit === 'cover'),
           windows: [...document.querySelectorAll('.windows li')].map((e) => { const view = box(e.querySelector('.window')), name = box(e.querySelector('b')); return { middle: view.left + view.width / 2 - innerWidth / 2, name: [name.left, name.right], ends: [view.left, view.right] }; }),
           // The ground has to show around a window, or the app runs into the page again.
           joined: [...document.querySelectorAll('.app-picture .window, .kit-card')].filter((e) => e.getClientRects().length).filter((e) => { const r = box(e), ground = box(e.closest('.stage')); return r.left - ground.left < 18 || r.top - ground.top < 18 || ground.bottom - r.bottom < 18 || innerWidth > 900 && ground.right - r.right < 18; }).map((e) => e.className) };
       });
       assert.equal(layout.roles, width > 1100 ? 8 : width > 760 ? 4 : 2); assert.equal(layout.beside, width > 1100, 'the picture stands beside the steps on a wide page only'); assert.deepEqual(layout.clipped, [], 'text is cut off'); assert.deepEqual(layout.squashed, [], 'the wordmark is squashed');
-      assert.deepEqual(layout.shots, Array(5).fill(true), 'a screenshot is missing or stretched');
+      assert.deepEqual(layout.shots, Array(4).fill(true), 'a screenshot is missing or stretched');
       if (width > 900) { assert.ok(Math.abs(layout.windows[1].middle) <= 1, 'the middle window is off centre'); for (const { name } of layout.windows) assert.ok(name[0] >= 0 && name[1] <= width, 'the name of a window is cut off'); }
-      else assert.ok(layout.windows.some(({ ends }) => ends[0] < width - 8 && ends[1] > width), 'no window looks in from the edge to swipe to'); assert.deepEqual(layout.joined, [], 'a window touches the edge of its ground'); assert.ok(Math.abs(layout.strip - 1) < .01); if (width >= 900) assert.ok(Math.abs(layout.nav) <= 2, `nav off centre by ${layout.nav}`);
+      else assert.ok(layout.windows.some(({ ends }) => ends[0] < width - 8 && ends[1] > width), 'no window looks in from the edge to swipe to'); assert.deepEqual(layout.joined, [], 'a window touches the edge of its ground'); assert.ok(Math.abs(layout.strip - 1) < .01);
       const text = row.measurements.text = await alignment(p); assert.ok(text.checked > 20 && text.worst <= 1, `the text field is ${text.worst}px off the drawn code`);
       assert.equal(await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0, 'motion despite the preference');
     });
     for (const scheme of ['dark', 'light']) await run(`no-js-${scheme}`, { javaScriptEnabled: false, colorScheme: scheme, viewport: { width: 390, height: 1000 } }, async (p, _c, row, capture) => {
       await p.goto(base); await p.waitForTimeout(300); await overflow(p); await capture(row.id, true);
-      for (const selector of ['[data-hero-far]', '[data-hero-handle]', '.hero-seam-svg', '[data-own] >> nth=0', '[data-scheme-toggle] >> nth=0', '[data-scheme-toggle] >> nth=1', '[data-bar]', '.command button', '[data-pick]', '[data-picker]', '.copy >> nth=0']) assert.equal(await p.locator(selector).isVisible(), false, `${selector} promises something without JavaScript`);
+      for (const selector of ['[data-hero-far]', '[data-hero-handle]', '.hero-seam-svg', '[data-own] >> nth=0', '[data-scheme-toggle] >> nth=0', '[data-scheme-toggle] >> nth=1', '[data-bar]', '[data-pick]', '[data-picker]', '.copy >> nth=0']) assert.equal(await p.locator(selector).isVisible(), false, `${selector} promises something without JavaScript`);
       assert.equal(await p.locator('button:enabled:visible, select:enabled:visible').count(), 0); assert.ok(await p.locator('[data-hero-base] .code-line').first().isVisible());
-      assert.ok(await p.locator('.close').getByText('code --install-extension').isVisible()); assert.equal(await p.locator('.how:visible h3:visible').count(), await p.locator('a[data-app]').count(), 'an app has no steps without JavaScript'); await p.locator('.every-colour summary').click(); assert.ok(await p.locator('.colour-groups').isVisible());
+      assert.ok(await p.locator('#vscode').getByText('code --install-extension').isVisible()); assert.equal(await p.locator('.how:visible h3:visible').count(), await p.locator('a[data-app]').count(), 'an app has no steps without JavaScript'); await p.locator('.every-colour summary').click(); assert.ok(await p.locator('.colour-groups').isVisible());
       const ground = await p.evaluate(() => getComputedStyle(document.body).backgroundColor); row.measurements = { ground }; const [red] = ground.match(/\d+/g).map(Number); assert.equal(red > 128, scheme === 'light', `the ${scheme} preference is ignored`);
     });
     await run('forced-colours', { ...(name === 'webkit' ? {} : { forcedColors: 'active' }) }, async (p, _c, row, capture) => {
@@ -249,10 +249,12 @@ async function engineRun(name) {
     });
     await run('pointer-feedback', {}, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p);
-      const mark = () => p.locator('.hero-base .hero-primary').evaluate((e) => ({ mark: getComputedStyle(e, '::after').opacity, box: JSON.stringify(e.getBoundingClientRect()) })), rest = await mark();
-      await p.locator('.hero-base .hero-primary').hover(); const over = await mark(); assert.deepEqual([rest.mark, over.mark], ['0', '1']); assert.equal(over.box, rest.box);
-      const tile = p.locator('.app-vscode .app-picture'); await tile.scrollIntoViewIfNeeded(); const cut = () => tile.locator('[data-theme="light"]').evaluate((e) => getComputedStyle(e).clipPath), before = await cut();
-      await tile.hover(); const after = await cut(); await capture(); assert.notEqual(after, before, 'the picture does not answer the pointer'); row.measurements = { before, after };
+      for (const selector of ['.hero-base .hero-primary', '[data-pick]']) {
+        const look = () => p.locator(selector).evaluate((e) => ({ ground: getComputedStyle(e).backgroundColor, box: JSON.stringify([e.offsetWidth, e.offsetHeight]) }));
+        await p.locator(selector).scrollIntoViewIfNeeded(); await p.mouse.move(0, 0); const rest = await look(); await p.locator(selector).hover(); const over = await look();
+        assert.notEqual(over.ground, rest.ground, `${selector} does not answer the pointer`); assert.equal(over.box, rest.box); row.measurements[selector] = { rest, over };
+      }
+      await capture();
     });
 
     // The list of apps.
@@ -268,7 +270,7 @@ async function engineRun(name) {
       assert.equal(new URL(await p.locator('.picker-none a').getAttribute('href')).searchParams.get('title'), 'Port request: zed', 'the request does not name the app');
       await field.press('Escape'); await shows('Cursor', 'cursor', 'openvsx'); assert.ok(await p.locator('.missing a').isVisible());
       const q = await p.context().newPage(); await q.goto(`${base}/#wezterm`); await settled(q); await q.waitForTimeout(200); row.measurements = { landed: await q.locator('#install-title').evaluate((e) => e.getBoundingClientRect().top) };
-      assert.equal(await q.locator('[data-pick-name]').innerText(), 'WezTerm'); assert.ok(row.measurements.landed >= 47 && row.measurements.landed < 200, `a link to one app landed at ${row.measurements.landed}`);
+      assert.equal(await q.locator('[data-pick-name]').textContent(), 'WezTerm'); assert.ok(row.measurements.landed >= 47 && row.measurements.landed < 200, `a link to one app landed at ${row.measurements.landed}`);
     });
     // The list is several screens tall on a phone, and the steps that take its place are not.
     for (const [width, height, touch] of [[1440, 700, false], [390, 700, true], [320, 568, true]]) await run(`picker-low-${width}`, { viewport: { width, height }, ...(touch ? { hasTouch: true } : {}) }, async (p, _c, row) => {
@@ -296,7 +298,7 @@ async function engineRun(name) {
       await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(900);
       const look = () => p.evaluate(() => {
         const far = document.querySelector('[data-hero-far]'), hero = document.querySelector('[data-hero]').getBoundingClientRect(), from = Number(document.querySelector('[data-hero-seam]').getAttribute('x1'));
-        const inside = (selector) => { const r = document.querySelector(`[data-hero-base] ${selector}`).getBoundingClientRect(); return { all: r.left - hero.left - (r.bottom - hero.top) >= from, none: r.right - hero.left - (r.top - hero.top) <= from }; };
+        const inside = (selector) => { const e = document.querySelector(`[data-hero-base] ${selector}`), text = document.createRange(); text.selectNodeContents(e); const r = (e.matches('p') ? text : e).getBoundingClientRect(); return { all: r.left - hero.left - (r.bottom - hero.top) >= from, none: r.right - hero.left - (r.top - hero.top) <= from }; };
         return { from, clip: getComputedStyle(far).clipPath, near: document.querySelector('[data-hero-base]').dataset.theme, far: far.dataset.theme, page: document.documentElement.dataset.theme, switch: inside('.scheme-toggle').all, clear: ['.site-nav a:first-child', '.hero-sub', '.hero-primary', '.hero-editor'].filter((s) => !inside(s).none) };
       });
       const before = await look(); await capture(`${row.id}-dark`); assert.equal(before.switch, true, 'the switch is not in the corner'); assert.deepEqual(before.clear, [], 'the corner cuts into the content'); assert.deepEqual([before.near, before.far, before.page], ['dark', 'light', 'dark']);
@@ -317,7 +319,7 @@ async function engineRun(name) {
       await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(900);
       const bar = () => p.evaluate(() => { const bar = document.querySelector('[data-bar]'), box = bar.getBoundingClientRect(); return { logos: [...bar.querySelectorAll('.theme-image')].filter((e) => e.getClientRects().length).length, on: getComputedStyle(bar).visibility === 'visible', top: box.top, height: box.height, headerInert: document.querySelector('header.site-head').inert, current: bar.querySelector('[aria-current]')?.hash ?? null, wide: [...bar.querySelectorAll('a, button')].filter((e) => e.getClientRects().length).every((e, i, all) => { const r = e.getBoundingClientRect(), next = all[i + 1]?.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && (!next || r.right <= next.left + 1); }) }; });
       const top = await bar(); assert.equal(top.on, false, 'two headers at the top'); assert.equal(top.headerInert, false);
-      await p.evaluate(() => scrollTo({ top: 600, behavior: 'instant' })); await p.waitForTimeout(400); const away = await bar(); assert.deepEqual([away.on, away.top, away.headerInert], [true, 0, true]); assert.ok(away.height <= 48, `the bar is ${away.height}px high`); assert.ok(away.wide, 'the bar is crowded'); assert.equal(away.logos, 1, 'the logo stands twice');
+      await p.evaluate(() => scrollTo({ top: 600, behavior: 'instant' })); await p.waitForTimeout(400); const away = await bar(); assert.deepEqual([away.on, away.top, away.headerInert], [true, 0, true]); assert.ok(away.height <= 48, `the bar is ${away.height}px high`); assert.ok(away.wide, 'the bar is crowded'); assert.equal(away.logos, 2, 'the lockup or the name in the link is missing');
       for (const id of ['install', 'palette']) {
         await p.evaluate(() => { window.path = []; const from = performance.now(), step = () => { window.path.push(scrollY); if (performance.now() - from < 2500) requestAnimationFrame(step); }; step(); });
         await p.locator(`[data-bar] .site-nav a[href="#${id}"]`).click(); await p.waitForTimeout(1900);
@@ -420,14 +422,14 @@ async function engineRun(name) {
     // Copying.
     await run('copy', {}, async (p, _c, row) => {
       await seen(p); await p.addInitScript(() => { window.copies = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { if (window.refuse) throw new Error('refused'); window.copies.push(text); } } }); });
-      await p.goto(base); await settled(p); const first = p.locator('.roles .hex').first(), width = (e) => e.evaluate((e) => e.getBoundingClientRect().width), command = p.locator('.command button'), before = await width(command);
+      await p.goto(base); await settled(p); const first = p.locator('.roles .hex').first(), width = (e) => e.evaluate((e) => e.getBoundingClientRect().width), command = p.locator('#vscode .copy'), before = await width(command);
       await first.click(); await command.click(); assert.deepEqual(await p.evaluate(() => window.copies), [await first.getAttribute('data-text'), 'code --install-extension sltsh.aion-theme']);
       assert.equal((await command.innerText()).trim(), 'Copied'); assert.equal(await width(command), before); assert.equal(await p.locator('[data-copied]').count(), 1);
       const tick = await command.locator('.is-copied').evaluate((e) => { const mark = getComputedStyle(e, '::before'), probe = document.createElement('i'); probe.style.color = 'var(--a-green)'; e.append(probe); const green = getComputedStyle(probe).color; probe.remove(); return { colour: mark.backgroundColor, green, width: parseFloat(mark.width) }; }); assert.equal(tick.colour, tick.green); assert.ok(tick.width >= 12, 'no tick beside Copied');
       // Without the API the page falls back to a selection, and only then asks the visitor to do it.
       await p.evaluate(() => { window.refuse = true; window.fallback = 0; document.execCommand = () => { window.fallback += 1; return window.fallback === 1; }; });
       await command.click(); await p.waitForTimeout(50); assert.equal((await command.innerText()).trim(), 'Copied'); await command.click(); await p.waitForFunction(() => document.querySelector('.page-status').hasAttribute('data-visible'));
-      assert.match(await p.locator('.page-status').textContent(), /select/i); assert.ok(await p.evaluate(() => document.activeElement.matches('.command button')), 'copying lost the focus'); row.measurements = { fallback: await p.evaluate(() => window.fallback) };
+      assert.match(await p.locator('.page-status').textContent(), /select/i); assert.ok(await p.evaluate(() => document.activeElement.matches('#vscode .copy')), 'copying lost the focus'); row.measurements = { fallback: await p.evaluate(() => window.fallback) };
     });
 
     // The scheme switch.
@@ -459,11 +461,12 @@ async function engineRun(name) {
     });
     await run('switch-under-seam', {}, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p); const handle = await p.locator('[data-hero-handle]').boundingBox(), x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
-      const faces = () => p.evaluate(() => ['.hero-base', '.hero-far'].map((layer) => { const face = document.querySelector(`${layer} .switch`), box = face.getBoundingClientRect(), track = getComputedStyle(face, '::before'), thumb = getComputedStyle(face, '::after'); return { track: track.backgroundColor, thumb: thumb.backgroundColor, at: thumb.transform, state: face.parentElement.dataset.state, box: [box.x, box.y, box.width, box.height].map(Math.round).join() }; }));
+      const faces = () => p.evaluate(() => ['.hero-base', '.hero-far'].map((layer) => { const face = document.querySelector(`${layer} .switch`), box = face.getBoundingClientRect(), track = getComputedStyle(face), thumb = getComputedStyle(face, '::after'); return { track: track.backgroundColor, thumb: thumb.backgroundColor, at: thumb.transform, state: face.parentElement.dataset.state, box: [box.x, box.y, box.width, box.height].map(Math.round).join() }; }));
       // The seam leans at 45 degrees, so the hand stands left of the switch by the height between them.
       const target = await p.locator('.hero-base .switch').boundingBox(); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(target.x + target.width / 2 - (y - target.y - target.height / 2), y, { steps: 6 }); await capture();
       const [near, far] = await faces(); row.measurements = { near, far }; assert.notEqual(near.track, far.track, 'the switch keeps its ground across the seam'); assert.notEqual(near.thumb, far.thumb); assert.deepEqual([far.at, far.state, far.box], [near.at, near.state, near.box], 'the two pictures of the switch do not line up');
-      await p.mouse.move(x, y); await p.mouse.up(); await consistent(p, 'dark');
+      // Held still for a moment, or the way back counts as a throw.
+      await p.mouse.move(x, y); await p.waitForTimeout(150); await p.mouse.up(); await consistent(p, 'dark');
       // The other scheme is the same two colours the other way round, so the change of scheme is the seam arriving.
       await p.locator('header [data-scheme-toggle]').click(); await p.waitForFunction(() => document.documentElement.dataset.theme === 'light'); await settled(p); const [now] = await faces(); assert.deepEqual([now.track, now.thumb, now.state], [far.track, far.thumb, 'light']);
     });
@@ -510,7 +513,7 @@ async function engineRun(name) {
       await seen(p);await p.addInitScript(motionProbe);
       await p.goto(base);await settled(p);await p.waitForTimeout(900);
       const geometry=await p.locator('[data-hero]').evaluate(h=>{const r=h.getBoundingClientRect();return {width:r.width,height:r.height,bottom:r.bottom,share:Number(h.dataset.heroShare)};});
-      assert.ok(Math.abs(geometry.share-.42)<1e-6,'the flick did not start from rest');
+      assert.ok(geometry.share>.3&&geometry.share<.7,`the flick did not start from rest but from ${geometry.share}`);
       await p.evaluate(()=>{
         window.__inputs=[];window.__commits=[];
         for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])window.addEventListener(type,e=>window.__inputs.push({type:e.type,pointerType:e.pointerType,trusted:e.isTrusted,x:e.clientX,y:e.clientY,t:performance.now(),share:window.__resizeProbe.share(),dragging:document.querySelector('[data-hero]').classList.contains('hero-dragging'),onHandle:!!e.target.closest('[data-hero-handle]')}));
@@ -520,7 +523,7 @@ async function engineRun(name) {
       const box=await p.locator('[data-hero-handle]').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
       // The pointer projection misses the magnet, so only speed admits its commit. The touch hold
       // lets the initial press leave the velocity window before two native move samples.
-      const distance=input==='touch'?64:50;
+      const distance=input==='touch'?64:44;
       if(input==='pointer'){await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x-distance,y);await p.mouse.up();}
       else{const session=await c.newCDPSession(p);await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await p.waitForTimeout(110);await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+1,y}]});await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-distance,y}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await session.detach();}
       row.measurements=await p.evaluate(()=>({inputs:window.__inputs,commits:window.__commits,t0:window.__t0,share:window.__resizeProbe.share(),theme:document.documentElement.dataset.theme}));Object.assign(row.measurements,{geometry,distance});

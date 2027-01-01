@@ -13,10 +13,29 @@ pnpm --filter ./apps/site run build
 pnpm --filter ./apps/site run test
 ```
 
+## Look
+
+`src/brand` holds the SLT stylesheet and its fonts, copied in by the brand tool. Do not edit it; the
+site's own sheets in `src/styles` load after it. Buttons, headings and the blue section use its
+`slt-*` classes.
+
+- The heading of the hero is the one oversized line, in Big Shoulders Display. The blue section has
+  the one large claim. Other section headings are smaller.
+- Gold fills the install action and nothing else that can be pressed, apart from the thumb of the
+  scheme switch. Links are blue.
+- The seam is the one large 45 degree cut on the page.
+- No shadows on the page itself. A surface or a line marks an edge.
+
 ## Structure
 
-`src/render` owns the HTML and `src/content.ts` owns the copy. The hero draws an editor twice,
-once per scheme, with an inert opposite-scheme picture behind a draggable diagonal seam. A
+`src/render` owns the HTML and `src/content.ts` owns the copy. The page opens with the hero, then
+shows the palette, a blue section that says why Aion exists, a row of other apps and the install
+steps. The install section is the end of the page; only the footer follows.
+
+The hero draws an editor twice,
+once per scheme, with an inert opposite-scheme picture behind a draggable diagonal seam. The seam
+comes to rest in the last word of the heading, `[data-hero-edge]`, and the stripes in those letters
+follow it through `--site-edge`. A
 first-visit splash plays in the dark scheme on either page, can be skipped, and releases the page
 when the client fails to load. Reduced
 motion settles every animation at once.
@@ -53,13 +72,13 @@ when the script has not arrived after four seconds, there is no list and every a
 under another. A missing app is requested in a GitHub issue; `portRequest` in `src/content.ts` writes
 the link.
 
-`src/render/windows.ts` puts three whole windows in a row above that section, and pressing one chooses
+`src/render/windows.ts` puts three whole windows in a row above the install section, and pressing one chooses
 its app. They run off both edges of a wide page and are swiped on a narrow one.
 
 `src/render/scenes.ts` holds the pictures beside the steps: captures of VS Code, Obsidian, T3 Code
-and Ovis running Aion, and drawings that apps of one kind share. An accent stays on the button.
+and Ovis running Aion, and drawings that apps of one kind share. Each shows the scheme the page is in.
 `src/pictures.ts` loads a capture's other scheme once the capture is in view, so the switch has it
-ready. `src/styles/pictures.css` is the only sheet that may cast a shadow or pick its own radius, because
+ready. `src/styles/pictures.css` is the only sheet that may pick its own radius, because
 it shows other software as it looks. On the page itself, uncut controls take `--site-radius`, and
 elements with a 45 degree cut and the structure stay square.
 
@@ -72,8 +91,8 @@ authored OKLCH tables belong in the design documentation.
 
 ## Assets and installation
 
-Archivo and Monaspace Neon are bundled WOFF2 assets. Archivo's Latin variable subset covers
-weight 100–900 and width 62–125%; verify actual glyph rendering when replacing it.
+Big Shoulders Display and Archivo come with `src/brand`; Monaspace Neon, for code, is in `src/fonts`.
+All three are bundled WOFF2 files under the SIL Open Font License.
 Wordmarks live in `public`, with original artwork in `assets`. The inline SLT mark stays dark
 in both hero layers. `public/aion-vscode*.webp` are the root `screenshots/vscode-*.png`, made
 smaller for the VS Code picture. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` and
@@ -81,7 +100,10 @@ smaller for the VS Code picture. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` 
 1.16.2 and T3 Code 0.1.17 with made-up projects and no accounts, and the public Ovis demo, each with
 the theme file from this repository. Take them again when a theme changes. The terminal, the Open VSX
 editors and the CSS page are drawn in HTML from the tokens.
-`public/aion-word*.webp` are the wordmarks cut to their letters, to stand in a line of text.
+`public/aion-word*.webp` are the wordmarks cut to their letters, to stand in a line of text, such as
+“Get Aion” in the navigation. `public/aion-lockup*.webp` are the approved lockups without their margins.
+`public/share.png` is the picture a link to the site shows. `share/share.html` is its source and
+`share/draw.mjs` redraws it; do that when the heading or the palette changes.
 `public/slt-wordmark*.webp` are smaller copies of the official SLT wordmark from slt.sh. SLT's name
 and wordmark are reserved brand assets and not covered by this repository's MIT licence; do not
 redraw or recolour them.

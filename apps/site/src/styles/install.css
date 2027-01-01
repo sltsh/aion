@@ -107,5 +107,5 @@
 @media (max-width: 600px) {
   /* The name gets a line of its own, as wide for every app and tall enough for a thumb. */
   .install h2 { flex-wrap: wrap; gap: 14px .3em; }
-  .pick { flex: 1 0 100%; justify-content: space-between; min-height: 52px; }
+  .pick { flex: 1 0 100%; justify-content: space-between; min-height: 52px; font-size: min(1em, 9.2vw); }
 }

@@ -214,9 +214,11 @@ parameter, so the tests exercise the install copy at both settings.
 Keep homepage sentences in `src/content.ts` so build-time and interactive copy stay consistent.
 Consume the JSON measure island in chapter clients because `measures()` is build-time gate work.
 For site interaction or responsive changes, run the [production browser harness](apps/site/README.md#validation) and retain failed-case evidence because numerical gates do not prove rendering.
-Keep intentional opposite-scheme hero, chip and install previews separate from current-scheme visibility assertions.
+Keep intentional opposite-scheme hero and chip previews separate from current-scheme visibility assertions.
 Round uncut controls with `--site-radius`; an element with a 45 degree cut and the page structure stay square.
 `aion.css` rounds every control, so `base.css` resets it and each control opts in.
+`src/brand` is copied in by the brand tool and checked against it, so never edit it; override it in `src/styles`.
+Redraw `public/share.png` with `share/draw.mjs` when the hero heading or the palette changes.
 Use approved motion-token fallbacks because the production document root does not define the SLT motion variables.
 No rival comparison on the site. That table belongs to the READMEs.
 

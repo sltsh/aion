@@ -16,7 +16,7 @@ Aion is a free, open-source colour theme, dark and light, for editors, terminals
 
 ## Positioning
 
-The editor is the deepest surface on screen. Every bar and panel stands one step back from the code.
+One theme with a dark and a light side, in the colour roles most developers already know, and with text that was measured before it shipped.
 
 ## Confirmed facts
 

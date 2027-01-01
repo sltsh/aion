@@ -95,6 +95,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
       const before = resting;
       resting = phone() ? RESTING : shareAt(end.left + end.width / 2 - box.left, end.top + end.height / 2 - box.top, width, height);
       if (rest === before) { rest = resting; if (!motion && !drag && p === before) p = rest; }
+      // A font that arrives while the seam is on its way moves the place it is going to.
+      if (motion && motion.target === before && !commits(motion)) motion.target = resting;
     }
     svg?.setAttribute('width', String(width)); svg?.setAttribute('height', String(height)); paint();
   };

@@ -1,5 +1,8 @@
 Archivo — SIL Open Font License 1.1
 https://github.com/google/fonts/tree/main/ofl/archivo
 
+Big Shoulders Display — SIL Open Font License 1.1
+https://github.com/google/fonts/tree/main/ofl/bigshouldersdisplay
+
 Monaspace Neon — SIL Open Font License 1.1
 https://github.com/githubnext/monaspace

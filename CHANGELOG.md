@@ -5,6 +5,12 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Site: a new look. One large heading with the edge between Aion and Aion Light running through it, a
+  blue section on why Aion exists, and the install steps at the end of the page.
+- Site: a link to the site shows a picture of both themes instead of the logo alone.
+
 ## 3.0.0
 
 A site that uses `aion.css` looks softer after this update. The editor, terminal and Obsidian themes are
