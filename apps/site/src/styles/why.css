@@ -1,0 +1,6 @@
+.why { padding: clamp(56px, 9vw, 120px) var(--site-gutter); }
+.why .slt-lead { margin-top: 24px; }
+.why dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; margin-top: clamp(40px, 5vw, 64px); }
+.why dt { font-weight: 700; }
+.why dd { max-width: 44ch; margin-top: 6px; text-wrap: pretty; }
+@media (max-width: 900px) { .why dl { grid-template-columns: minmax(0, 1fr); } }

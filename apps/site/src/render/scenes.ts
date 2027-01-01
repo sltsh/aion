@@ -17,12 +17,9 @@ const shot = (name: string, scheme: Theme, width: number, height: number, attrib
 /** Both captures travel along and the page's scheme picks one. */
 const shots = (name: string, width: number, height: number): string => SCHEMES.map((scheme) => shot(name, scheme, width, height, ` data-only="${scheme}"`)).join('');
 
-/** One window, cut between its two schemes. */
-const vscode = (): string => `<div class="vscode window">${SCHEMES.map((scheme) =>
-  `<div class="shot-half" data-theme="${scheme}">${shot('vscode', scheme, 2000, 1251)}</div>`).join('')}</div>`;
-
 /** The whole windows, also shown in a row above the steps. */
 export const CAPTURES = { obsidian: shots('obsidian', 1440, 1350), t3code: shots('t3code', 1800, 1350), ovis: shots('ovis', 1500, 1033) } as const;
+const vscode = (): string => `<div class="vscode window">${shots('vscode', 2000, 1251)}</div>`;
 const obsidian = (): string => `<div class="obsidian window">${CAPTURES.obsidian}</div>`;
 const t3code = (): string => `<div class="t3code window">${CAPTURES.t3code}</div>`;
 const ovis = (): string => `<div class="ovis window">${CAPTURES.ovis}</div><div class="ovis-phone window">${shots('ovis-phone', 780, 1688)}</div>`;

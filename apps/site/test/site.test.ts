@@ -7,7 +7,7 @@ import { dark, editorDark, editorLight, light } from '@sltsh/aion-css';
 import { variables } from '@sltsh/aion-lab/variables';
 import { obsidianColors } from '@sltsh/aion-obsidian/colors';
 import { buildPalette, flatten, lightPalette, semantic, semanticLight } from '@sltsh/aion-tokens';
-import { CONTENT, SHELL } from '../src/content.js';
+import { CONTENT, MARKETPLACE, SHELL } from '../src/content.js';
 import { DOWNLOADS } from '../src/downloads.js';
 import { FLAGS } from '../src/flags.js';
 import { ANSI_SLOTS, GROUP_IDS, groups } from '../src/groups.js';
@@ -35,7 +35,9 @@ describe('search and sharing metadata', () => {
   it('identifies the page with canonical and social metadata', () => {
     expect(html).toContain('<link rel="canonical" href="https://aion.slt.sh/" />');
     expect(html).toContain('<meta property="og:url" content="https://aion.slt.sh/" />');
-    expect(html).toContain('<meta property="og:image" content="https://aion.slt.sh/aion-lockup-horizontal-light.webp" />');
+    for (const name of ['property="og:image"', 'name="twitter:image"']) expect(html).toContain(`<meta ${name} content="https://aion.slt.sh/share.png" />`);
+    const image = readFileSync(join(root, 'public/share.png')), size = ['width', 'height'].map((side) => Number(new RegExp(`og:image:${side}" content="(\\d+)"`).exec(html)![1]));
+    expect(image.toString('latin1', 1, 4)).toBe('PNG'); expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual(size); expect(size).toEqual([1200, 630]);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).not.toMatch(/noindex/i);
   });
@@ -161,12 +163,19 @@ describe('the page', () => {
   for (const released of [true, false]) it(`leads through its sections in order, released=${released}`, () => {
     const html = landing({ released });
     expect([...html.matchAll(/<h[12]\b[^>]*>(.*?)<\/h[12]>/gs)].map((match) => spoken(match[1]!))).toEqual([
-      CONTENT.hero.headline.join(' '), CONTENT.palette.title, CONTENT.windows.title, `${CONTENT.install.title} ${CONTENT.install.every}VS Code`, CONTENT.why.title, CONTENT.how.title, CONTENT.close.title,
+      CONTENT.hero.headline.join(' '), CONTENT.palette.title, CONTENT.why.title, CONTENT.windows.title, `${CONTENT.install.title} ${CONTENT.install.every}VS Code`,
     ]);
     for (const id of [...SHELL.nav.map((link) => link.id), 'why']) expect(html.match(new RegExp(` id="${id}"`, 'g')), id).toHaveLength(1);
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]); expect(new Set(ids).size).toBe(ids.length);
     for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) expect(ids, target).toContain(target);
     for (const [, target] of html.matchAll(/aria-labelledby="([^"]+)"/g)) expect(ids, target).toContain(target);
+  });
+  it('follows the brand: one large word with the stripes, one section in colour, and the same gold button at both ends', () => {
+    const html = landing(FLAGS), near = html.replace(/<div class="hero-layer hero-far"[\s\S]*?<svg class="hero-seam-svg"/, '');
+    for (const name of ['slt-word', 'slt-stripes', 'slt-blue', 'slt-claim']) expect(near.match(new RegExp(`class="[^"]*\\b${name}\\b`, 'g')), name).toHaveLength(1);
+    expect(near).not.toMatch(/slt-(?:gold|inverted|cut)\b/);
+    expect(/class="hero-primary slt-action" href="([^"]+)">([^<]+)/.exec(near)!.slice(1)).toEqual([MARKETPLACE, CONTENT.hero.install]);
+    expect(/<article class="how" id="vscode".*?class="slt-action" href="([^"]+)">.*?<span>([^<]+)/s.exec(near)!.slice(1)).toEqual([MARKETPLACE, CONTENT.hero.install]);
   });
   it('compares Aion with no other theme and measures nothing at the visitor', () => {
     const html = landing(FLAGS).replace(/<script[\s\S]*?<\/script>/g, '');
@@ -187,9 +196,10 @@ describe('the page', () => {
     for (const part of [renderHeader('live'), renderBar()]) {
       const links = [...part.slice(part.indexOf('<nav'), part.indexOf('</nav>')).matchAll(/<a href="#([^"]+)">(.*?)<\/a>/g)];
       expect(links.map((match) => [match[1], spoken(match[2]!)])).toEqual(SHELL.nav.map(({ id, label }) => [id, label]));
-      expect(links[0]![2]).toContain('word-logo'); expect(part.match(/class="theme-image/g)).toHaveLength(1);
+      expect(links[0]![2]).toContain('word-logo'); expect(part.match(/class="theme-image word-logo/g)).toHaveLength(1);
+      expect(part).toMatch(/<a class="site-brand" href="#overview"><span class="theme-image lockup">/);
     }
-    expect(landing(FLAGS)).toMatch(/<h2 id="install-title"><span class="theme-image word-logo">/);
+    expect(landing(FLAGS)).toMatch(/<h2 class="slt-heading" id="install-title"><span class="theme-image word-logo">/);
   });
   it('offers the scheme switch in the header and the bar, once the client can work it', () => {
     expect(renderFooter()).not.toContain('scheme-toggle'); for (const part of [renderHeader('live'), renderBar()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="[^"]+" hidden>/g)).toHaveLength(1);
@@ -287,6 +297,7 @@ describe('the source guards', () => {
     const declarations = sources().map((file) => readFileSync(file, 'utf8')).join('\n');
     const declared = new Set([
       ...[...declarations.matchAll(/(--site-[a-z0-9-]+)\s*:/g)].map((match) => match[1]),
+      ...[...declarations.matchAll(/(--slt-[a-z0-9-]+)\s*:/g)].map((match) => match[1]),
       ...[...declarations.matchAll(/setProperty\(['"](--site-[a-z0-9-]+)['"]/g)].map((match) => match[1]),
     ]);
     const sharedMotion = new Set(['--slt-motion-feedback', '--slt-motion-disclosure', '--slt-motion-scene', '--slt-ease-out']);

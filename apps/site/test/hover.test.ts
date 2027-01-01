@@ -41,7 +41,7 @@ it('rounds uncut controls by one radius, and leaves cut ones and the structure s
       rounded.push(selector);
     }
   }
-  expect(rounded.sort()).toEqual(['.command', '.command button', '.how pre', '.page-status[data-visible]', '.pick']);
+  expect(rounded.sort()).toEqual(['.hero-handle', '.hero-handle span:first-child', '.hero-handle span:last-child', '.how pre', '.page-status[data-visible]', '.pick', '.skip-link', '.switch', '.switch::after']);
   const resets = sheets.find(([name]) => name === 'base.css')![1];
   expect(resets, 'the CSS package would round every button').toContain('button, select, input, code, pre { border-radius: 0; }');
 });

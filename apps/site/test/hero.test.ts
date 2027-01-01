@@ -19,7 +19,8 @@ class Node extends EventTarget {
   getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 600, bottom: 600, right: 800 }; }
   focus = vi.fn(); setPointerCapture = vi.fn(); releasePointerCapture = vi.fn();
 }
-function harness(reduce = false) {
+type Box = { left: number; top: number; width: number; height: number };
+function harness(reduce = false, word?: Box) {
   let time = 0, id = 0;
   const frames = new Map<number, (time: number) => void>();
   const reduced = Object.assign(new EventTarget(), { matches: reduce });
@@ -32,6 +33,11 @@ function harness(reduce = false) {
   const request = vi.spyOn(controller, 'request');
   const root = new Node(); root.ownerDocument = page.ownerDocument;
   const base = new Node(), far = new Node(), handle = new Node(), line = new Node(), farLine = new Node();
+  if (word) {
+    const last = new Node(), letters = new Node(), at = (box: Box) => ({ ...box, right: box.left + box.width, bottom: box.top + box.height });
+    last.getBoundingClientRect = () => at(word); letters.getBoundingClientRect = () => at({ left: 300, top: 100, width: 300, height: 80 });
+    base.querySelector = (selector) => selector === '[data-hero-edge]' ? Object.assign(last, { parentElement: letters }) : null;
+  }
   const labels = [new Node(), new Node()]; handle.querySelectorAll = () => labels;
   handle.closest = (selector) => selector.includes('data-hero-handle') ? handle : null;
   root.querySelector = (selector) => ({ '[data-hero-base]': base, '[data-hero-far]': far, '[data-hero-handle]': handle, '[data-hero-seam]': line, '[data-hero-seam-far]': farLine })[selector] ?? null;
@@ -337,4 +343,14 @@ it('observes later intrinsic size changes and disconnects on disposal', () => {
  let deliver=()=>{};const disconnect=vi.fn();
  vi.stubGlobal('ResizeObserver',class {constructor(callback:()=>void){deliver=callback;}observe(){}disconnect=disconnect;});
  try {const h=harness();h.hero.arrive();h.advance(720);h.setHeight(790);deliver();expect(h.root.dataset['heroShare']).toBe('0.42');expect(h.far.style.clipPath).toBe(seamGeometry(0.42,800,790).clip);h.hero.dispose();expect(disconnect).toHaveBeenCalledOnce();}finally{vi.unstubAllGlobals();}
+});
+
+it('rests the seam in the last word of the headline, follows it on a resize and runs the stripes beside it', () => {
+  const word = { left: 500, top: 100, width: 100, height: 80 }, h = harness(false, word), centre = () => word.left + word.width / 2 + word.top + word.height / 2;
+  h.hero.arrive(); h.advance(720); expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(1 - centre() / 1400, 12);
+  // The stripes measure from the corner of the letters, which stand 200px left of the last word.
+  expect(h.root.style.setProperty).toHaveBeenLastCalledWith('--site-edge', `${((centre() - 300 - 100) / Math.SQRT2).toFixed(1)}px`);
+  word.left = 540; h.resize.dispatchEvent(new Event('resize')); expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(1 - centre() / 1400, 12);
+  h.key('PageUp'); h.advance(160); const moved = h.root.dataset['heroShare']; word.left = 520; h.resize.dispatchEvent(new Event('resize')); expect(h.root.dataset['heroShare']).toBe(moved);
+  h.key('End'); h.advance(360); comeBack(h); expect(Number(h.root.dataset['heroShare'])).toBeCloseTo(1 - centre() / 1400, 12); h.hero.dispose();
 });

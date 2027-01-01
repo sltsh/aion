@@ -1,4 +1,5 @@
 import '@sltsh/aion-css/aion.css';
+import './brand/slt-brand.css';
 import './styles/base.css';
 import './styles/shell.css';
 import './styles/hero.css';
@@ -7,7 +8,7 @@ import './styles/palette.css';
 import './styles/windows.css';
 import './styles/install.css';
 import './styles/pictures.css';
-import './styles/close.css';
+import './styles/why.css';
 import './styles/intro.css';
 import { mountBar } from './bar.js';
 import { mountCopy } from './copy.js';

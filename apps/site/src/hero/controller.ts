@@ -43,6 +43,9 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   const svg = line.ownerSVGElement;
   const initialGeneration = controller.generation;
   let interacted = false, arrived = false;
+  // The seam rests in the last word of the headline, wherever the width of the page puts that.
+  const word = base.querySelector<HTMLElement>('[data-hero-edge]'), letters = word?.parentElement;
+  let resting = RESTING, lettersAt = 0;
   let p = 0, rest = 0, width = 0, height = 0, handleY = 0;
   let disposed = false, frame: number | undefined, motion: Motion | undefined;
   let drag: { id: number; offset: number; samples: [number, number][] } | undefined;
@@ -75,6 +78,8 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     handle.setAttribute('aria-valuenow', String(Math.round(p * 100)));
     handle.setAttribute('aria-valuetext', `${Math.round(p * 100)}% ${other(controller.theme) === 'light' ? CONTENT.hero.lightName : CONTENT.hero.darkName}`);
     root.dataset['heroShare'] = String(p);
+    // The stripes in the letters run beside the seam: this is its distance from their corner.
+    if (letters) root.style.setProperty('--site-edge', `${((geometry.top - lettersAt) / Math.SQRT2).toFixed(1)}px`);
   };
   const measure = (): void => {
     const box = root.getBoundingClientRect(); width = box.width; height = box.height;
@@ -84,6 +89,13 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     handleY = editorTop === undefined ? height * 0.6
       : actions ? (actions.getBoundingClientRect().bottom - box.top + editorTop) / 2 : editorTop - 30;
     handleY = Math.max(60, Math.min(height - 30, handleY));
+    if (word && letters) {
+      const end = word.getBoundingClientRect(), all = letters.getBoundingClientRect();
+      lettersAt = all.left + all.top - box.left - box.top;
+      const before = resting;
+      resting = phone() ? RESTING : shareAt(end.left + end.width / 2 - box.left, end.top + end.height / 2 - box.top, width, height);
+      if (rest === before) { rest = resting; if (!motion && !drag && p === before) p = rest; }
+    }
     svg?.setAttribute('width', String(width)); svg?.setAttribute('height', String(height)); paint();
   };
   const stop = (): void => {
@@ -139,7 +151,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   const sync = (): void => {
     stop(); endDrag();
     // A change of scheme can overtake the corner's arrival, and nothing would bring it back.
-    if (phone()) rest = RESTING;
+    if (phone()) rest = resting;
     p = entering !== undefined && base.dataset['theme'] !== controller.theme ? entering : rest; entering = undefined;
     base.dataset['theme'] = controller.theme; far.dataset['theme'] = other(controller.theme);
     line.dataset['theme'] = controller.theme; if (farLine) farLine.dataset['theme'] = other(controller.theme);
@@ -178,7 +190,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
     const from = p;
     const edge = thrownTo(from, velocity, width, height);
     if (edge !== null) {
-      rest = RESTING;
+      rest = resting;
       const distance = Math.abs(edge - from), minimum = distance / (TAU * (1 - Math.exp(-720 / TAU)));
       const speed = Math.max(Math.abs(velocity), minimum);
       const duration = distance === 0 ? 0 : Math.min(720, -TAU * Math.log1p(-distance / (speed * TAU)));
@@ -193,7 +205,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
   };
   const onKey = (event: KeyboardEvent): void => {
     const target = keyStep(event.key, p); if (target === null || disposed) return;
-    event.preventDefault(); interacted = true; endDrag(); if (target === 1) rest = RESTING;
+    event.preventDefault(); interacted = true; endDrag(); if (target === 1) rest = resting;
     tween(target, event.key === 'Home' || event.key === 'End' ? 360 : 160, 'key');
   };
   const onReduced: EventListener = () => {
@@ -241,7 +253,7 @@ export function mountHero(root: HTMLElement, controller: ThemeController, env: H
       if (arrived) { controller.request(controller.theme, { scene: 'none' }); p = 1; }
       tween(throwStart, 360, 'cancel');
     },
-    arrive() { if (disposed || interacted || arrived || controller.generation !== initialGeneration) return; arrived = true; p = 0; paint(); tween(RESTING, 720, 'arrival'); },
+    arrive() { if (disposed || interacted || arrived || controller.generation !== initialGeneration) return; arrived = true; p = 0; paint(); tween(resting, 720, 'arrival'); },
     /** Enough of the hero in view to watch a throw; a strip at the top is not worth the wait. A phone has no seam to throw, so its page wipes. */
     onScreen() { if (phone()) return false; const box = root.getBoundingClientRect(), view = root.ownerDocument.defaultView?.innerHeight ?? 0; return box.bottom > view / 4 && box.top < view; },
     dispose() {

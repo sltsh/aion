@@ -25,8 +25,8 @@ describe('where Aion is available', () => {
     expect(choices.map((match) => match[1])).toEqual(choices.map((match) => match[2])); expect(new Set(choices.map((match) => match[1])).size).toBe(choices.length);
     expect(choices.map((match) => match[1]).sort()).toEqual(listed(PORTS).map((app) => app.id).sort()); expect(Object.keys(shown)).toEqual(listed(PORTS).map((app) => app.id));
     for (const kind of KINDS) expect(APPS.some((app) => app.kind === kind), kind).toBe(true);
-    for (const app of APPS) { expect(shown[app.id], app.id).toContain(`<h3>${app.name}</h3>`); expect(shown[app.id], app.id).toContain(`data-picture="${app.picture}"`); expect(app.steps.length, app.id).toBeGreaterThan(0); }
-    expect(Object.keys(pictures)).toEqual(Object.keys(PICTURES));
+    for (const app of APPS) { expect(shown[app.id], app.id).toContain(`<h3 class="slt-subheading">${app.name}</h3>`); expect(shown[app.id], app.id).toContain(`data-picture="${app.picture}"`); expect(app.steps.length, app.id).toBeGreaterThan(0); }
+    expect(Object.keys(pictures)).toEqual([...PICTURES]);
   });
   it('opens on VS Code, in the heading, the list, the steps and the picture alike', () => {
     expect(html).toContain('<b data-pick-name>VS Code</b>'); expect(html).toContain('data-app="vscode" data-words="visual studio code" aria-current="true"');
@@ -71,10 +71,8 @@ describe('where Aion is available', () => {
     expect(landing({ released: false })).not.toContain(COMMAND);
     expect(landing({ released: true })).toContain(`data-text="${COMMAND}"`);
   });
-  it('colours the button of each picture with one accent of the palette, and only the button', () => {
-    const css = readFileSync(`${root}src/styles/install.css`, 'utf8');
-    for (const hue of Object.values(PICTURES)) expect(css).toContain(`[data-hue="${hue}"] { --site-fill: var(--a-${hue}-fill); --site-on: var(--a-${hue}-on-fill); }`);
-    expect(readFileSync(`${root}src/styles/pictures.css`, 'utf8')).not.toMatch(/--site-(?:hue|fill)|\.app-picture \{[^}]*background/);
+  it('gives each app one gold button, and a second download the plain one', () => {
+    for (const [id, page] of Object.entries(steps(html))) { const buttons = [...page.slice(0, page.indexOf('<ol>')).matchAll(/<a class="(slt-[a-z]+)"/g)].map((match) => match[1]); expect(buttons.slice(1).every((name) => name === 'slt-second') && (buttons[0] ?? 'slt-action') === 'slt-action', id).toBe(true); }
   });
   it('shows real captures of the apps, one per scheme, and ships every file', () => {
     const shots = Object.fromEntries(Object.entries(pictures).map(([id, item]) => [id, [...item.matchAll(/<img class="shot"[^>]* src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map((match) => match.slice(1))]));

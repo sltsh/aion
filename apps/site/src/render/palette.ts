@@ -24,10 +24,10 @@ export function renderPalette(): string {
   return `<section class="palette" id="palette" aria-labelledby="palette-title">
     <div class="strip" role="img" aria-label="${palette.strip}">${SHOWN_ROLES.map((role) =>
       `<i data-slat="${role}" style="--site-share:${shares[role].width};--site-dark:${syntax.dark[`--s-${role}`]};--site-light:${syntax.light[`--s-${role}`]}"></i>`).join('')}</div>
-    <div class="palette-lead"><h2 id="palette-title">${palette.title}</h2><p>${palette.lede}</p></div>
+    <div class="palette-lead"><h2 class="slt-heading" id="palette-title">${palette.title}</h2><p class="slt-lead">${palette.lede}</p></div>
     <ul class="roles">${SHOWN_ROLES.map((role) => `<li><b>${palette.roles[role]}</b><span class="percent" data-percent="${role}" style="color:var(--s-${role})">${shares[role].percent}%</span>${SCHEMES.map(({ scheme, name }) =>
       swatch(palette.roles[role].toLowerCase(), name, syntax[scheme][`--s-${role}`]!)).join('')}</li>`).join('')}</ul>
-    <div class="neutrals"><h3>${palette.neutrals}</h3>${SCHEMES.map(({ scheme, name }) => `<div class="ramp"><span>${name}</span>${RAMP.map((key) =>
+    <div class="neutrals"><h3 class="slt-subheading">${palette.neutrals}</h3>${SCHEMES.map(({ scheme, name }) => `<div class="ramp"><span>${name}</span>${RAMP.map((key) =>
       swatch(named.get(`--aion-${key}`)!.toLowerCase(), name, css[scheme][`--aion-${key}`]!)).join('')}</div>`).join('')}</div>
     <details class="every-colour"><summary>${palette.all(sets.reduce((sum, group) => sum + group.swatches.length, 0))}</summary><div class="colour-groups">${sets.map((group) =>
       `<section><h3>${escapeHtml(group.title)}</h3><ul>${group.swatches.map((row) => `<li><span>${escapeHtml(row.label)}</span>${SCHEMES.map(({ scheme, name }) => swatch(row.label.toLowerCase(), name, row[scheme])).join('')}</li>`).join('')}</ul></section>`).join('')}</div></details>

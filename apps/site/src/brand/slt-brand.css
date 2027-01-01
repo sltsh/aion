@@ -1,0 +1,203 @@
+/* SLT brand styles. Generated copy: change the source, not this file. */
+
+/* Needs the --aion-* variables of @sltsh/aion-css. Write text in normal case; these classes capitalise it. */
+
+@font-face { font-family: 'Archivo'; font-weight: 400 800; font-display: swap; src: url('fonts/archivo-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Archivo'; font-weight: 400 800; font-display: swap; src: url('fonts/archivo-latin-ext.woff2') format('woff2'); unicode-range: U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148, U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E; }
+@font-face { font-family: 'Big Shoulders Display'; font-weight: 800 900; font-display: swap; src: url('fonts/big-shoulders-display-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Big Shoulders Display'; font-weight: 800 900; font-display: swap; src: url('fonts/big-shoulders-display-latin-ext.woff2') format('woff2'); unicode-range: U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148, U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E; }
+/* System fonts sized like the real ones, so nothing jumps while they load. */
+@font-face { font-family: 'Archivo stand-in'; font-weight: 400 800; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 99.5%; ascent-override: 88.2%; descent-override: 21.1%; line-gap-override: 0%; }
+@font-face { font-family: 'Big Shoulders stand-in'; font-weight: 800 900; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); size-adjust: 70%; ascent-override: 140.6%; descent-override: 30.4%; line-gap-override: 0%; }
+
+/* A panel and a blue section start from the page roles again, also inside another section. */
+:root, [data-theme], .slt-panel, .slt-blue {
+  --slt-display: 'Big Shoulders Display', 'Big Shoulders stand-in', sans-serif;
+  --slt-text: 'Archivo', 'Archivo stand-in', system-ui, sans-serif;
+  --slt-field: var(--aion-bg-page);
+  --slt-ink: var(--aion-fg-primary);
+  --slt-soft: var(--aion-fg-secondary);
+  --slt-title: var(--aion-fg-primary);
+  --slt-link: var(--aion-fg-link);
+  --slt-rule: var(--aion-border-divider);
+  --slt-focus: var(--aion-gold-line);
+  --slt-action: var(--aion-gold-fill);
+  --slt-action-hover: var(--aion-gold-fill-hover);
+  --slt-action-ink: var(--aion-gold-on-fill);
+  --slt-second: var(--aion-bg-button);
+  --slt-second-hover: var(--aion-bg-button-hover);
+  --slt-second-ring: transparent;
+  --slt-hover-line: none;
+  --slt-status-now: var(--aion-gold-text);
+  --slt-status-good: var(--aion-status-success-text);
+  --slt-status-warning: var(--aion-status-warning-text);
+  --slt-status-error: var(--aion-status-error-text);
+}
+
+/* Put slt on the body. A colour section sets the same roles again, so everything inside it follows. At most one per page. */
+.slt, .slt-gold, .slt-blue, .slt-inverted, .slt-panel { background: var(--slt-field); color: var(--slt-ink); }
+.slt { margin: 0; font: 400 16px/1.55 var(--slt-text); }
+.slt-gold {
+  --slt-field: var(--aion-gold-fill);
+  --slt-ink: var(--aion-gold-on-fill);
+  --slt-soft: var(--aion-gold-on-fill);
+  --slt-title: var(--aion-gold-on-fill);
+  --slt-link: var(--aion-gold-on-fill);
+  --slt-rule: var(--aion-gold-on-fill);
+  --slt-focus: var(--aion-gold-on-fill);
+  --slt-action: var(--aion-gold-on-fill);
+  --slt-action-hover: var(--aion-gold-on-fill);
+  --slt-action-ink: var(--aion-gold-fill);
+  --slt-second: transparent;
+  --slt-second-hover: transparent;
+  --slt-second-ring: var(--slt-ink);
+  --slt-hover-line: underline;
+  --slt-status-now: var(--slt-ink);
+  --slt-status-good: var(--slt-ink);
+  --slt-status-warning: var(--slt-ink);
+  --slt-status-error: var(--slt-ink);
+}
+.slt-blue {
+  --slt-field: var(--aion-blue-subtle);
+  --slt-title: var(--aion-blue-text);
+  --slt-link: var(--aion-blue-text);
+  --slt-rule: var(--aion-blue-border);
+}
+.slt-inverted {
+  --slt-field: var(--aion-fg-primary);
+  --slt-ink: var(--aion-bg-page);
+  --slt-soft: var(--aion-bg-page);
+  --slt-title: var(--aion-bg-page);
+  --slt-link: var(--aion-bg-page);
+  --slt-rule: var(--aion-bg-page);
+  --slt-focus: var(--aion-bg-page);
+  --slt-action: var(--aion-bg-page);
+  --slt-action-hover: var(--aion-bg-page);
+  --slt-action-ink: var(--aion-fg-primary);
+  --slt-second: transparent;
+  --slt-second-hover: transparent;
+  --slt-second-ring: var(--slt-ink);
+  --slt-hover-line: underline;
+  --slt-status-now: var(--slt-ink);
+  --slt-status-good: var(--slt-ink);
+  --slt-status-warning: var(--slt-ink);
+  --slt-status-error: var(--slt-ink);
+}
+
+/* Tall lettering. The padding keeps accents inside the box, where the stripes are cut to the letters. */
+.slt-word, .slt-claim, .slt-heading, .slt-number {
+  margin: -0.2em 0 -0.1em;
+  padding: 0.2em 0 0.1em;
+  color: var(--slt-title);
+  font-family: var(--slt-display);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.slt-word { font-size: clamp(56px, 17.5vw, 208px); }
+.slt-claim { font-size: clamp(40px, 10.5vw, 96px); }
+.slt-heading { font-size: clamp(32px, 4vw, 48px); }
+.slt-number { font-size: clamp(44px, 6vw, 72px); text-transform: none; white-space: nowrap; }
+:is(.slt-word, .slt-claim, .slt-heading):is(:lang(cs), :lang(sk), .slt-accented) { line-height: 1.08; }
+/* A heading below slt-heading. */
+.slt-subheading { margin: 0; font: 700 20px/1.3 var(--slt-text); }
+.slt-address { text-transform: none; }
+
+/* Gold and blue inside the letters, once per page. Move them with --slt-stripes-at. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .slt-stripes {
+    --slt-stripes-at: 0.85em;
+    width: fit-content;
+    max-width: 100%;
+    background: linear-gradient(135deg,
+      transparent var(--slt-stripes-at),
+      var(--aion-gold-line) 0 calc(var(--slt-stripes-at) + 0.24em),
+      transparent 0 calc(var(--slt-stripes-at) + 0.31em),
+      var(--aion-blue-fill) 0 calc(var(--slt-stripes-at) + 0.55em),
+      transparent 0) var(--slt-title);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (forced-colors: active) { .slt-stripes { background: none; color: CanvasText; } }
+}
+
+/* One large cut shape per page of a website: a section, a picture or a panel. */
+.slt-cut { --slt-cut-size: clamp(32px, 7vw, 96px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slt-cut-size)), calc(100% - var(--slt-cut-size)) 100%, 0 100%); border-radius: 0; }
+
+/* The main action is the only small thing with cut corners. One per page; a long page may repeat it at the end. */
+.slt-action, .slt-second {
+  display: inline-block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 17.5px 23px;
+  border: 1px solid transparent;
+  font: 700 16px/1 var(--slt-text);
+  text-align: center;
+  text-decoration: none;
+  text-box: trim-both cap alphabetic;
+  cursor: pointer;
+}
+.slt-action { border-radius: 0; background: var(--slt-action); color: var(--slt-action-ink); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.slt-second { border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); border-color: var(--slt-second-ring); color: var(--slt-ink); }
+.slt-small { padding: 12px 13px; font-size: 14px; }
+.slt-action:hover { background: var(--slt-action-hover); }
+.slt-second:hover { background: var(--slt-second-hover); }
+.slt-action:hover, .slt-second:hover { text-decoration: var(--slt-hover-line) 2px; text-underline-offset: 4px; }
+.slt-action:disabled, .slt-second:disabled { background: var(--aion-bg-disabled); color: var(--aion-fg-disabled); cursor: not-allowed; }
+@media (forced-colors: active) { .slt-action, .slt-second { border-color: ButtonBorder; clip-path: none; } }
+
+/* No specificity, so a menu can style its own links. */
+:where(.slt a) { color: var(--slt-link); text-decoration: underline 1.5px; text-underline-offset: 4px; }
+:where(.slt a:hover) { text-decoration-thickness: 2.5px; }
+.slt :focus-visible { outline: 2px solid var(--slt-focus); outline-offset: 3px; }
+/* A cut edge would hide an outline outside it. */
+.slt .slt-action:focus-visible { outline-color: var(--slt-action-ink); outline-offset: -6px; }
+.slt .slt-cut:focus-visible { outline-offset: -4px; }
+.slt-lead { max-width: 54ch; font-size: clamp(18px, 2vw, 21px); font-weight: 500; line-height: 1.42; }
+.slt-soft { color: var(--slt-soft); }
+
+/* Menu: a nav with links. aria-current marks the open page. */
+.slt-menu { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.slt-menu a { display: inline-block; padding-block: 16.5px; color: var(--slt-soft); font-weight: 600; line-height: 1; text-box: trim-both cap alphabetic; text-decoration: none; }
+.slt-menu a:hover, .slt-menu a[aria-current] { color: var(--slt-ink); }
+.slt-menu a[aria-current] { box-shadow: inset 0 -3px var(--slt-focus); }
+
+/* A group of controls or facts that belong together. */
+.slt-panel { --slt-field: var(--aion-bg-surface); padding: 20px; }
+
+/* Put slt-field on the label; the input or select goes inside it, after the words. */
+.slt-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 14px; font-weight: 600; }
+.slt-field :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--aion-border-ui); border-radius: 3px; background: var(--aion-bg-input); color: var(--aion-fg-primary); font: 400 16px/1.5 var(--slt-text); }
+.slt-field input[type="search"] { -webkit-appearance: none; appearance: none; }
+.slt-field textarea { padding-block: 12px; }
+
+/* Table. With slt-stack, a narrow screen shows each row as a block, and data-label names each value. Give a cell with a sentence slt-wide. */
+.slt-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.slt-table :is(th, td) { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--slt-rule); text-align: start; }
+.slt-table :is(th, td):last-child { padding-right: 0; }
+.slt-table thead th { color: var(--slt-soft); font-size: 14px; font-weight: 600; }
+.slt-table tbody th { color: var(--slt-ink); font-weight: 600; }
+.slt-table td { color: var(--slt-soft); }
+.slt-table .slt-amount { text-align: end; white-space: nowrap; }
+@media (max-width: 720px) {
+  .slt-stack, .slt-stack tbody { display: block; }
+  .slt-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .slt-stack tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding-block: 16px; border-bottom: 1px solid var(--slt-rule); }
+  .slt-table.slt-stack :is(tbody th, tbody td) { padding: 0; border: 0; text-align: start; }
+  .slt-stack :is(tbody th, .slt-wide) { grid-column: 1 / -1; }
+  .slt-stack td[data-label]::before { content: attr(data-label); display: block; color: var(--slt-soft); font-size: 14px; }
+}
+
+/* Status. Always with a word, never the colour alone. slt-now is for what is open or running. */
+.slt-now { color: var(--slt-status-now); font-weight: 600; }
+.slt-good { color: var(--slt-status-good); font-weight: 600; }
+.slt-warning { color: var(--slt-status-warning); font-weight: 600; }
+.slt-error { color: var(--slt-status-error); font-weight: 600; }
+
+/* Code, paths and commands. */
+.slt :is(code, pre) { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; }
+.slt pre { margin: 12px 0 0; padding: 16px 20px; overflow-x: auto; border: 0; background: var(--aion-bg-input); line-height: 1.6; }
