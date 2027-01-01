@@ -14,11 +14,11 @@ export function changedLines(previous: readonly string[], next: readonly string[
   return { start, removed: previous.length - start - end, added: next.slice(start, next.length - end) };
 }
 
-/** Each role's part of the coloured characters. Code without any keeps the strip even. */
-export function roleShares(counts: RoleCounts, roles: readonly ShownRole[]): Record<ShownRole, { width: number; percent: number }> {
-  const total = roles.reduce((sum, role) => sum + (counts[role] ?? 0), 0);
+/** Each role's part of the coloured characters, and that part against the largest one. Code without any keeps the strip even. */
+export function roleShares(counts: RoleCounts, roles: readonly ShownRole[]): Record<ShownRole, { width: number; bar: number; percent: number }> {
+  const total = roles.reduce((sum, role) => sum + (counts[role] ?? 0), 0), most = Math.max(...roles.map((role) => counts[role] ?? 0));
   return Object.fromEntries(roles.map((role) => {
     const share = total ? (counts[role] ?? 0) / total : 0;
-    return [role, { width: Number((total ? share : 1 / roles.length).toFixed(4)), percent: Math.round(share * 100) }];
-  })) as Record<ShownRole, { width: number; percent: number }>;
+    return [role, { width: Number((total ? share : 1 / roles.length).toFixed(4)), bar: Number((total ? (counts[role] ?? 0) / most : 0).toFixed(4)), percent: Math.round(share * 100) }];
+  })) as Record<ShownRole, { width: number; bar: number; percent: number }>;
 }

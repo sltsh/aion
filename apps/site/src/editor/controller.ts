@@ -101,6 +101,7 @@ export function mountEditor(hero: HTMLElement, env: EditorEnv): () => void {
     const shares = roleShares(counts, SHOWN_ROLES);
     for (const role of SHOWN_ROLES) {
       for (const slat of all(`[data-slat="${role}"]`)) slat.style.setProperty('--site-share', String(shares[role].width));
+      for (const bar of all(`[data-share="${role}"]`)) bar.style.setProperty('--site-bar', String(shares[role].bar));
       for (const label of all(`[data-percent="${role}"]`)) label.textContent = `${shares[role].percent}%`;
     }
   };

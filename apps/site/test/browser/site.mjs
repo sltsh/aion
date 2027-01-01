@@ -219,8 +219,8 @@ async function engineRun(name) {
     await run('forced-colours', { ...(name === 'webkit' ? {} : { forcedColors: 'active' }) }, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p); await capture(row.id);
       if (!await p.evaluate(() => matchMedia('(forced-colors: active)').matches)) { row.measurements.method = 'the engine cannot emulate forced colours'; return; }
-      const state = row.measurements = await p.evaluate(() => { const field = getComputedStyle(document.querySelector('.code-input')); return { text: field.color, drawn: getComputedStyle(document.querySelector('.code-lines')).visibility, slat: getComputedStyle(document.querySelector('.strip i')).backgroundImage }; });
-      assert.notEqual(state.text, 'rgba(0, 0, 0, 0)'); assert.equal(state.drawn, 'hidden'); assert.match(state.slat, /gradient/);
+      const state = row.measurements = await p.evaluate(() => { const field = getComputedStyle(document.querySelector('.code-input')); return { text: field.color, drawn: getComputedStyle(document.querySelector('.code-lines')).visibility, slats: ['.strip i', '.share-bar'].map((slat) => [...document.querySelectorAll(slat)].map((e) => getComputedStyle(e).backgroundColor)) }; });
+      assert.notEqual(state.text, 'rgba(0, 0, 0, 0)'); assert.equal(state.drawn, 'hidden'); for (const slats of state.slats) assert.equal(new Set(slats).size, 8, 'the strip lost its colours');
     });
     await run('old-palette-address', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
       await p.goto(`${base}/palette.html`); await p.waitForURL(`${base}/#palette`); await p.waitForTimeout(400); assert.equal(await p.locator('html').getAttribute('data-intro'), null);

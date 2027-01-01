@@ -154,6 +154,11 @@ describe('the palette on the page', () => {
     expect(shares.map((match) => match[1])).toEqual([...SHOWN_ROLES]);
     expect(shares.reduce((sum, match) => sum + Number(match[2]), 0)).toBeCloseTo(1, 2);
   });
+  it('gives every colour a bar, as long as its part of the largest one', () => {
+    const bars = [...html.matchAll(/data-share="([^"]+)" style="--site-bar:([\d.]+)/g)];
+    expect(bars.map((match) => match[1])).toEqual([...SHOWN_ROLES]);
+    expect(Math.max(...bars.map((match) => Number(match[2])))).toBe(1);
+  });
 });
 
 /** What a reader hears: tags gone, one name for the two versions of the logo. */

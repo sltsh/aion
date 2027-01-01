@@ -50,7 +50,7 @@ own. Nothing the visitor types leaves the page. `samples.ts` holds the files and
 the language guess for pasted code.
 
 `src/measures.ts` counts how much of the opening sample each colour paints, at build time.
-The palette strip and its percentages follow the code in the editor.
+The thin strip under the hero, the bars in the palette and their percentages follow the code in the editor.
 
 `src/theme.ts` orders theme requests and synchronizes saved choices, the system preference and
 other tabs. `src/toggle.ts` picks the motion of the switch: the seam crosses the hero when it is

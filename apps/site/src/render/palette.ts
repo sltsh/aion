@@ -23,9 +23,9 @@ export function renderPalette(): string {
   const named = new Map(sets.flatMap((group) => group.swatches.map((row) => [row.variable, row.label])));
   return `<section class="palette" id="palette" aria-labelledby="palette-title">
     <div class="strip" role="img" aria-label="${palette.strip}">${SHOWN_ROLES.map((role) =>
-      `<i data-slat="${role}" style="--site-share:${shares[role].width};--site-dark:${syntax.dark[`--s-${role}`]};--site-light:${syntax.light[`--s-${role}`]}"></i>`).join('')}</div>
+      `<i data-slat="${role}" style="--site-share:${shares[role].width};background:var(--s-${role})"></i>`).join('')}</div>
     <div class="palette-lead"><h2 class="slt-heading" id="palette-title">${palette.title}</h2><p class="slt-lead">${palette.lede}</p></div>
-    <ul class="roles">${SHOWN_ROLES.map((role) => `<li><b>${palette.roles[role]}</b><span class="percent" data-percent="${role}" style="color:var(--s-${role})">${shares[role].percent}%</span>${SCHEMES.map(({ scheme, name }) =>
+    <ul class="roles">${SHOWN_ROLES.map((role) => `<li><i class="share-bar" data-share="${role}" style="--site-bar:${shares[role].bar};background:var(--s-${role})"></i><b>${palette.roles[role]}</b><span class="percent" data-percent="${role}" style="color:var(--s-${role})">${shares[role].percent}%</span>${SCHEMES.map(({ scheme, name }) =>
       swatch(palette.roles[role].toLowerCase(), name, syntax[scheme][`--s-${role}`]!)).join('')}</li>`).join('')}</ul>
     <div class="neutrals"><h3 class="slt-subheading">${palette.neutrals}</h3>${SCHEMES.map(({ scheme, name }) => `<div class="ramp"><span>${name}</span>${RAMP.map((key) =>
       swatch(named.get(`--aion-${key}`)!.toLowerCase(), name, css[scheme][`--aion-${key}`]!)).join('')}</div>`).join('')}</div>
