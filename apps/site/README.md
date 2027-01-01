@@ -102,8 +102,9 @@ the theme file from this repository. Take them again when a theme changes. The t
 editors and the CSS page are drawn in HTML from the tokens.
 `public/aion-word*.webp` are the wordmarks cut to their letters, to stand in a line of text, such as
 “Get Aion” in the navigation. `public/aion-lockup*.webp` are the approved lockups without their margins.
-`public/share.png` is the picture a link to the site shows. `share/share.html` is its source and
-`share/draw.mjs` redraws it; do that when the heading or the palette changes.
+`public/share.png` is the picture a link to the site shows, and `assets/readme-hero.png` opens the
+repository README. Their sources are in `share`, and `share/draw.mjs` redraws both; do that when the
+heading, the palette or the VS Code screenshots change.
 `public/slt-wordmark*.webp` are smaller copies of the official SLT wordmark from slt.sh. SLT's name
 and wordmark are reserved brand assets and not covered by this repository's MIT licence; do not
 redraw or recolour them.

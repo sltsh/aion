@@ -218,7 +218,7 @@ Keep intentional opposite-scheme hero and chip previews separate from current-sc
 Round uncut controls with `--site-radius`; an element with a 45 degree cut and the page structure stay square.
 `aion.css` rounds every control, so `base.css` resets it and each control opts in.
 `src/brand` is copied in by the brand tool and checked against it, so never edit it; override it in `src/styles`.
-Redraw `public/share.png` with `share/draw.mjs` when the hero heading or the palette changes.
+Redraw `public/share.png` and `assets/readme-hero.png` with `share/draw.mjs` when the hero heading, the palette or the VS Code screenshots change.
 Use approved motion-token fallbacks because the production document root does not define the SLT motion variables.
 No rival comparison on the site. That table belongs to the READMEs.
 

@@ -1,79 +1,43 @@
 <p align="center">
-  <img src="assets/aion-lockup-horizontal.png" alt="Aion" width="560">
+  <a href="https://aion.slt.sh"><img src="assets/readme-hero.png" alt="Aion. Pick a side. One VS Code window, half in Aion and half in Aion Light" width="100%"></a>
 </p>
 
 <p align="center">
-  <strong>Your code is the deepest thing on the screen.</strong><br>
-  Aion is a free dark and light theme for your editor, terminal and notes.<br>
-  Syntax colours you already know, comments you can read, gold for focus and no italics.
+  <strong>Or take both.</strong> Aion is a free dark and light theme for your editor, terminal and notes,<br>
+  with CSS and Tailwind for the sites you build.
 </p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=sltsh.aion-theme"><img src="https://img.shields.io/badge/VS%20Marketplace-install-blue" alt="Visual Studio Marketplace"></a>
-  <a href="https://open-vsx.org/extension/sltsh/aion-theme"><img src="https://img.shields.io/open-vsx/v/sltsh/aion-theme?label=Open%20VSX" alt="Open VSX"></a>
-  <a href="https://www.npmjs.com/package/@sltsh/aion-css"><img src="https://img.shields.io/npm/v/@sltsh/aion-css?label=npm" alt="npm"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
-</p>
-
-<p align="center">
-  <a href="#install">Install</a> ·
-  <a href="https://aion.slt.sh">Try it on your code</a> ·
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="https://aion.slt.sh"><strong>Try it on your code</strong></a> ·
   <a href="https://aion.slt.sh/#palette">Palette</a> ·
   <a href="docs/LIGHT.md">Aion Light</a>
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="screenshots/vscode-light.png">
-    <img src="screenshots/vscode-dark.png" alt="Aion in VS Code: a TypeScript file in the editor, the Explorer on the left and a passing test run in the terminal panel" width="880">
-  </picture>
+  <a href="https://marketplace.visualstudio.com/items?itemName=sltsh.aion-theme"><img src="https://img.shields.io/badge/VS%20Marketplace-install-blue?style=flat-square" alt="Visual Studio Marketplace"></a>
+  <a href="https://open-vsx.org/extension/sltsh/aion-theme"><img src="https://img.shields.io/open-vsx/v/sltsh/aion-theme?label=Open%20VSX&style=flat-square" alt="Open VSX"></a>
+  <a href="https://www.npmjs.com/package/@sltsh/aion-css"><img src="https://img.shields.io/npm/v/@sltsh/aion-css?label=npm&style=flat-square" alt="npm"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue?style=flat-square" alt="MIT licence"></a>
 </p>
 
-**[Paste your own code into the live editor](https://aion.slt.sh)** to see it in Aion before you
-install anything. The code stays in your browser.
-
-If you like it in VS Code, run this and pick **Aion** or **Aion Light** from
-**Preferences: Color Theme**:
+For VS Code, run this and pick **Aion** or **Aion Light** from **Preferences: Color Theme**:
 
 ```bash
 code --install-extension sltsh.aion-theme
 ```
 
-Aion is also available for Cursor, Windsurf, VSCodium, Obsidian, Ghostty, kitty, Windows Terminal
-and more. [Find your app](#install).
+Not sure yet? [Paste your own code into the live editor](https://aion.slt.sh) and see it in both
+themes. The code stays in your browser. Using something else? [Find your app](#install).
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/palette-light.svg">
-    <img src="assets/palette-dark.svg" alt="The Aion accents and comment colour, each with its hex value" width="864">
-  </picture>
-</p>
+## Faint text does not ship
 
-## Why Aion
+Select a line, search for a word, open a diff. Your code has to stay readable in all of them before a
+new version of Aion goes out. CI checks every colour against the surface it sits on, blended the way
+the renderer blends it, and it does so on every branch. A colour below its floor stops the release.
 
-**Your eye lands on the code.** The editor is the darkest surface in Aion. The sidebar,
-activity bar and status bar sit one step above it, and the panel sits between the two. Of the
-four themes compared here, two do the opposite and two use one colour for both:
-
-| Theme | Editor | Sidebar | Order |
-|---|---|---|---|
-| One Dark Pro | `#282c34` | `#21252b` | sidebar below editor |
-| Ayu Mirage | `#242936` | `#1f2430` | sidebar below editor |
-| Nord | `#2e3440` | `#2e3440` | one surface |
-| Catppuccin Mocha | `#1e1e2e` | `#1e1e2e` | one surface |
-
-**There's nothing to relearn.** Syntax follows the One Dark Pro role map: functions are blue,
-strings green, keywords violet and types gold. Each hue is solved again in OKLCH so that it
-clears its contrast floor in every reading state the gate covers. In the interface, gold marks
-where you are: the cursor, the focus ring, the search hit and the active tab.
-
-**You can read the comments.** They stay quiet without going faint. CI checks every colour against
-the surface it sits on, including under a current-line highlight, a selection, a word highlight
-and a diff fill, composited the way the renderer composites them. The check runs on every branch,
-so a colour below its floor cannot ship.
-
-Here is the lowest of eight syntax roles on a plain editor line, against each theme's own
-editor background:
+Comments are where themes usually give in. Here is the lowest of eight syntax roles on a plain editor
+line, against each theme's own editor background:
 
 | Theme | Lowest ratio | Below 4.5:1 | Source |
 |---|---|---|---|
@@ -84,7 +48,7 @@ editor background:
 | Catppuccin Mocha | 5.81 | none | [Catppuccin Mocha](https://github.com/catppuccin/vscode/blob/main/packages/catppuccin-vsc/src/theme/tokens/index.ts) @ `befc9e6` |
 
 That compares eight colours on one background, read on 2026-09-05 at the revision named;
-it is not a measure of accessibility or usability. Comments are the usual casualty.
+it is not a measure of accessibility or usability.
 
 <details>
 <summary>What the gate checks</summary>
@@ -109,6 +73,48 @@ lists each state and the foreground that reads worst on it. Every table in this 
 generated from the token package, so the copy cannot drift from what ships.
 
 </details>
+
+## Colours you already know
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/palette-light.svg">
+    <img src="assets/palette-dark.svg" alt="The Aion accents and comment colour, each with its hex value" width="864">
+  </picture>
+</p>
+
+Syntax follows the One Dark Pro role map: functions are blue, strings green, keywords violet and types
+gold. Each hue is solved again in OKLCH so that it clears its contrast floor in every reading state the
+gate covers. In the interface, gold marks where you are: the cursor, the focus ring, the search hit and
+the active tab. Syntax has no italics.
+
+## Your code is the deepest thing on the screen
+
+The editor is the darkest surface in Aion. The sidebar, activity bar and status bar sit one step above
+it, and the panel sits between the two.
+
+<details>
+<summary>How four other themes layer theirs</summary>
+
+| Theme | Editor | Sidebar | Order |
+|---|---|---|---|
+| One Dark Pro | `#282c34` | `#21252b` | sidebar below editor |
+| Ayu Mirage | `#242936` | `#1f2430` | sidebar below editor |
+| Nord | `#2e3440` | `#2e3440` | one surface |
+| Catppuccin Mocha | `#1e1e2e` | `#1e1e2e` | one surface |
+
+</details>
+
+## Also outside your editor
+
+<p align="center">
+  <a href="https://aion.slt.sh/#obsidian"><picture><source media="(prefers-color-scheme: light)" srcset="apps/site/public/aion-obsidian-light.webp"><img src="apps/site/public/aion-obsidian.webp" alt="A note in Obsidian with Aion" width="27%"></picture></a>
+  <a href="https://aion.slt.sh/#t3code"><picture><source media="(prefers-color-scheme: light)" srcset="apps/site/public/aion-t3code-light.webp"><img src="apps/site/public/aion-t3code.webp" alt="A thread in T3 Code with Aion" width="34%"></picture></a>
+  <a href="https://aion.slt.sh/#ovis"><picture><source media="(prefers-color-scheme: light)" srcset="apps/site/public/aion-ovis-light.webp"><img src="apps/site/public/aion-ovis.webp" alt="A workspace in Ovis with Aion" width="36%"></picture></a>
+</p>
+
+Obsidian, T3 Code and Ovis, in the theme your GitHub is set to. Colours are defined once and generated
+for each app, so your terminal matches your editor.
 
 ## Install
 
@@ -153,21 +159,9 @@ far enough apart to tell by eye. Colours keep the roles they have in the dark th
 the interaction accent, and comments stay quiet. The [Light guide](docs/LIGHT.md) covers its design and
 availability.
 
-## Beyond the editor
+## The name
 
-The same palette carries into Obsidian, in both modes:
-
-<table>
-  <tr>
-    <td><img src="screenshots/obsidian-dark.png" alt="Aion Dark in Obsidian"></td>
-    <td><img src="screenshots/obsidian-light.png" alt="Aion Light in Obsidian"></td>
-  </tr>
-</table>
-
-The [Aion site](https://aion.slt.sh) is built on `@sltsh/aion-css` and switches between both
-palettes. Its [palette section](https://aion.slt.sh/#palette) lists every colour by name.
-
-The name comes from the Ancient Greek αἰών: an age, an epoch, a span of existence.
+Aion is the Ancient Greek αἰών: an age, an epoch, a span of existence.
 
 ## Contributing
 
@@ -178,4 +172,5 @@ everywhere else, so a palette change starts in `packages/tokens`. See
 
 ## Licence
 
-MIT, except SLT's name and wordmark, which are reserved. Archivo and Monaspace Neon are SIL OFL 1.1; see `apps/lab/public/fonts/LICENSE.txt`.
+MIT, except SLT's name and wordmark, which are reserved. Archivo, Big Shoulders Display and Monaspace Neon
+are SIL OFL 1.1; see `apps/site/public/fonts/LICENSE.txt`.
