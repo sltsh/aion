@@ -37,7 +37,7 @@
     "@sltsh/aion-tokens": "workspace:*"
   },
   "devDependencies": {
-    "shiki": "4.8.2"
+    "shiki": "4.8.3"
   },
   "repository": {
     "type": "git",

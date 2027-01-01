@@ -13,11 +13,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit --incremental --tsBuildInfoFile node_modules/.cache/typecheck.tsbuildinfo"
   },
   "dependencies": {
-    "@shikijs/langs": "4.8.2",
+    "@shikijs/langs": "4.8.3",
     "@sltsh/aion-css": "workspace:*",
     "@sltsh/aion-lab": "workspace:*",
     "@sltsh/aion-obsidian": "workspace:*",
     "@sltsh/aion-tokens": "workspace:*",
-    "shiki": "4.8.2"
+    "shiki": "4.8.3"
   }
 }
