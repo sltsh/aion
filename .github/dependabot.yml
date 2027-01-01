@@ -1,13 +1,15 @@
 version: 2
 updates:
-  # Grouped, monthly and never rebased on its own, because every push to a PR runs CI.
-  # Security fixes don't wait for the schedule.
+  # Grouped, quarterly and never rebased on its own, because every push to a PR runs CI.
+  # Majors are upgraded by hand. Security fixes ignore both the schedule and that limit.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "monthly"
-    open-pull-requests-limit: 3
+      interval: "quarterly"
     rebase-strategy: "disabled"
+    allow:
+      - dependency-type: "direct"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
     groups:
       security:
         applies-to: security-updates
