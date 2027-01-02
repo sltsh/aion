@@ -51,7 +51,8 @@ export function mountEditor(hero: HTMLElement, env: EditorEnv): () => void {
     Object.assign(field.style, { left: `${rect.left - box.left + gutter}px`, top: `${rect.top - box.top}px`, width: `${rect.width - gutter}px`, height: `${rect.height}px` });
   };
   const scroll = (): void => {
-    for (const { pane } of panes) { pane.style.setProperty('--site-x', String(field.scrollLeft)); pane.style.setProperty('--site-y', String(field.scrollTop)); }
+    const { scrollLeft, scrollTop } = field;
+    for (const { pane } of panes) { pane.style.setProperty('--site-x', String(scrollLeft)); pane.style.setProperty('--site-y', String(scrollTop)); }
   };
   const markLine = (): void => {
     const line = doc.activeElement === field ? field.value.slice(0, field.selectionStart).split('\n').length - 1 : -1;

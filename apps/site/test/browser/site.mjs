@@ -241,23 +241,26 @@ async function engineRun(name) {
         await p.keyboard.press('Tab');
         // WebKit scrolls to the focus a few frames later.
         await p.waitForFunction(() => { const box = document.activeElement.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; }, null, { timeout: 1000 }).catch(() => {});
-        const active = await p.evaluate(() => { const e = document.activeElement, field = e.matches('textarea'), style = getComputedStyle(e), box = e.getBoundingClientRect(); return { id: e.dataset?.focusCase, name: e.getAttribute('aria-label') ?? e.textContent.trim().slice(0, 24), shown: field ? getComputedStyle(document.querySelector('.code-tab')).boxShadow.includes('4px') : style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0, visible: box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth }; });
+        await p.waitForTimeout(50); // The other layer follows a sideways scroll one frame behind.
+        const active = await p.evaluate(() => { const e = document.activeElement, field = e.matches('textarea'), style = getComputedStyle(e), box = e.getBoundingClientRect(); const marked = [...document.querySelectorAll('.hero-far [data-focus]')], covered = Boolean(e.closest('[data-hero-base]')) && !e.matches('.skip-link'); return { mirrored: marked.length === Number(covered) && marked.every((twin) => { const a = twin.getBoundingClientRect(), ring = getComputedStyle(twin); return ring.outlineStyle !== 'none' && Math.abs(a.right - box.right) < 24 && Math.abs(a.top - box.top) < 12; }), id: e.dataset?.focusCase, name: e.getAttribute('aria-label') ?? e.textContent.trim().slice(0, 24), shown: field ? getComputedStyle(document.querySelector('.code-tab')).boxShadow.includes('4px') : style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0, visible: box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth }; });
         if (active.id === undefined) continue;
-        assert.ok(active.shown, `no visible focus on ${active.name}`); assert.ok(active.visible, `focus outside the viewport on ${active.name}`); assert.ok(!reached.includes(active.id), `${active.name} reached twice`); reached.push(active.id); order.push(active.name);
+        assert.ok(active.mirrored, `the other layer hides the focus on ${active.name}`); assert.ok(active.shown, `no visible focus on ${active.name}`); assert.ok(active.visible, `focus outside the viewport on ${active.name}`); assert.ok(!reached.includes(active.id), `${active.name} reached twice`); reached.push(active.id); order.push(active.name);
       }
       row.measurements = { order }; assert.deepEqual([...reached].sort(), [...expected].sort());
     });
     await run('pointer-feedback', {}, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p);
-      const look = (selector) => p.locator(selector).first().evaluate((e) => { const style = getComputedStyle(e); return { paint: [style.backgroundColor, style.borderColor, style.color, style.textDecorationLine, style.outlineStyle].join(' '), box: JSON.stringify([e.offsetWidth, e.offsetHeight]) }; });
+      const look = (selector) => p.locator(selector).first().evaluate((e) => { const style = getComputedStyle(e); return { paint: [style.backgroundColor, style.borderColor, style.color, style.textDecorationLine, style.outlineStyle, getComputedStyle(e, '::after').transform].join(' '), box: JSON.stringify([e.offsetWidth, e.offsetHeight]) }; });
       const answers = async (selector, seen = [selector]) => {
         await p.locator(selector).first().scrollIntoViewIfNeeded(); await p.mouse.move(0, 0); const rest = await Promise.all(seen.map(look)); await p.locator(selector).first().hover(); const over = await Promise.all(seen.map(look));
         for (const [index, one] of seen.entries()) { assert.notEqual(over[index].paint, rest[index].paint, `${one} does not answer the pointer`); assert.equal(over[index].box, rest[index].box, `${one} changes size under the pointer`); }
         row.measurements[selector] = { rest, over };
       };
       // The other layer lies over the live one, so it has to answer as well.
-      for (const part of ['.hero-primary', '.hero-secondary.on-wide', '.source-link', '.code-own']) await answers(`.hero-base ${part}`, [`.hero-base ${part}`, `.hero-far ${part}`]);
-      for (const selector of ['.hero-handle', '.code-file:not([data-on])', '.roles .hex', '.every-colour summary', '[data-pick]', '#vscode .slt-action', '#vscode .copy', '.missing a', '.site-foot .slt-links a']) await answers(selector);
+      for (const part of ['.hero-primary', '.hero-secondary.on-wide', '.source-link', '.code-own', '.code-file:nth-of-type(3)']) await answers(`.hero-base ${part}`, [`.hero-base ${part}`, `.hero-far ${part}`]);
+      for (const n of [1, 2]) await answers(`.hero-base .site-nav > :nth-child(${n})`, [`.hero-base .site-nav > :nth-child(${n})`, `.hero-far .site-nav > :nth-child(${n})`]);
+      await answers('.hero-base .code-language select', ['.hero-base .code-language', '.hero-far .code-language']); await p.mouse.move(0, 0); assert.equal(await p.locator('.hero-far [data-hover]').count(), 0);
+      for (const selector of ['.hero-handle', '.roles .hex', '.every-colour summary', '[data-pick]', '#vscode .slt-action', '#vscode .copy', '.missing a', '.site-foot .slt-links a']) await answers(selector);
       await p.goto(`${base}#iterm2`); await p.reload(); await settled(p); await answers('#iterm2 .slt-transfer');
       await capture();
     });
@@ -279,7 +282,7 @@ async function engineRun(name) {
     });
     // The list is several screens tall on a phone, and the steps that take its place are not.
     for (const width of [1440, 390]) await run(`picker-motion-${width}`, { viewport: { width, height: 900 }, reducedMotion: 'no-preference' }, async (p, _c, row) => {
-      await seen(p); await p.goto(`${base}/#ghostty`); await settled(p); await p.waitForTimeout(300);
+      await seen(p); await p.goto(`${base}/#ghostty`); await settled(p); await p.waitForTimeout(1000);
       // Each press is held still at a tenth of its time, where the list is partly across.
       const press = (selector) => p.evaluate(async (selector) => {
         const list = document.querySelector('[data-picker]'), stage = document.querySelector('[data-stage]'), edge = () => parseFloat(getComputedStyle(list).clipPath.split(',')[1]), from = edge();
@@ -291,6 +294,10 @@ async function engineRun(name) {
       const opening = await press('[data-pick]'), closing = await press('[data-pick]'), again = await press('[data-pick]'), choosing = await press('a[data-app="css"]'); row.measurements = { opening, closing, again, choosing };
       for (const one of [opening, closing, choosing]) { assert.equal(one.moving, 1, 'the list does not move'); assert.ok(one.both && !one.inert && !one.arriving); assert.ok(one.at > 5 && one.at < 140, `the edge is at ${one.at}`); }
       assert.ok(opening.at > opening.from && closing.at < closing.from, 'the list does not go back the way it came'); assert.deepEqual([opening.list, opening.stage, closing.list, closing.stage, choosing.list, choosing.stage], [true, false, false, true, false, true]);
+      // Closed from its own field, the list hands the focus to the button. Safari gives a pressed button none.
+      await p.locator('[data-pick]').click(); await p.locator('[data-picker-field]').focus(); await p.evaluate(() => document.querySelector('[data-pick]').click()); assert.ok(await p.evaluate(() => document.activeElement.matches('[data-pick]')), 'closing the list lost the focus'); await p.waitForTimeout(600);
+      // A picture still arriving when the list opens is not left half way.
+      await p.evaluate(() => document.querySelector('.windows a[href="#obsidian"]').click()); await p.waitForTimeout(60); await p.evaluate(() => document.querySelector('[data-pick]').click()); await p.waitForTimeout(700); assert.equal(await p.locator('[data-arriving], [data-leaving]').count(), 0); await p.evaluate(() => document.querySelector('[data-pick]').click()); await p.waitForTimeout(600);
       // A second press on the way turns it round without a jump.
       await p.evaluate(() => document.querySelector('[data-pick]').click()); await p.waitForTimeout(60); await p.evaluate(() => document.querySelector('[data-pick]').click()); await p.waitForTimeout(600);
       assert.deepEqual(await p.evaluate(() => [document.querySelector('[data-picker]').hidden, document.querySelector('[data-stage]').hidden, document.querySelector('[data-pick]').getAttribute('aria-expanded')]), [true, false, 'false']);
@@ -595,7 +602,7 @@ async function engineRun(name) {
       // Playwright's Firefox cannot emulate a phone.
       if(name!=='firefox')assert.equal(hint,'Tap to skip');
     });
-    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [430, 932], [844, 390], [768, 1024], [1440, 900]]) await run(`intro-labels-${width}`, { reducedMotion: 'no-preference', viewport: { width, height } }, async (p, _c, row, capture) => {
+    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [430, 932], [844, 390], [768, 1024], [1200, 600], [1440, 900]]) await run(`intro-labels-${width}`, { reducedMotion: 'no-preference', viewport: { width, height } }, async (p, _c, row, capture) => {
       // The bands stand still where they land, so the check has all the time it needs.
       await p.addInitScript(() => { const animate = Element.prototype.animate, timeout = window.setTimeout; Element.prototype.animate = function (...all) { const one = animate.apply(this, all); if (this.matches('[data-intro-slat]')) one.finish(); return one; }; window.setTimeout = (run, delay, ...all) => timeout(run, delay > 1000 && delay < 4000 ? 60000 : delay, ...all); });
       await p.goto(base, { waitUntil: 'domcontentloaded' }); await p.locator('.splash-intro__label').first().waitFor(); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(100);

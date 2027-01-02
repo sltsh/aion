@@ -6,8 +6,8 @@
 .lockup img { width: auto; height: 40px; max-width: none; }
 .site-nav { display: flex; gap: 24px; }
 .site-nav a, .site-nav > span { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-size: 16px; font-weight: 600; text-decoration: none; white-space: pre; }
-.site-nav a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--a-gold-line); transform: scaleX(0); transform-origin: left; }
-.site-nav a:focus-visible::after, .site-nav a[aria-current]::after { transform: scaleX(1); }
+.site-nav a::after, .site-nav > span::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--a-gold-line); transform: scaleX(0); transform-origin: left; }
+.site-nav a:focus-visible::after, .site-nav a[aria-current]::after, .site-nav > span[data-focus]::after { transform: scaleX(1); }
 .site-controls { display: flex; align-items: center; gap: 12px; }
 .source-link { width: 44px; height: 44px; }
 
@@ -34,12 +34,12 @@
 .site-foot p { padding: 16px var(--site-gutter) 32px; font-size: 14px; color: var(--n-text-secondary); }
 
 @media (hover: hover) {
-  .site-nav a:hover::after { transform: scaleX(1); }
-  .hero-base:has(.source-link:hover) + .hero-far .source-link { border-color: var(--slt-second-edge); background: var(--slt-second-hover); color: var(--slt-ink); }
-  .scheme-toggle:hover .switch, .hero-base:has(.scheme-toggle:hover) + .hero-far .switch { border-color: var(--n-text-primary); }
+  .site-nav a:hover::after, .site-nav > span[data-hover]::after { transform: scaleX(1); }
+  .hero-far .source-link[data-hover] { border-color: var(--slt-second-edge); background: var(--slt-second-hover); color: var(--slt-ink); }
+  .scheme-toggle:hover .switch, .scheme-toggle[data-hover] .switch { border-color: var(--n-text-primary); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .site-nav a::after { transition: transform var(--site-feedback) var(--site-ease); }
+  .site-nav a::after, .site-nav > span::after { transition: transform var(--site-feedback) var(--site-ease); }
   .site-bar { transition: transform var(--site-feedback) var(--site-ease), visibility var(--site-feedback); }
   /* Home before the seam is, so the swap of the two layers never catches it halfway. */
   .switch::after { transition: transform calc(var(--site-scene) / 2) var(--site-ease); }

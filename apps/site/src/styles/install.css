@@ -78,6 +78,7 @@
   .pick .icon { transition: transform var(--site-feedback) var(--site-ease); }
 }
 @media (hover: hover) {
+  .picker:has([data-best]) .picker-kind a[aria-current]:not([data-best]):hover { background: var(--slt-second-hover); }
   .pick:hover { background: var(--aion-bg-button-hover); }
   .pick[aria-expanded="false"]:hover { box-shadow: inset 0 0 0 2px var(--n-text-primary); }
 }

@@ -15,6 +15,7 @@ import { mountCopy } from './copy.js';
 import { mountEditor } from './editor/controller.js';
 import type { Rules } from './editor/highlight.js';
 import { mountHero } from './hero/controller.js';
+import { mountMirror } from './hero/mirror.js';
 import { isHomepagePath, runIntro, shouldPlayIntro } from './intro.js';
 import type { SchemeMeasures } from './measures.js';
 import { mountPicker } from './picker.js';
@@ -56,6 +57,7 @@ const disposeEditor = mountEditor(heroRoot, {
   highlighter: async () => (await import('./editor/highlight.js')).createHighlighter(island('aion-rules') as Rules),
   announce,
 });
+const disposeMirror = mountMirror(heroRoot);
 const disposeToggles = mountToggles(document, theme, hero);
 const disposeCopy = mountCopy(document);
 const disposeBar = mountBar(document);
@@ -101,5 +103,5 @@ reducedMotion.addEventListener('change', (event) => {
 }, { signal });
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) return;
-  disposeScroll(); disposePicker(); disposePictures(); disposeBar(); disposeCopy(); disposeToggles(); disposeEditor(); hero.dispose(); theme.dispose(); lifetime.abort();
+  disposeScroll(); disposePicker(); disposePictures(); disposeBar(); disposeCopy(); disposeToggles(); disposeMirror(); disposeEditor(); hero.dispose(); theme.dispose(); lifetime.abort();
 }, { signal });

@@ -29,10 +29,15 @@
 .hero-handle span:first-child { border-radius: var(--site-radius) 0 0 var(--site-radius); }
 .hero-handle span:last-child { border-radius: 0 var(--site-radius) var(--site-radius) 0; }
 .hero-handle:focus-visible { outline-offset: 3px; }
+/* The picture of the other scheme draws the focus rings that it covers, each where the live one is. */
+.hero-far [data-focus] { outline: 2px solid var(--slt-focus); outline-offset: 3px; }
+.hero-far .hero-primary[data-focus] { outline-color: var(--slt-action-ink); outline-offset: -6px; }
+.hero-far .code-window [data-focus] { outline-offset: -2px; }
+.hero-far .code-window .code-own[data-focus] { outline-offset: -5px; }
 
 @media (hover: hover) {
-  .hero-base:has(.hero-primary:hover) + .hero-far .hero-primary { --slt-cut-corner: 16px; background: linear-gradient(var(--aion-bg-hover) 0 0), var(--slt-action-hover); }
-  .hero-base:has(.hero-secondary:hover) + .hero-far .hero-secondary { text-decoration: underline 2px; text-underline-offset: .2em; }
+  .hero-far .hero-primary[data-hover] { --slt-cut-corner: 16px; background: linear-gradient(var(--aion-bg-hover) 0 0), var(--slt-action-hover); }
+  .hero-far .hero-secondary[data-hover] { text-decoration: underline 2px; text-underline-offset: .2em; }
   .hero-handle:hover:not(:focus-visible) { outline: 1px solid var(--n-border); }
   .hero-seam-svg:has(+ .hero-handle:hover) line { stroke: var(--a-gold-line); stroke-width: 3; }
 }
@@ -43,6 +48,4 @@
   .hero-actions .on-phone { display: inline-flex; }
   /* A phone keeps the other scheme in one corner, with nothing to drag. */
   .js .hero-handle { display: none; }
-  /* The corner lies over the switch and the link, so it draws their focus rings. */
-  .hero-base:has(.scheme-toggle:focus-visible) + .hero-far .scheme-toggle, .hero-base:has(.source-link:focus-visible) + .hero-far .source-link { outline: 2px solid var(--a-gold-line); outline-offset: 4px; }
 }

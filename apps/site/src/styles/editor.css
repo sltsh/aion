@@ -41,9 +41,9 @@
 .diptych:has(.code-input:focus-visible) .code-tab { box-shadow: inset 0 4px 0 var(--a-gold-line); }
 
 @media (hover: hover) {
-  .code-file:enabled:hover { background: var(--aion-bg-button-hover); color: var(--n-text-primary); }
-  .code-language:has(select:enabled:hover), .hero-base:has(.code-language select:enabled:hover) + .hero-far .code-language { color: var(--n-text-primary); text-decoration: underline; text-underline-offset: 4px; }
-  .hero-base:has(.code-own:hover) + .hero-far .code-own { background: var(--slt-transfer-hover); color: var(--slt-transfer-hover-ink); }
+  .code-file:enabled:hover, .code-file[data-hover] { background: var(--aion-bg-button-hover); color: var(--n-text-primary); }
+  .code-language:has(select:enabled:hover), .code-language[data-hover] { color: var(--n-text-primary); text-decoration: underline; text-underline-offset: 4px; }
+  .hero-far .code-own[data-hover] { background: var(--slt-transfer-hover); color: var(--slt-transfer-hover-ink); }
 }
 @media (max-width: 900px) {
   .code-window { grid-template: auto 40px 1fr 32px / minmax(0, 1fr); grid-template-areas: 'files' 'tabs' 'code' 'status'; }

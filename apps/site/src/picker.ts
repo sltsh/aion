@@ -29,6 +29,7 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
   const pictures = [...stage.querySelectorAll<HTMLElement>('[data-shows]')];
   const scroll = (): void => section.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 
+  const settle = (): void => { for (const picture of pictures) { picture.removeAttribute('data-leaving'); picture.removeAttribute('data-arriving'); } };
   let opened = false, turn = 0;
   const filter = (): void => {
     const typed = field.value.trim();
@@ -52,6 +53,8 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
     if (open) clear();
     if (open === opened) return;
     opened = open; const now = ++turn;
+    // Safari gives a pressed button no focus, and the list is about to lose it.
+    if (!open && panel.contains(doc.activeElement)) button.focus({ preventScroll: true });
     panel.hidden = stage.hidden = false; panel.inert = !open; stage.inert = open;
     turns.dataset['turn'] = open ? 'opening' : 'closing';
     void panel.offsetWidth; // A list that was hidden needs its first position before it can move from there.
@@ -59,12 +62,12 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
     const rest = (): void => {
       if (now !== turn) return;
       panel.hidden = !open; stage.hidden = open; panel.inert = stage.inert = false; delete turns.dataset['turn'];
-      if (!open) clear();
+      // A hidden picture ends its animation without saying so.
+      if (open) settle(); else clear();
     };
     const moving = panel.getAnimations();
     if (moving.length) void Promise.allSettled(moving.map((one) => one.finished)).then(rest); else rest();
   };
-  const settle = (): void => { for (const picture of pictures) { picture.removeAttribute('data-leaving'); picture.removeAttribute('data-arriving'); } };
   const show = (id: string): void => {
     const link = links.find((one) => one.dataset['app'] === id)!, how = doc.getElementById(id)!;
     name.textContent = link.textContent;

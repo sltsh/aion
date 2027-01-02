@@ -51,7 +51,7 @@ export function labelSpot(line: number, label: Size, view: Size, over: readonly 
   const halfX = label.width / 2, halfY = label.height / 2;
   // In the first and the last corner the two edges share what little is left.
   const edge = Math.max(0, Math.min(AIR, (line - halfX - halfY) / 2, (view.width + view.height - line - halfX - halfY) / 2));
-  const low = Math.max(halfX + edge, line - (view.height - halfY - edge)), high = Math.min(view.width - halfX - edge, line - halfY - edge);
+  const high = Math.min(view.width - halfX - edge, line - halfY - edge), low = Math.min(high, Math.max(halfX + edge, line - (view.height - halfY - edge)));
   const fits = (x: number): boolean => x >= low && x <= high && over.every((box) =>
     x + halfX <= box.left || x - halfX >= box.left + box.width || line - x + halfY <= box.top || line - x - halfY >= box.top + box.height);
   const wanted = Math.min(high, Math.max(low, left + halfX));

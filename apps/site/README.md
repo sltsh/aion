@@ -26,7 +26,8 @@ site's own sheets in `src/styles` load after it. Buttons, headings and the blue 
   be pressed is neutral. A gold line under a button means it is chosen or open.
 - Each kind of app has one colour, shown as a small tag in the list and beside the steps.
 - A link inside a sentence is underlined. Alone it has an icon or an arrow, and in the footer it is a tile.
-- Every control changes visibly under the pointer. In the hero the other layer has to change with it.
+- Every control changes visibly under the pointer. In the hero `src/hero/mirror.ts` shows
+  hover and focus in the other layer too, because it lies on top.
 - The seam is the one large 45 degree cut on the page.
 - No shadows on the page itself, apart from the message that a copy failed. A surface or a line marks an edge.
 
@@ -40,7 +41,7 @@ The hero draws an editor twice,
 once per scheme, with an inert opposite-scheme picture behind a draggable diagonal seam. The seam
 comes to rest in the last word of the heading, `[data-hero-edge]`, and the stripes in those letters
 follow it through `--site-edge`. A
-first-visit splash plays in the dark scheme on either page, can be skipped, and releases the page
+first-visit splash plays in the dark scheme, can be skipped, and releases the page
 when the client fails to load. Reduced
 motion settles every animation at once.
 
@@ -53,7 +54,8 @@ marked in both drawn layers with the CSS Custom Highlight API; browsers without 
 own. Nothing the visitor types leaves the page. `samples.ts` holds the files and
 the language guess for pasted code.
 
-`src/measures.ts` counts how much of the opening sample each colour paints, at build time.
+`src/measures.ts` works out the contrast of each colour for the intro, at build time. `roleShares` in
+`src/editor/lines.ts` counts how much of the code each colour paints.
 The thin strip under the hero, the bars in the palette and their percentages follow the code in the editor.
 
 `src/theme.ts` orders theme requests and synchronizes saved choices, the system preference and
@@ -98,8 +100,7 @@ authored OKLCH tables belong in the design documentation.
 
 Big Shoulders Display and Archivo come with `src/brand`; Monaspace Neon, for code, is in `src/fonts`.
 All three are bundled WOFF2 files under the SIL Open Font License.
-Wordmarks live in `public`, with original artwork in `assets`. The inline SLT mark stays dark
-in both hero layers. `public/aion-vscode*.webp` are the root `screenshots/vscode-*.png`, made
+Wordmarks live in `public`, with original artwork in `assets`. `public/aion-vscode*.webp` are the root `screenshots/vscode-*.png`, made
 smaller for the VS Code picture. `aion-obsidian*`, `aion-t3code*`, `aion-ovis*` and
 `aion-ovis-phone*` are captures of the running apps at twice their size, dark and light: Obsidian
 1.16.2 and T3 Code 0.1.17 with made-up projects and no accounts, and the public Ovis demo, each with
