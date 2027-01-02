@@ -278,6 +278,23 @@ async function engineRun(name) {
       assert.equal(await q.locator('[data-pick-name]').textContent(), 'WezTerm'); assert.ok(row.measurements.landed >= 47 && row.measurements.landed < 200, `a link to one app landed at ${row.measurements.landed}`);
     });
     // The list is several screens tall on a phone, and the steps that take its place are not.
+    for (const width of [1440, 390]) await run(`picker-motion-${width}`, { viewport: { width, height: 900 }, reducedMotion: 'no-preference' }, async (p, _c, row) => {
+      await seen(p); await p.goto(`${base}/#ghostty`); await settled(p); await p.waitForTimeout(300);
+      // Each press is held still at a tenth of its time, where the list is partly across.
+      const press = (selector) => p.evaluate(async (selector) => {
+        const list = document.querySelector('[data-picker]'), stage = document.querySelector('[data-stage]'), edge = () => parseFloat(getComputedStyle(list).clipPath.split(',')[1]), from = edge();
+        document.querySelector(selector).click(); const moving = list.getAnimations(); for (const one of moving) { one.pause(); one.currentTime = 36; }
+        const held = { moving: moving.length, from, at: edge(), both: list.getClientRects().length > 0 && stage.getClientRects().length > 0, arriving: document.querySelectorAll('[data-arriving]').length };
+        for (const one of moving) one.play(); await Promise.allSettled(moving.map((one) => one.finished)); await new Promise((done) => setTimeout(done, 50));
+        return { ...held, list: !list.hidden, stage: !stage.hidden, inert: list.inert || stage.inert };
+      }, selector);
+      const opening = await press('[data-pick]'), closing = await press('[data-pick]'), again = await press('[data-pick]'), choosing = await press('a[data-app="css"]'); row.measurements = { opening, closing, again, choosing };
+      for (const one of [opening, closing, choosing]) { assert.equal(one.moving, 1, 'the list does not move'); assert.ok(one.both && !one.inert && !one.arriving); assert.ok(one.at > 5 && one.at < 140, `the edge is at ${one.at}`); }
+      assert.ok(opening.at > opening.from && closing.at < closing.from, 'the list does not go back the way it came'); assert.deepEqual([opening.list, opening.stage, closing.list, closing.stage, choosing.list, choosing.stage], [true, false, false, true, false, true]);
+      // A second press on the way turns it round without a jump.
+      await p.evaluate(() => document.querySelector('[data-pick]').click()); await p.waitForTimeout(60); await p.evaluate(() => document.querySelector('[data-pick]').click()); await p.waitForTimeout(600);
+      assert.deepEqual(await p.evaluate(() => [document.querySelector('[data-picker]').hidden, document.querySelector('[data-stage]').hidden, document.querySelector('[data-pick]').getAttribute('aria-expanded')]), [true, false, 'false']);
+    });
     for (const [width, height, touch] of [[1440, 700, false], [390, 700, true], [320, 568, true]]) await run(`picker-low-${width}`, { viewport: { width, height }, ...(touch ? { hasTouch: true } : {}) }, async (p, _c, row) => {
       await seen(p); await p.goto(`${base}/#install`); await settled(p); const top = () => p.locator('#install-title').evaluate((e) => e.getBoundingClientRect().top), last = p.locator('a[data-app]').last(), landed = row.measurements = {};
       await p.locator('[data-pick]').click(); await last.scrollIntoViewIfNeeded(); if (touch) await last.tap(); else await last.click(); await p.waitForTimeout(100); landed.chosen = await top();
@@ -315,8 +332,11 @@ async function engineRun(name) {
     });
     await run('picker-wipe', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
       await seen(p); await p.goto(`${base}/#install`); await settled(p); const layers = () => p.locator('[data-shows]').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => e.dataset.shows));
-      await pick(p, 'obsidian'); const during = await layers(); await pick(p, 'ghostty'); await p.waitForTimeout(1200); row.measurements = { during, after: await layers() };
-      assert.deepEqual([...during].sort(), ['obsidian', 'vscode'], 'the new picture has nothing under it'); assert.deepEqual(row.measurements.after, ['terminal']);
+      const window = (id) => p.evaluate((id) => document.querySelector(`.windows a[href="#${id}"]`).click(), id);
+      await window('obsidian'); const during = await layers(); await window('t3code'); await p.waitForTimeout(1200); row.measurements = { during, after: await layers() };
+      assert.deepEqual([...during].sort(), ['obsidian', 'vscode'], 'the new picture has nothing under it'); assert.deepEqual(row.measurements.after, ['t3code']);
+      // Behind the list the new picture is already in place, so only one edge moves.
+      await pick(p, 'ghostty'); assert.deepEqual(await layers(), ['terminal']);
     });
 
     // The thin bar, and the way down the page.

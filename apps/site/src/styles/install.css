@@ -9,7 +9,13 @@
 .pick[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .pick-all { display: none; }
 
-/* The list and the steps take turns in one place, on the same ground. */
+/* The list and the steps take turns in one place, on the same ground. While they change over, the one
+   that stays sets the height and the list lies on top, behind a diagonal edge that goes back the way it came. */
+.turns { position: relative; }
+.turns[data-turn] { overflow: clip; }
+.picker { position: relative; z-index: 1; clip-path: polygon(0 0, 0 0, -45% 100%, -45% 100%); }
+.picker[data-open] { clip-path: polygon(0 0, 145% 0, 100% 100%, -45% 100%); }
+[data-turn="opening"] > .stage, [data-turn="closing"] > .picker { position: absolute; inset: 0 0 auto; }
 .stage, .picker { min-height: clamp(560px, 40vw, 720px); padding: 32px; }
 .stage { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; overflow: hidden; }
 .stage-steps { min-width: 0; }
@@ -22,9 +28,7 @@
 /* A link to one app stops at the heading above its steps. */
 .how { display: grid; align-content: start; gap: 24px; min-width: 0; scroll-margin-top: 210px; }
 .how-get, .how-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.how-more { gap: 12px 8px; }
 .how-more .slt-link { display: inline-flex; align-items: center; min-height: 44px; }
-.how-more .slt-transfer + .slt-link { margin-left: 12px; }
 .how .slt-tag, .picker .slt-tag { justify-self: start; align-self: start; }
 [data-kind="0"] { background: var(--aion-blue-subtle); color: var(--aion-blue-text); }
 [data-kind="1"] { background: var(--aion-teal-subtle); color: var(--aion-teal-text); }
@@ -64,13 +68,12 @@
 /* On the columns of the panel above. */
 .missing { display: grid; grid-template-columns: 5fr 7fr; align-items: center; justify-items: start; gap: 4px 48px; padding: 28px 32px 0; }
 /* The list has the same link when it finds nothing. */
-.install:has(.picker-none:not([hidden])) .missing { display: none; }
+.install:has(.picker[data-open] .picker-none:not([hidden])) .missing { display: none; }
 
-@keyframes panel-in { from { clip-path: polygon(0 0, 0 0, -45% 100%, -45% 100%); } to { clip-path: polygon(0 0, 145% 0, 100% 100%, -45% 100%); } }
 /* Behind a diagonal edge, the way the hero changes scheme. The margin leaves room for the shadow of a window. */
 @keyframes picture-in { from { clip-path: polygon(-60px -60px, -60px -60px, -60px calc(100% + 60px), -60px calc(100% + 60px)); } to { clip-path: polygon(-60px -60px, calc(145% + 60px) -60px, calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px)); } }
 @media (prefers-reduced-motion: no-preference) {
-  .picker { animation: panel-in calc(var(--site-scene) / 2) var(--site-ease); }
+  .picker { transition: clip-path calc(var(--site-scene) / 2) var(--site-ease); }
   .stage-view > [data-arriving] { animation: picture-in var(--site-scene) var(--site-ease); }
   .pick .icon { transition: transform var(--site-feedback) var(--site-ease); }
 }
