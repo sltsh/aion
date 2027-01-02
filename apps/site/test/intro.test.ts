@@ -3,7 +3,7 @@ import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
 import { measures } from '../src/measures.js';
 import { SITE_PAIRS } from '../src/pairs.js';
-import { INTRO_KEY, introMarkup, isHomepagePath, runIntro, shouldPlayIntro } from '../src/intro.js';
+import { INTRO_KEY, introMarkup, isHomepagePath, labelBox, labelSize, labelSpot, runIntro, shouldPlayIntro } from '../src/intro.js';
 import type { IntroEnv } from '../src/intro.js';
 import { themeBootstrap } from '../src/theme.js';
 
@@ -114,6 +114,21 @@ describe('navigation-aware intro eligibility', () => {
     expect(isHomepagePath('/')).toBe(true);
     expect(isHomepagePath('/index.html')).toBe(true);
     expect(isHomepagePath('/palette.html')).toBe(false);
+  });
+});
+
+describe('the labels on the bands', () => {
+  it('stand whole inside their own band, on the screen and clear of the name, on every size of screen', () => {
+    for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [600, 960], [844, 390], [768, 1024], [1100, 800], [1440, 900], [1920, 1080]] as const) {
+      const step = (width + height) / 8, size = labelSize(step + 2), plate = { left: width / 2 - 136, top: height / 2 - 64, width: 272, height: 128 };
+      for (let index = 0; index < 8; index += 1) {
+        const box = labelBox('function', index === 2 ? '10.44' : '8.35', size), line = index * step + step / 2 + 1, at = labelSpot(line, box, { width, height }, [plate], 16), where = `${width}x${height} band ${index}`;
+        expect(at.x + at.y, where).toBeCloseTo(line); expect(box.width + box.height, where).toBeLessThanOrEqual(step + 2 + .3 * size);
+        expect(at.x - box.width / 2, where).toBeGreaterThanOrEqual(0); expect(at.y - box.height / 2, where).toBeGreaterThanOrEqual(0);
+        expect(at.x + box.width / 2, where).toBeLessThanOrEqual(width); expect(at.y + box.height / 2, where).toBeLessThanOrEqual(height);
+        expect(Math.abs(at.x - width / 2) >= 136 + box.width / 2 || Math.abs(at.y - height / 2) >= 64 + box.height / 2, where).toBe(true);
+      }
+    }
   });
 });
 

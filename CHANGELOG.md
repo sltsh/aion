@@ -11,6 +11,7 @@ the versions follow Semantic Versioning.
   blue section on why Aion exists, and the install steps at the end of the page.
 - Site: every download is a blue button, each kind of app has its own colour, and buttons and links show
   more clearly when the pointer is on them.
+- Site: the labels in the opening animation fit on a phone. They were cut off by their stripe or the edge.
 - Site: a link to the site shows a picture of both themes instead of the logo alone.
 
 ## 3.0.0

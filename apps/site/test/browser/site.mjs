@@ -595,6 +595,22 @@ async function engineRun(name) {
       // Playwright's Firefox cannot emulate a phone.
       if(name!=='firefox')assert.equal(hint,'Tap to skip');
     });
+    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [430, 932], [844, 390], [768, 1024], [1440, 900]]) await run(`intro-labels-${width}`, { reducedMotion: 'no-preference', viewport: { width, height } }, async (p, _c, row, capture) => {
+      // The bands stand still where they land, so the check has all the time it needs.
+      await p.addInitScript(() => { const animate = Element.prototype.animate, timeout = window.setTimeout; Element.prototype.animate = function (...all) { const one = animate.apply(this, all); if (this.matches('[data-intro-slat]')) one.finish(); return one; }; window.setTimeout = (run, delay, ...all) => timeout(run, delay > 1000 && delay < 4000 ? 60000 : delay, ...all); });
+      await p.goto(base, { waitUntil: 'domcontentloaded' }); await p.locator('.splash-intro__label').first().waitFor(); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(100);
+      const labels = row.measurements = await p.evaluate(() => {
+        const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }, over = ['.splash-intro__plate', '.splash-intro__skip'].map((name) => box(document.querySelector(name)));
+        return [...document.querySelectorAll('[data-intro-slat]')].map((slat, index, all) => {
+          const band = (innerWidth + innerHeight) / all.length, parts = [...slat.querySelector('.splash-intro__label').childNodes].map((node) => { const range = document.createRange(); range.selectNodeContents(node); return box(range); });
+          // The letters are lower than their line, so each corner may lie that much outside the band.
+          const first = parts[0], last = parts.at(-1), slack = (last.bottom - last.top) * .2;
+          return { role: slat.dataset.index, inside: parts.every((r) => r.left >= 2 && r.top >= 2 && r.right <= innerWidth - 2 && r.bottom <= innerHeight - 2), band: first.left + first.top + slack >= index * band && Math.max(...parts.map((r) => r.right)) + last.bottom - slack <= (index + 1) * band + 2, clear: parts.every((r) => over.every((o) => r.right <= o.left || r.left >= o.right || r.bottom <= o.top || r.top >= o.bottom)) };
+        });
+      });
+      assert.equal(labels.length, 8); for (const label of labels) assert.ok(label.inside && label.band && label.clear, `label ${label.role} is cut off or covered: ${JSON.stringify(label)}`);
+      await capture();
+    });
     await run('intro-reload',{reducedMotion:'no-preference'},async(p,_c,row,capture)=>{
       await p.addInitScript(introProbe);await p.goto(base,{waitUntil:'domcontentloaded'});
       await p.waitForFunction(()=>window.__introProbe.removedAt!==null);await p.waitForTimeout(750);
