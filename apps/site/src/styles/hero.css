@@ -12,12 +12,14 @@
 .hero-headline { margin-inline: auto; white-space: nowrap; }
 .hero-sub { max-width: 38em; margin: 20px auto 0; color: var(--n-text-secondary); text-wrap: balance; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 24px; margin-top: 28px; }
-.hero-primary:active { transform: translateY(2px); }
 .hero-secondary { display: inline-flex; align-items: center; min-height: 44px; }
 .hero-actions .on-phone { display: none; }
+/* A phone has no edge that crosses the words, so there the stripes run in by themselves, once the intro has gone. */
+:root:is([data-intro], :has(.splash-intro)) .hero-headline.slt-stripes.slt-light { animation: none; }
 @media (min-width: 601px) {
   /* The stripes run along the edge between the schemes. Until it arrives there are none. */
   .js .hero-headline { --slt-stripes-at: calc(var(--site-edge, 99em) - .62em); }
+  :root.js .hero-headline.slt-stripes.slt-light { animation: none; }
 }
 
 /* The change of colour is the edge. It gets a line only while it is pointed at, focused or held. */
@@ -36,7 +38,8 @@
 .hero-far .code-window .code-own[data-focus] { outline-offset: -5px; }
 
 @media (hover: hover) {
-  .hero-far .hero-primary[data-hover] { --slt-cut-corner: 16px; background: linear-gradient(var(--aion-bg-hover) 0 0), var(--slt-action-hover); }
+  .hero-far .hero-primary[data-hover] { --slt-cut-corner: 18px; --slt-shade: var(--aion-bg-hover); background-color: var(--slt-action-hover); }
+  .hero-far .hero-primary[data-press] { --slt-cut-corner: 0px; transition-duration: calc(var(--slt-motion-hover) / 2); }
   .hero-far .hero-secondary[data-hover] { text-decoration: underline 2px; text-underline-offset: .2em; }
   .hero-handle:hover:not(:focus-visible) { outline: 1px solid var(--n-border); }
   .hero-seam-svg:has(+ .hero-handle:hover) line { stroke: var(--a-gold-line); stroke-width: 3; }

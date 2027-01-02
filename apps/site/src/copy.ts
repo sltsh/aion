@@ -25,7 +25,7 @@ export function mountCopy(root: Document | HTMLElement): () => void {
     const previous = copiedTimers.get(source);
     if (previous !== undefined) clearTimeout(previous);
     copiedTimers.delete(source);
-    delete source.dataset['copied'];
+    delete source.dataset['done'];
     delete source.dataset['copyStatus'];
   };
   const clearStatus = (): void => {
@@ -46,7 +46,7 @@ export function mountCopy(root: Document | HTMLElement): () => void {
   const showCopyResult = (source: HTMLElement, success: boolean): void => {
     clearCopy(source);
     source.dataset['copyStatus'] = success ? 'success' : 'error';
-    if (success) source.dataset['copied'] = 'true';
+    if (success) source.dataset['done'] = '';
     announce(success ? CONTENT.copy.success : CONTENT.copy.failed, !success, success ? 'success' : 'error');
     copiedTimers.set(source, setTimeout(() => clearCopy(source), COPIED_MS));
   };

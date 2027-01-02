@@ -14,10 +14,11 @@ const LISTED = listed(PORTS);
 const OPENING = LISTED[0]!;
 
 /** One colour for each kind of app, in the list and beside the steps. */
-const tag = (kind: Kind, id = ''): string => `<p class="slt-tag"${id} data-kind="${KINDS.indexOf(kind)}">${kind}</p>`;
+const COLOURS = ['blue', 'teal', 'violet', 'copper'];
+const tag = (kind: Kind, id = ''): string => { const colour = COLOURS[KINDS.indexOf(kind)]; return `<p class="slt-tag${colour ? ` slt-kind-${colour}` : ''}"${id}>${kind}</p>`; };
 
 const step = ([does, text]: Step): string => `<li><div class="step"><p>${escapeHtml(does)}</p>${text
-  ? `<button type="button" class="copy slt-second slt-small" data-copy data-text="${escapeAttr(text)}" disabled><span class="copy-label">${icon('copy')}${copy.label}</span><span class="copy-done is-copied">${copy.copied}</span></button></div><pre tabindex="0">${escapeHtml(text)}</pre>` : '</div>'}</li>`;
+  ? `<button type="button" class="copy slt-second slt-small slt-confirm" data-copy data-text="${escapeAttr(text)}" disabled><span>${icon('copy')}${copy.label}</span><span>${icon('check')}${copy.copied}</span></button></div><pre tabindex="0">${escapeHtml(text)}</pre>` : '</div>'}</li>`;
 
 /** One app's button and steps. An app set up by pasting commands leads with them, and its files are the second way. */
 const how = (app: App, flags: SiteFlags): string => {
@@ -45,7 +46,7 @@ const request = `<a class="slt-link" href="${portRequest()}">${icon('github')}${
 
 /** The heading picks the app. Every app's steps are in the page, and without JavaScript they stand one under another. */
 export const renderInstall = (flags: SiteFlags): string => `<section class="install" id="install" aria-labelledby="install-title" data-install>
-  <h2 class="slt-heading" id="install-title">${withLogo(install.title)} <span class="pick-all">${install.every}</span><button type="button" class="pick" data-pick aria-expanded="false" aria-controls="picker" aria-describedby="pick-hint" disabled><b data-pick-name>${OPENING.name}</b>${icon('more')}</button></h2><span id="pick-hint" hidden>${install.change}</span>
-  <div class="turns" data-turns><div class="picker slt-panel" id="picker" data-picker hidden><div class="picker-field slt-field">${icon('search')}<input type="text" data-picker-field aria-label="${install.find}" placeholder="${install.find}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>${kinds()}<div class="picker-none" data-picker-none hidden><b></b>${request}</div></div>
+  <h2 class="slt-heading" id="install-title">${withLogo(install.title)} <span class="pick-all">${install.every}</span><button type="button" class="pick slt-pick slt-opens" data-pick aria-expanded="false" aria-controls="picker" aria-describedby="pick-hint" disabled><b data-pick-name>${OPENING.name}</b></button></h2><span id="pick-hint" hidden>${install.change}</span>
+  <div class="turns" data-turns><div class="picker slt-panel" id="picker" data-picker hidden><div class="picker-field slt-field"><span class="slt-search">${icon('search')}<input type="search" data-picker-field aria-label="${install.find}" placeholder="${install.find}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></span></div>${kinds()}<div class="picker-none" data-picker-none hidden><b></b>${request}</div></div>
   <div class="stage slt-panel" data-stage><div class="stage-steps">${LISTED.map((app) => how(app, flags)).join('')}</div><div class="stage-view" aria-hidden="true">${PICTURES.map(picture).join('')}</div></div></div>
   <div class="missing"><h3 class="slt-subheading">${install.missing}</h3>${request}</div></section>`;

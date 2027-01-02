@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildPalette, contrastEmitted, hexToOklch, lightPalette } from '@sltsh/aion-tokens';
+import { buildPalette, compositeEmitted, contrastEmitted, hexToOklch, lightPalette } from '@sltsh/aion-tokens';
 import { dark, light } from '@sltsh/aion-css';
 import { variables } from '@sltsh/aion-lab/variables';
 import { measures, measureIsland } from '../src/measures.js';
@@ -17,8 +17,12 @@ for (const scheme of ['dark', 'light'] as const) {
   });
   test(`every site text pair passes in ${scheme}`, () => {
     const values = { ...(scheme === 'dark' ? dark() : light()), ...variables(palette) };
-    for (const pair of SITE_PAIRS) expect(contrastEmitted(
-      hexToOklch(values[pair.fg]!), hexToOklch(values[pair.bg]!)), pair.where).toBeGreaterThanOrEqual(pair.floor);
+    for (const { fg, bg, on, where, floor } of SITE_PAIRS) {
+      const ground = values[bg]!, solid = hexToOklch(ground.slice(0, 7));
+      // A see-through ground without the surface under it would be read as if it were solid.
+      expect(ground.length === 9, where).toBe(on !== undefined);
+      expect(contrastEmitted(hexToOklch(values[fg]!), on ? compositeEmitted(solid, parseInt(ground.slice(7), 16) / 255, hexToOklch(values[on]!)) : solid), where).toBeGreaterThanOrEqual(floor);
+    }
   });
 }
 

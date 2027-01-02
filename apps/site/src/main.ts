@@ -28,7 +28,7 @@ const root = document.documentElement;
 const lifetime = new AbortController();
 const { signal } = lifetime;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const ease = getComputedStyle(root).getPropertyValue('--slt-ease-out').trim() || 'cubic-bezier(.22, 1, .36, 1)';
+const ease = getComputedStyle(root).getPropertyValue('--slt-ease-out').trim();
 const store = (name: 'localStorage' | 'sessionStorage'): Storage | null => { try { return window[name]; } catch { return null; } };
 const island = (id: string): unknown => JSON.parse(document.getElementById(id)?.textContent ?? 'null');
 
@@ -66,9 +66,14 @@ const navigationType = (performance.getEntriesByType('navigation')[0] as Perform
 const disposePicker = mountPicker(document, { reducedMotion, announce, arriving: navigationType === undefined || navigationType === 'navigate' });
 const disposeScroll = mountScroll(document, reducedMotion);
 
-// A theme chosen during the intro is an interaction, so the seam stays where it is.
+// A theme chosen during the intro is an interaction, so the seam stays where it is. Nothing opens twice for a visitor who comes back.
 const introGeneration = theme.generation;
-const arrive = (): void => { if (theme.generation === introGeneration) hero.arrive(); };
+const arrive = (): void => {
+  if (theme.generation === introGeneration && navigationType !== 'back_forward') hero.arrive();
+  // The stripes have their run on a phone. Widened and narrowed again, the page would play it once more.
+  const run = heroRoot.querySelector('.hero-headline')!.getAnimations();
+  void Promise.allSettled(run.map((one) => one.finished)).then(() => { root.dataset.sltStill = ''; });
+};
 const playIntro = (): boolean => {
   const { hash, pathname } = window.location;
   if (!isHomepagePath(pathname) || !shouldPlayIntro({ reducedMotion: reducedMotion.matches, hash, session: store('sessionStorage'), navigationType })) return false;

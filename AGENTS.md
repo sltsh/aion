@@ -219,7 +219,8 @@ Round uncut controls with `--site-radius`; an element with a 45 degree cut and t
 `aion.css` rounds every control, so `base.css` resets it and each control opts in.
 `src/brand` is copied in by the brand tool and checked against it, so never edit it; override it in `src/styles`.
 Redraw `public/share.png` and `assets/readme-hero.png` with `share/draw.mjs` when the hero heading, the palette or the VS Code screenshots change.
-Use approved motion-token fallbacks because the production document root does not define the SLT motion variables.
+Read the timing from the `--slt-motion-*` and `--slt-ease-*` variables of `src/brand`; write no copy or fallback, and add no transition to a part that the kit moves.
+Use a brand kit part where one exists. The app steps keep their own code block, because the kit's leaves a phone too little of a long command, and the thumb of the scheme switch keeps the gold of a line, because the gold of a button misses 3:1 on Aion Light.
 No rival comparison on the site. That table belongs to the READMEs.
 
 ## Do not

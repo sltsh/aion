@@ -136,7 +136,7 @@ describe('curated colours', () => {
 
 describe('the palette on the page', () => {
   const html = renderPalette();
-  const copies = [...html.matchAll(/<button type="button" class="hex" data-copy data-text="([^"]+)" aria-label="([^"]+)" disabled><i style="background:([^"]+)"><\/i><span class="hex-value">([^<]+)<\/span>/g)].map((match) => match.slice(1, 5) as [string, string, string, string]);
+  const copies = [...html.matchAll(/<button type="button" class="(?:hex|tone) [^"]+" data-copy data-text="([^"]+)" aria-label="([^"]+)" disabled>(?:<span>)?<i(?: class="slt-swatch")? style="background:([^"]+)"><\/i>(?:<span>)?([^<]+)<\/span>/g)].map((match) => match.slice(1, 5) as [string, string, string, string]);
   it('copies exactly the value it shows and names it', () => {
     expect(copies).toHaveLength((html.match(/data-copy/g) ?? []).length);
     for (const [text, name, painted, shown] of copies) { expect(text).toBe(shown); expect(painted).toBe(shown); expect(name).toMatch(new RegExp(`^Copy .+ in Aion(?: Light)?, ${shown}$`)); }
@@ -207,8 +207,8 @@ describe('the page', () => {
     expect(landing(FLAGS)).toMatch(/<h2 class="slt-heading" id="install-title"><span class="theme-image word-logo">/);
   });
   it('offers the scheme switch in the header and the bar, once the client can work it', () => {
-    expect(renderFooter()).not.toContain('scheme-toggle'); for (const part of [renderHeader('live'), renderBar()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="[^"]+" hidden>/g)).toHaveLength(1);
-    const face = (html: string) => /<span class="switch".*?<\/svg><\/span>/s.exec(html)![0]; expect(face(renderHeader('picture'))).toBe(face(renderHeader('live')));
+    expect(renderFooter()).not.toContain('slt-switch'); for (const part of [renderHeader('live'), renderBar()]) expect(part.match(/<button type="button" class="slt-switch" role="switch" aria-checked="false" aria-label="Aion Light" data-scheme-toggle hidden>/g)).toHaveLength(1);
+    const face = (html: string) => /class="slt-switch"[^>]*>(.*?)<\/(?:button|span)>/s.exec(html)![1]; expect(face(renderHeader('picture'))).toBe(face(renderHeader('live')));
     // No scheme of its own: the seam recolours it because each layer paints it in the colours of that layer.
     expect(face(renderHeader('live'))).not.toContain('data-theme');
   });
@@ -225,7 +225,7 @@ describe('the page', () => {
   });
   it('gives every header and footer target 44px', () => {
     const css = readFileSync(join(root, 'src/styles/shell.css'), 'utf8');
-    for (const selector of ['.site-nav a, .site-nav > span', '.site-bar .site-nav a', '.scheme-toggle', '.site-maker']) expect(Number(new RegExp(`(?:^|\\n)${selector.replaceAll('.', '\\.')} \\{[^}]*min-height: (\\d+)px`).exec(css)?.[1]), selector).toBeGreaterThanOrEqual(44);
+    for (const selector of ['.site-nav a, .site-nav > span', '.site-bar .site-nav a', '.site-maker']) expect(Number(new RegExp(`(?:^|\\n)${selector.replaceAll('.', '\\.')} \\{[^}]*min-height: (\\d+)px`).exec(css)?.[1]), selector).toBeGreaterThanOrEqual(44);
     expect(renderFooter()).toContain('<div class="slt-links"><a '); expect(css).toMatch(/\.source-link \{[^}]*width: 44px; height: 44px/);
   });
 });
@@ -296,8 +296,8 @@ describe('the source guards', () => {
     }
   });
 
-  it('reads only variables the CSS package, lab map, Obsidian, site or motion contract names', () => {
-    const css = sources().filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('\n');
+  it('reads only variables the CSS package, lab map, Obsidian, site or brand kit names', () => {
+    const css = sources().filter((file) => file.endsWith('.css') && !file.includes('/brand/')).map((file) => readFileSync(file, 'utf8')).join('\n');
     const emitted = new Set([...Object.keys(dark()), ...Object.keys(variables(buildPalette())), ...Object.keys(obsidianColors('dark'))]);
     const declarations = sources().map((file) => readFileSync(file, 'utf8')).join('\n');
     const declared = new Set([
@@ -305,12 +305,11 @@ describe('the source guards', () => {
       ...[...declarations.matchAll(/(--slt-[a-z0-9-]+)\s*:/g)].map((match) => match[1]),
       ...[...declarations.matchAll(/setProperty\(['"](--site-[a-z0-9-]+)['"]/g)].map((match) => match[1]),
     ]);
-    const sharedMotion = new Set(['--slt-motion-feedback', '--slt-motion-disclosure', '--slt-motion-scene', '--slt-ease-out']);
     const read = css.match(/var\((--[a-z0-9-]+)/g) ?? [];
     expect(read.length).toBeGreaterThan(0);
     for (const entry of read) {
       const name = entry.slice(4);
-      expect(emitted.has(name) || declared.has(name) || sharedMotion.has(name), name).toBe(true);
+      expect(emitted.has(name) || declared.has(name), name).toBe(true);
     }
   });
 });

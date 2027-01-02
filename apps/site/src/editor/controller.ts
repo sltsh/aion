@@ -1,3 +1,4 @@
+import { roll } from '../brand/slt-motion.js';
 import { CONTENT } from '../content.js';
 import { escapeHtml } from '../render/html.js';
 import { SHOWN_ROLES } from '../roles.js';
@@ -98,13 +99,19 @@ export function mountEditor(hero: HTMLElement, env: EditorEnv): () => void {
     }
     lines = next; source = field.value.split('\n'); mark(); scroll();
   };
+  /** Another file turns the percentages over. While someone types they just change. */
+  let turning = false;
   const weigh = (counts: RoleCounts): void => {
     const shares = roleShares(counts, SHOWN_ROLES);
     for (const role of SHOWN_ROLES) {
       for (const slat of all(`[data-slat="${role}"]`)) slat.style.setProperty('--site-share', String(shares[role].width));
       for (const bar of all(`[data-share="${role}"]`)) bar.style.setProperty('--site-bar', String(shares[role].bar));
-      for (const label of all(`[data-percent="${role}"]`)) label.textContent = `${shares[role].percent}%`;
+      for (const label of all(`[data-percent="${role}"]`)) {
+        const before = label.textContent!; label.textContent = `${shares[role].percent}%`;
+        if (turning) void roll(label, before);
+      }
     }
+    turning = false;
   };
   const load = (): Promise<Highlighter> => loading ??= env.highlighter().then((next) => ready = next, (error: unknown) => { loading = undefined; throw error; });
   const warm = (next: Language): void => { load().then((coloured) => coloured.load(next)).catch(() => { /* Painting reports a failure when it matters. */ }); };
@@ -151,7 +158,7 @@ export function mountEditor(hero: HTMLElement, env: EditorEnv): () => void {
     for (const intent of ['pointerenter', 'focus']) file.addEventListener(intent, () => warm(next), { signal, once: true });
     file.addEventListener('click', () => {
       field.value = sample(next); field.scrollTo(0, 0);
-      speak(next); rename(next); idle(); void paint();
+      speak(next); rename(next); idle(); turning = true; void paint();
     }, { signal });
   }
   for (const label of own) {
@@ -165,14 +172,14 @@ export function mountEditor(hero: HTMLElement, env: EditorEnv): () => void {
     }, { signal });
   }
   select.disabled = false;
-  select.addEventListener('change', () => { speak(select.value as Language); rename(); void paint(); }, { signal });
+  select.addEventListener('change', () => { speak(select.value as Language); rename(); turning = true; void paint(); }, { signal });
 
   field.addEventListener('scroll', scroll, { signal });
   field.addEventListener('paste', () => { replaced = field.selectionEnd - field.selectionStart >= field.value.trimEnd().length; }, { signal });
   field.addEventListener('input', () => {
     // Only a paste over everything is a new file; an edit keeps the language in use.
     if (replaced) {
-      replaced = false;
+      replaced = false; turning = true;
       const found = guess(field.value);
       if (found) speak(found);
       view.requestAnimationFrame(() => field.scrollTo(0, 0));

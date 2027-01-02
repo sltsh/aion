@@ -29,6 +29,11 @@ site's own sheets in `src/styles` load after it. Buttons, headings and the blue 
 - Every control changes visibly under the pointer. In the hero `src/hero/mirror.ts` shows
   hover and focus in the other layer too, because it lies on top.
 - The seam is the one large 45 degree cut on the page.
+- Buttons, details and their timing come from the kit, movement included, so `src/styles` adds no
+  transition of its own to them. What the site moves itself: the seam, the scheme switch, the list of apps and
+  its pictures, the line under a link of the header, the thin header and the bars of the palette.
+- On opening, the stripes cross the headline once: with the seam on a wide page, by themselves on a phone.
+  Another file in the editor turns the percentages over. Nothing of this plays again on the way back.
 - No shadows on the page itself, apart from the message that a copy failed. A surface or a line marks an edge.
 
 ## Structure
@@ -151,6 +156,8 @@ drawn code, and the seam's handle covers no control and is gone at phone widths.
   and keeps its place through a change of scheme.
 - `switch-*`, `throw-*`: the scheme switch, its reversal, storage across tabs, the keyboard
   and the drag.
+- `opening-*`, `percentages-turn`: the stripes run once, after the intro and not on the way back, and the
+  percentages turn for another file but not while someone types.
 - `splash-*`, `intro-*`: skipping, replay on reload and not on back or forward, a blocked client,
   and dropped frames. Only Firefox asserts the frames; its headless compositor drops 4 to 6.
 - `resize-*`: a resize or a late font starts no motion and moves nothing afterwards.

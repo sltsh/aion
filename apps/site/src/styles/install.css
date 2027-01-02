@@ -2,11 +2,7 @@
 /* The heading is the control: it names the app, and pressing the name opens the list. */
 .install h2 { display: flex; align-items: center; gap: .3em; margin-bottom: 32px; white-space: nowrap; }
 .install h2 .theme-image { align-self: center; }
-.pick { display: inline-flex; align-items: center; gap: .3em; padding: .22em .36em; background: var(--aion-bg-button); border-radius: var(--site-radius); box-shadow: inset 0 0 0 1px var(--n-border); color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; }
 .pick b { font-weight: inherit; text-box: trim-both cap alphabetic; }
-.pick .icon { width: .52em; height: .52em; stroke-width: 2.6; }
-.pick[aria-expanded="true"] { background: var(--slt-selected); box-shadow: inset 0 -4px var(--slt-focus); }
-.pick[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .pick-all { display: none; }
 
 /* The list and the steps take turns in one place, on the same ground. While they change over, the one
@@ -24,34 +20,23 @@
 .stage-view > div:not([data-on], [data-leaving]), .how:not([data-on]), .how h3 { display: none; }
 .stage-view > [data-arriving] { z-index: 1; }
 
-
 /* A link to one app stops at the heading above its steps. */
 .how { display: grid; align-content: start; gap: 24px; min-width: 0; scroll-margin-top: 210px; }
 .how-get, .how-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .how-more .slt-link { display: inline-flex; align-items: center; min-height: 44px; }
 .how .slt-tag, .picker .slt-tag { justify-self: start; align-self: start; }
-[data-kind="0"] { background: var(--aion-blue-subtle); color: var(--aion-blue-text); }
-[data-kind="1"] { background: var(--aion-teal-subtle); color: var(--aion-teal-text); }
-[data-kind="2"] { background: var(--aion-violet-subtle); color: var(--aion-violet-text); }
-[data-kind="3"] { background: var(--aion-copper-subtle); color: var(--aion-copper-text); }
 .how ol { display: grid; gap: 22px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .how li { min-width: 0; line-height: 1.5; }
 .step { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
 .step p { max-width: 48ch; text-wrap: pretty; }
-.how pre { margin: 8px 0 0; padding: 14px 16px; overflow-x: auto; background: var(--n-editor); border: 0; border-radius: var(--site-radius); font: 400 14px/1.7 var(--site-mono); scrollbar-width: thin; }
+/* The button stands above the command. Beside it, it would leave a phone twenty characters of a long one. */
+.copy { flex: none; }
+.how pre { margin-top: 8px; padding: 14px 16px; background: var(--n-editor); font-family: var(--site-mono); scrollbar-width: thin; }
 .how pre:focus-visible { outline-offset: 0; }
-
-/* Both labels share a cell, so the button keeps its width while it confirms. */
-.copy { display: grid; flex: none; }
 .copy:disabled { display: none; }
-.copy span { grid-area: 1 / 1; text-box: trim-both cap alphabetic; }
-.copy .icon { display: inline-block; width: 16px; height: 16px; margin-block: -3px; margin-right: 6px; vertical-align: calc(.5cap - 5px); }
-.copy-done, .copy[data-copied] .copy-label { visibility: hidden; }
-.copy[data-copied] .copy-done { visibility: visible; }
 
-.picker-field { position: relative; margin-bottom: 14px; }
-.picker-field .icon { position: absolute; top: 14px; left: 14px; width: 20px; height: 20px; color: var(--n-text-secondary); pointer-events: none; }
-.picker-field input[data-picker-field] { padding-left: 44px; caret-color: var(--a-gold-line); }
+.picker-field { margin-bottom: 14px; }
+.picker-field input { caret-color: var(--a-gold-line); }
 .picker-field input::placeholder { color: var(--n-text-secondary); opacity: 1; }
 .picker-kind { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 32px; padding: 14px 0; }
 .picker-kind:not([hidden]) ~ .picker-kind { border-top: 1px solid var(--n-divider); }
@@ -73,14 +58,11 @@
 /* Behind a diagonal edge, the way the hero changes scheme. The margin leaves room for the shadow of a window. */
 @keyframes picture-in { from { clip-path: polygon(-60px -60px, -60px -60px, -60px calc(100% + 60px), -60px calc(100% + 60px)); } to { clip-path: polygon(-60px -60px, calc(145% + 60px) -60px, calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px)); } }
 @media (prefers-reduced-motion: no-preference) {
-  .picker { transition: clip-path calc(var(--site-scene) / 2) var(--site-ease); }
-  .stage-view > [data-arriving] { animation: picture-in var(--site-scene) var(--site-ease); }
-  .pick .icon { transition: transform var(--site-feedback) var(--site-ease); }
+  .picker { transition: clip-path var(--slt-motion-disclosure) var(--slt-ease-out); }
+  .stage-view > [data-arriving] { animation: picture-in var(--slt-motion-scene) var(--slt-ease-out); }
 }
 @media (hover: hover) {
   .picker:has([data-best]) .picker-kind a[aria-current]:not([data-best]):hover { background: var(--slt-second-hover); }
-  .pick:hover { background: var(--aion-bg-button-hover); }
-  .pick[aria-expanded="false"]:hover { box-shadow: inset 0 0 0 2px var(--n-text-primary); }
 }
 /* No list without a client to work it: every app's steps stand one under another. The page's first script waits four seconds for the client. */
 :root:not([data-client]) :is(.pick, .stage-view) { display: none; }
@@ -106,5 +88,8 @@
 @media (max-width: 600px) {
   /* The name gets a line of its own, as wide for every app and tall enough for a thumb. */
   .install h2 { flex-wrap: wrap; gap: 14px .3em; }
-  .pick { flex: 1 0 100%; justify-content: space-between; min-height: 52px; font-size: min(1em, 9.2vw); }
+  .pick { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-size: min(1em, 9.2vw); }
+  /* The corner of the arrow is off the middle of its box. */
+  .pick::after { translate: 0 -.1em; }
+  .pick[aria-expanded="true"]::after { translate: 0 .1em; }
 }

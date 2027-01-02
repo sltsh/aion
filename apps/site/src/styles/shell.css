@@ -18,13 +18,9 @@
 .site-bar .site-nav a::after { bottom: 0; }
 .site-bar .site-nav a { min-height: 48px; }
 
-/* A gold thumb on the scheme in use. Its colours are those of the layer it stands in. */
-.scheme-toggle { display: grid; place-items: center; min-width: 68px; min-height: 44px; }
-.switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; place-items: center; width: 68px; height: 32px; padding: 0 2px; background: var(--n-input); border: 1px solid var(--n-border); border-radius: var(--site-radius); color: var(--n-text-secondary); forced-color-adjust: none; }
-.switch::after { content: ''; position: absolute; inset: 2px auto 2px 2px; width: 31px; background: var(--a-gold-line); border-radius: var(--site-radius); }
-[data-state="light"] > .switch::after { transform: translateX(100%); }
-.switch .icon { position: relative; z-index: 1; width: 16px; height: 16px; }
-[data-state="dark"] > .switch .icon:first-child, [data-state="light"] > .switch .icon:last-child { color: var(--aion-fg-on-accent); }
+/* The gold of a button is too pale to find on a light page, so the thumb takes the gold of a line. */
+.slt-switch::after { background: var(--aion-gold-line); }
+.slt-switch[aria-checked="false"] > .icon:first-child, .slt-switch[aria-checked="true"] > .icon:last-child { color: var(--aion-fg-on-accent); }
 
 .site-foot { margin-top: clamp(72px, 9vw, 120px); border-top: 1px solid var(--n-divider); }
 .site-foot nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 24px var(--site-gutter) 0; }
@@ -36,14 +32,15 @@
 @media (hover: hover) {
   .site-nav a:hover::after, .site-nav > span[data-hover]::after { transform: scaleX(1); }
   .hero-far .source-link[data-hover] { border-color: var(--slt-second-edge); background: var(--slt-second-hover); color: var(--slt-ink); }
-  .scheme-toggle:hover .switch, .scheme-toggle[data-hover] .switch { border-color: var(--n-text-primary); }
+  .hero-far .slt-switch[data-hover] { color: var(--slt-ink); }
+  .hero-far .slt-switch[data-hover]::before { background: var(--slt-second-hover); box-shadow: inset 0 0 0 1px var(--slt-second-edge); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .site-nav a::after, .site-nav > span::after { transition: transform var(--site-feedback) var(--site-ease); }
-  .site-bar { transition: transform var(--site-feedback) var(--site-ease), visibility var(--site-feedback); }
+  .site-nav a::after, .site-nav > span::after { transition: transform var(--slt-motion-feedback) var(--slt-ease-out); }
+  .site-bar { transition: transform var(--slt-motion-feedback) var(--slt-ease-out), visibility var(--slt-motion-feedback); }
   /* Home before the seam is, so the swap of the two layers never catches it halfway. */
-  .switch::after { transition: transform calc(var(--site-scene) / 2) var(--site-ease); }
-  .switch .icon { transition: color var(--site-feedback); }
+  .slt-switch::after { transition: transform var(--slt-motion-disclosure) var(--slt-ease-out); }
+  .slt-switch > .icon { transition: color var(--slt-motion-feedback); }
 }
 @media (max-width: 760px) {
   .site-head, .site-bar { gap: 14px; }

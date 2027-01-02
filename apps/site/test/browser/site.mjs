@@ -16,10 +16,10 @@ const settled = async (page) => {
 };
 /** Skips the first-visit intro, for cases about something else. */
 const seen = (page) => page.addInitScript(() => { try { sessionStorage.setItem('aion-site-intro', 'seen'); } catch { /* Storage can be unavailable. */ } });
-const themeState = (page) => page.evaluate(() => ({ theme: document.documentElement.dataset.theme, near: document.querySelector('[data-hero-base]').dataset.theme, far: document.querySelector('[data-hero-far]').dataset.theme, share: Number(document.querySelector('[data-hero]').dataset.heroShare), toggles: [...document.querySelectorAll('[data-scheme-toggle], [data-scheme-picture]')].map((face) => face.dataset.state), offers: [...document.querySelectorAll('[data-scheme-toggle]')].map((button) => button.getAttribute('aria-label').split(' ').at(-1)) }));
+const themeState = (page) => page.evaluate(() => ({ theme: document.documentElement.dataset.theme, near: document.querySelector('[data-hero-base]').dataset.theme, far: document.querySelector('[data-hero-far]').dataset.theme, share: Number(document.querySelector('[data-hero]').dataset.heroShare), toggles: [...document.querySelectorAll('[data-scheme-toggle], [data-scheme-picture]')].map((face) => face.getAttribute('aria-checked')) }));
 const consistent = async (page, theme) => {
   const state = await themeState(page);
-  assert.deepEqual({ theme: state.theme, near: state.near, far: state.far, toggles: state.toggles, offers: state.offers }, { theme, near: theme, far: opposite(theme), toggles: Array(3).fill(theme), offers: Array(2).fill(opposite(theme)) });
+  assert.deepEqual({ theme: state.theme, near: state.near, far: state.far, toggles: state.toggles }, { theme, near: theme, far: opposite(theme), toggles: Array(3).fill(String(theme === 'light')) });
 };
 /** What the intro paints, beside the dark scheme's own values. */
 const introColours = (page) => page.evaluate(() => {
@@ -183,7 +183,7 @@ async function engineRun(name) {
       await capture(row.id, true);
       const hero = row.measurements.hero = await p.locator('[data-hero]').evaluate((hero) => {
         const near = hero.querySelector('[data-hero-base]'), far = hero.querySelector('[data-hero-far]'), box = (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
-        const pairs = ['.site-nav', '.scheme-toggle', '.source-link', '.hero-headline', '.hero-sub', '.hero-primary', '.hero-secondary.on-wide', '.hero-secondary.on-phone', '.code-window', '.code-tab', '.code-own', '.code-line:nth-child(9) > span', '.code-status > span:nth-child(2)', ...[1, 2, 3, 4, 5, 6].map((n) => `.code-file:nth-of-type(${n})`)];
+        const pairs = ['.site-nav', '.slt-switch', '.source-link', '.hero-headline', '.hero-sub', '.hero-primary', '.hero-secondary.on-wide', '.hero-secondary.on-phone', '.code-window', '.code-tab', '.code-own', '.code-line:nth-child(9) > span', '.code-status > span:nth-child(2)', ...[1, 2, 3, 4, 5, 6].map((n) => `.code-file:nth-of-type(${n})`)];
         const headline = getComputedStyle(near.querySelector('.hero-headline')), handle = box(hero.querySelector('[data-hero-handle]')), controls = [...near.querySelectorAll('a, button, select')].filter((e) => e.getClientRects().length).map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent.slice(0, 20), box: box(e) }));
         return { apart: pairs.map((s) => { const a = box(near.querySelector(s)), b = box(far.querySelector(s)); return { s, delta: Math.max(...a.map((value, i) => Math.abs(value - b[i]))) }; }).filter((pair) => pair.delta >= 1), weight: headline.fontWeight, family: headline.fontFamily, size: box(hero), clip: getComputedStyle(far).clipPath, handle, controls, farIds: far.querySelectorAll('[id], a, button').length };
       });
@@ -195,7 +195,7 @@ async function engineRun(name) {
       assert.deepEqual(covered.map((control) => control.name), [], 'the seam handle covers a control');
       const layout = row.measurements.layout = await p.evaluate(() => {
         const columns = (selector) => getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(' ').length, box = (e) => e.getBoundingClientRect();
-        const clipped = [...document.querySelectorAll('h1, h2, h3, p, .slt-action, .slt-second, .hex, .percent, .site-foot a, .roles b')].filter((e) => { const r = box(e); return r.width && !e.closest('[data-hero-far], .every-colour, .page-status, .app-picture') && (r.left < -1 || r.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.className || e.textContent.slice(0, 30));
+        const clipped = [...document.querySelectorAll('h1, h2, h3, p, .slt-action, .slt-second, .tone, .percent, .site-foot a, .roles b')].filter((e) => { const r = box(e); return r.width && !e.closest('[data-hero-far], .every-colour, .page-status, .app-picture') && (r.left < -1 || r.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.className || e.textContent.slice(0, 30));
         const squashed = [...document.querySelectorAll('header img, .site-bar img, h2 img, footer img')].filter((e) => e.getClientRects().length && getComputedStyle(e).objectFit !== 'cover' && Math.abs(box(e).width / box(e).height / (e.naturalWidth / e.naturalHeight) - 1) > .03).map((e) => e.src);
         return { squashed, roles: columns('.roles'), beside: box(document.querySelector('.stage-view')).left > box(document.querySelector('.stage-steps')).right, clipped, strip: [...document.querySelectorAll('.strip i')].reduce((sum, e) => sum + Number(getComputedStyle(e).flexGrow), 0), shots: [...document.querySelectorAll('.shot')].filter((e) => e.getClientRects().length).map((e) => e.naturalWidth > 0 && getComputedStyle(e).objectFit === 'cover'),
           windows: [...document.querySelectorAll('.windows li')].map((e) => { const view = box(e.querySelector('.window')), name = box(e.querySelector('b')); return { middle: view.left + view.width / 2 - innerWidth / 2, name: [name.left, name.right], ends: [view.left, view.right] }; }),
@@ -250,7 +250,7 @@ async function engineRun(name) {
     });
     await run('pointer-feedback', {}, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p);
-      const look = (selector) => p.locator(selector).first().evaluate((e) => { const style = getComputedStyle(e); return { paint: [style.backgroundColor, style.borderColor, style.color, style.textDecorationLine, style.outlineStyle, getComputedStyle(e, '::after').transform].join(' '), box: JSON.stringify([e.offsetWidth, e.offsetHeight]) }; });
+      const look = (selector) => p.locator(selector).first().evaluate((e) => { const style = getComputedStyle(e); return { paint: [style.backgroundColor, style.borderColor, style.color, style.textDecorationLine, style.outlineStyle, getComputedStyle(e, '::after').transform, getComputedStyle(e, '::before').backgroundColor, style.getPropertyValue('--slt-cut-corner')].join(' '), box: JSON.stringify([e.offsetWidth, e.offsetHeight]) }; });
       const answers = async (selector, seen = [selector]) => {
         await p.locator(selector).first().scrollIntoViewIfNeeded(); await p.mouse.move(0, 0); const rest = await Promise.all(seen.map(look)); await p.locator(selector).first().hover(); const over = await Promise.all(seen.map(look));
         for (const [index, one] of seen.entries()) { assert.notEqual(over[index].paint, rest[index].paint, `${one} does not answer the pointer`); assert.equal(over[index].box, rest[index].box, `${one} changes size under the pointer`); }
@@ -260,9 +260,30 @@ async function engineRun(name) {
       for (const part of ['.hero-primary', '.hero-secondary.on-wide', '.source-link', '.code-own', '.code-file:nth-of-type(3)']) await answers(`.hero-base ${part}`, [`.hero-base ${part}`, `.hero-far ${part}`]);
       for (const n of [1, 2]) await answers(`.hero-base .site-nav > :nth-child(${n})`, [`.hero-base .site-nav > :nth-child(${n})`, `.hero-far .site-nav > :nth-child(${n})`]);
       await answers('.hero-base .code-language select', ['.hero-base .code-language', '.hero-far .code-language']); await p.mouse.move(0, 0); assert.equal(await p.locator('.hero-far [data-hover]').count(), 0);
-      for (const selector of ['.hero-handle', '.roles .hex', '.every-colour summary', '[data-pick]', '#vscode .slt-action', '#vscode .copy', '.missing a', '.site-foot .slt-links a']) await answers(selector);
+      const corner = () => p.locator('.hero-far .hero-primary').evaluate((e) => getComputedStyle(e).getPropertyValue('--slt-cut-corner')), held = []; await p.locator('.hero-base .hero-primary').hover(); held.push(await corner()); await p.mouse.down(); held.push(await corner()); await p.mouse.move(0, 0); held.push(await corner()); await p.mouse.up(); assert.deepEqual(held, ['18px', '0px', '10px'], 'the other layer does not show the press');
+      for (const selector of ['.hero-handle', '.roles .hex', '.tone >> nth=4', '.hero-base .slt-switch', '.every-colour summary', '[data-pick]', '#vscode .slt-action', '#vscode .copy', '.missing a', '.site-foot .slt-links a']) await answers(selector);
       await p.goto(`${base}#iterm2`); await p.reload(); await settled(p); await answers('#iterm2 .slt-transfer');
       await capture();
+    });
+
+    // The stripes cross the headline once: with the seam on a wide page, by themselves on a phone, and never for a visitor who comes back.
+    for (const width of [1440, 390]) await run(`opening-${width}`, { reducedMotion: 'no-preference', viewport: { width, height: 844 } }, async (p, _c, row) => {
+      // A page kept in memory comes back as it was, so this one is not to be kept.
+      await p.addInitScript(() => { addEventListener('unload', () => {}); window.runs = []; addEventListener('animationstart', (event) => { if (event.animationName === 'slt-light') window.runs.push([Boolean(document.querySelector('.splash-intro')), event.target.tagName]); }, true); window.shares = new Set(); const step = () => { const hero = document.querySelector('[data-hero]'); if (hero) window.shares.add(hero.dataset.heroShare); requestAnimationFrame(step); }; requestAnimationFrame(step); });
+      const opening = () => p.evaluate(() => ({ runs: window.runs, moved: window.shares.size > 4, still: 'sltStill' in document.documentElement.dataset }));
+      await p.goto(base); await p.waitForTimeout(4600); const first = await opening();
+      await p.goto('about:blank'); await p.goBack(); await p.waitForTimeout(1400); const back = await opening(); row.measurements = { first, back };
+      if (width > 600) assert.deepEqual([first.runs, first.moved], [[], true], 'the headline moves by itself as well as with the seam');
+      else { assert.ok(first.runs.length > 0, 'the stripes do not run in'); assert.ok(first.runs.every(([covered]) => !covered), 'the stripes run behind the intro'); }
+      assert.deepEqual([back.runs, back.moved, back.still], [[], false, true], 'the opening plays again on the way back');
+    });
+    await run('percentages-turn', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
+      await seen(p); await p.goto(`${base}/#palette`); await settled(p); await p.waitForTimeout(900); const figures = () => p.locator('.percent').allTextContents(), before = await figures();
+      await p.evaluate(() => { window.covers = 0; new MutationObserver((records) => { for (const { addedNodes } of records) for (const node of addedNodes) if (node.dataset && 'sltCover' in node.dataset) window.covers += 1; }).observe(document.querySelector('.roles'), { childList: true, subtree: true }); document.querySelector('.hero-base .code-file:nth-of-type(3)').click(); });
+      await p.waitForFunction(() => window.covers > 0); const during = await figures(); await p.waitForTimeout(1000); const after = await figures(), turned = await p.evaluate(() => window.covers);
+      assert.notDeepEqual(before, after); assert.deepEqual(during, after, 'the new value waits for its movement'); assert.equal(await p.locator('[data-slt-cover], [data-slt-covered]').count(), 0, 'a movement left something behind');
+      // Typing changes them at once.
+      await p.locator('.code-input').fill('const tide = 1'); await p.waitForTimeout(600); assert.equal(await p.evaluate(() => window.covers), turned, 'the percentages turn while someone types'); row.measurements = { before, after, turned, typed: await figures() };
     });
 
     // The list of apps.
@@ -318,7 +339,7 @@ async function engineRun(name) {
     });
     for (const width of [1440, 1024, 768, 610, 600, 430, 390, 360, 320]) await run(`picker-heading-${width}`, { viewport: { width, height: 800 } }, async (p, _c, row, capture) => {
       await seen(p); await p.goto(`${base}/#windows-terminal`); await settled(p); await capture();
-      const names = await p.locator('[data-picker] a[data-app]').evaluateAll((all) => all.map((link) => link.textContent)), heads = await p.evaluate((all) => { const title = document.querySelector('#install-title'), name = title.querySelector('[data-pick-name]'), pick = title.querySelector('.pick'), text = document.createRange(); return all.map((app) => { name.textContent = app; text.selectNodeContents(name); const box = pick.getBoundingClientRect(), icon = pick.querySelector('.icon').getBoundingClientRect(); return { app, height: Math.round(title.getBoundingClientRect().height), lines: text.getClientRects().length, tall: box.height, over: Math.round(Math.max(box.right, icon.right) - title.getBoundingClientRect().right), clash: text.getBoundingClientRect().right > icon.left }; }); }, names);
+      const names = await p.locator('[data-picker] a[data-app]').evaluateAll((all) => all.map((link) => link.textContent)), heads = await p.evaluate((all) => { const title = document.querySelector('#install-title'), name = title.querySelector('[data-pick-name]'), pick = title.querySelector('.pick'), text = document.createRange(); return all.map((app) => { name.textContent = app; text.selectNodeContents(name); const box = pick.getBoundingClientRect(), side = parseFloat(getComputedStyle(pick).paddingRight) + parseFloat(getComputedStyle(pick, '::after').width) * 1.25, icon = { left: box.right - side, right: box.right }; return { app, height: Math.round(title.getBoundingClientRect().height), lines: text.getClientRects().length, tall: box.height, over: Math.round(Math.max(box.right, icon.right) - title.getBoundingClientRect().right), clash: text.getBoundingClientRect().right > icon.left }; }); }, names);
       row.measurements = { heads }; assert.ok(names.length > 20); assert.equal(new Set(heads.map(({ height }) => height)).size, 1, 'the heading changes height with the app');
       for (const { app, lines, over, clash, tall } of heads) { assert.equal(lines, 1, `${app} wraps`); assert.ok(over <= 0, `${app} is ${over}px too wide`); assert.ok(!clash, `${app} runs into the arrow`); if (width <= 600) assert.ok(tall >= 44, `${app} is ${tall}px high`); }
     });
@@ -328,14 +349,14 @@ async function engineRun(name) {
       const look = () => p.evaluate(() => {
         const far = document.querySelector('[data-hero-far]'), hero = document.querySelector('[data-hero]').getBoundingClientRect(), from = Number(document.querySelector('[data-hero-seam]').getAttribute('x1'));
         const inside = (selector) => { const e = document.querySelector(`[data-hero-base] ${selector}`), text = document.createRange(); text.selectNodeContents(e); const r = (e.matches('p') ? text : e).getBoundingClientRect(); return { all: r.left - hero.left - (r.bottom - hero.top) >= from, none: r.right - hero.left - (r.top - hero.top) <= from }; };
-        return { from, clip: getComputedStyle(far).clipPath, near: document.querySelector('[data-hero-base]').dataset.theme, far: far.dataset.theme, page: document.documentElement.dataset.theme, switch: inside('.scheme-toggle').all, clear: ['.site-nav a:first-child', '.hero-sub', '.hero-primary', '.hero-editor'].filter((s) => !inside(s).none) };
+        return { from, clip: getComputedStyle(far).clipPath, near: document.querySelector('[data-hero-base]').dataset.theme, far: far.dataset.theme, page: document.documentElement.dataset.theme, switch: inside('.slt-switch').all, clear: ['.site-nav a:first-child', '.hero-sub', '.hero-primary', '.hero-editor'].filter((s) => !inside(s).none) };
       });
       const before = await look(); await capture(`${row.id}-dark`); assert.equal(before.switch, true, 'the switch is not in the corner'); assert.deepEqual(before.clear, [], 'the corner cuts into the content'); assert.deepEqual([before.near, before.far, before.page], ['dark', 'light', 'dark']);
       await p.evaluate(() => { window.corners = []; const step = () => { window.corners.push(document.querySelector('[data-hero-far]').style.clipPath); if (window.corners.length < 90) requestAnimationFrame(step); }; requestAnimationFrame(step); });
       await p.locator('header [data-scheme-toggle]').tap(); await p.waitForFunction(() => window.corners.length === 90 && !document.documentElement.hasAttribute('data-theme-transition'));
       const after = await look(); await capture(`${row.id}-light`); assert.equal(await p.evaluate(() => new Set(window.corners).size), 1, 'the corner moved'); assert.equal(after.clip, before.clip); assert.deepEqual([after.near, after.far, after.page], ['light', 'dark', 'light']); await consistent(p, 'light');
       await p.reload(); await settled(p); for (let i = 0; i < 8 && !await p.evaluate(() => document.activeElement.matches('header [data-scheme-toggle]')); i += 1) await p.keyboard.press('Tab');
-      assert.notEqual(await p.evaluate(() => getComputedStyle(document.querySelector('[data-hero-far] .scheme-toggle')).outlineStyle), 'none', 'the corner hides the focus ring'); row.measurements = { before, after };
+      assert.notEqual(await p.evaluate(() => getComputedStyle(document.querySelector('[data-hero-far] .slt-switch')).outlineStyle), 'none', 'the corner hides the focus ring'); row.measurements = { before, after };
     });
     await run('picker-wipe', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
       await seen(p); await p.goto(`${base}/#install`); await settled(p); const layers = () => p.locator('[data-shows]').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => e.dataset.shows));
@@ -456,8 +477,10 @@ async function engineRun(name) {
       await seen(p); await p.addInitScript(() => { window.copies = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { if (window.refuse) throw new Error('refused'); window.copies.push(text); } } }); });
       await p.goto(base); await settled(p); const first = p.locator('.roles .hex').first(), width = (e) => e.evaluate((e) => e.getBoundingClientRect().width), command = p.locator('#vscode .copy'), before = await width(command);
       await first.click(); await command.click(); assert.deepEqual(await p.evaluate(() => window.copies), [await first.getAttribute('data-text'), 'code --install-extension sltsh.aion-theme']);
-      assert.equal((await command.innerText()).trim(), 'Copied'); assert.equal(await width(command), before); assert.equal(await p.locator('[data-copied]').count(), 1);
-      const tick = await command.locator('.is-copied').evaluate((e) => { const mark = getComputedStyle(e, '::before'), probe = document.createElement('i'); probe.style.color = 'var(--a-green)'; e.append(probe); const green = getComputedStyle(probe).color; probe.remove(); return { colour: mark.backgroundColor, green, width: parseFloat(mark.width) }; }); assert.equal(tick.colour, tick.green); assert.ok(tick.width >= 12, 'no tick beside Copied');
+      assert.equal((await command.innerText()).trim(), 'Copied'); assert.equal(await width(command), before); assert.equal(await p.locator('[data-done]').count(), 1);
+      const answer = await command.evaluate((e) => { const probe = document.createElement('i'); probe.style.color = 'var(--aion-status-success-text)'; e.parentElement.append(probe); const green = getComputedStyle(probe).color; probe.remove(); return { colour: getComputedStyle(e).color, green, tick: e.querySelector('span:last-child svg').getBoundingClientRect().width }; }); assert.equal(answer.colour, answer.green); assert.ok(answer.tick >= 12, 'no tick beside Copied');
+      // In the ramp the colour stays and the answer takes the place of the value.
+      const tone = p.locator('.tone').nth(4); await tone.click(); assert.deepEqual(await tone.evaluate((e) => [...e.querySelectorAll('span')].map((one) => getComputedStyle(one).visibility)), ['hidden', 'visible']); await command.click();
       // Without the API the page falls back to a selection, and only then asks the visitor to do it.
       await p.evaluate(() => { window.refuse = true; window.fallback = 0; document.execCommand = () => { window.fallback += 1; return window.fallback === 1; }; });
       await command.click(); await p.waitForTimeout(50); assert.equal((await command.innerText()).trim(), 'Copied'); await command.click(); await p.waitForFunction(() => document.querySelector('.page-status').hasAttribute('data-visible'));
@@ -493,14 +516,14 @@ async function engineRun(name) {
     });
     await run('switch-under-seam', {}, async (p, _c, row, capture) => {
       await seen(p); await p.goto(base); await settled(p); const handle = await p.locator('[data-hero-handle]').boundingBox(), x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
-      const faces = () => p.evaluate(() => ['.hero-base', '.hero-far'].map((layer) => { const face = document.querySelector(`${layer} .switch`), box = face.getBoundingClientRect(), track = getComputedStyle(face), thumb = getComputedStyle(face, '::after'); return { track: track.backgroundColor, thumb: thumb.backgroundColor, at: thumb.transform, state: face.parentElement.dataset.state, box: [box.x, box.y, box.width, box.height].map(Math.round).join() }; }));
+      const faces = () => p.evaluate(() => ['.hero-base', '.hero-far'].map((layer) => { const face = document.querySelector(`${layer} .slt-switch`), box = face.getBoundingClientRect(), track = getComputedStyle(face, '::before'), thumb = getComputedStyle(face, '::after'); return { track: track.backgroundColor, thumb: thumb.backgroundColor, at: thumb.transform, state: face.ariaChecked, box: [box.x, box.y, box.width, box.height].map(Math.round).join() }; }));
       // The seam leans at 45 degrees, so the hand stands left of the switch by the height between them.
-      const target = await p.locator('.hero-base .switch').boundingBox(); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(target.x + target.width / 2 - (y - target.y - target.height / 2), y, { steps: 6 }); await capture();
+      const target = await p.locator('.hero-base .slt-switch').boundingBox(); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(target.x + target.width / 2 - (y - target.y - target.height / 2), y, { steps: 6 }); await capture();
       const [near, far] = await faces(); row.measurements = { near, far }; assert.notEqual(near.track, far.track, 'the switch keeps its ground across the seam'); assert.notEqual(near.thumb, far.thumb); assert.deepEqual([far.at, far.state, far.box], [near.at, near.state, near.box], 'the two pictures of the switch do not line up');
       // Held still for a moment, or the way back counts as a throw.
       await p.mouse.move(x, y); await p.waitForTimeout(150); await p.mouse.up(); await consistent(p, 'dark');
       // The other scheme is the same two colours the other way round, so the change of scheme is the seam arriving.
-      await p.locator('header [data-scheme-toggle]').click(); await p.waitForFunction(() => document.documentElement.dataset.theme === 'light'); await settled(p); const [now] = await faces(); assert.deepEqual([now.track, now.thumb, now.state], [far.track, far.thumb, 'light']);
+      await p.locator('header [data-scheme-toggle]').click(); await p.waitForFunction(() => document.documentElement.dataset.theme === 'light'); await settled(p); await p.mouse.move(0, 0); const [now] = await faces(); assert.deepEqual([now.track, now.thumb, now.state], [far.track, far.thumb, 'true']);
     });
     await run('switch-wipe-below-hero', { reducedMotion: 'no-preference' }, async (p, _c, row) => {
       await seen(p); await p.goto(base); await settled(p); await p.waitForTimeout(900); const rest = (await themeState(p)).share, toggle = p.locator('[data-bar] [data-scheme-toggle]');

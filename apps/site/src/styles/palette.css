@@ -14,46 +14,49 @@
 .roles b { font-weight: 700; }
 .percent { margin: 2px 0 12px; font-size: 28px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
 
-.hex { display: flex; align-items: center; justify-self: start; gap: 10px; min-height: 36px; padding: 0 8px; margin-left: -8px; border-radius: var(--site-radius); font: 500 14px/1.4 var(--site-mono); color: var(--n-text-secondary); text-align: left; }
-.hex i { flex: none; width: 16px; height: 16px; outline: 1px solid var(--n-divider); outline-offset: -1px; forced-color-adjust: none; }
-.hex:disabled { user-select: text; -webkit-user-select: text; }
-.hex-copied, .hex[data-copied] .hex-value { display: none; }
-.hex[data-copied] .hex-copied { display: inline; color: var(--n-text-primary); }
+/* The colour stands on the line of the text above it, and the ground of the button only shows under the pointer. */
+.hex { justify-self: start; margin-left: -14px; font-variant-numeric: tabular-nums; }
+/* Without a client a value is still there to read and select, so it does not look switched off. */
+.hex.slt-second:disabled { border-color: transparent; background: transparent; box-shadow: none; color: var(--slt-soft); cursor: text; }
+.tone:disabled { color: var(--n-text-secondary); cursor: text; }
+.hex:disabled, .tone:disabled { user-select: text; -webkit-user-select: text; }
 
 .neutrals { padding: 64px var(--site-gutter) 0; }
 .neutrals h3 { margin-bottom: 16px; }
 .ramp { display: flex; }
 .ramp > span { flex: 0 0 96px; font-size: 15px; line-height: 56px; color: var(--n-text-secondary); }
-.ramp .hex { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; margin: 0; padding: 0; border-radius: 0; }
+.tone { flex: 1 1 0; grid-template-rows: 56px auto; min-width: 0; color: var(--n-text-secondary); font-size: 13px; line-height: 1; text-align: left; }
 /* One frame round the ramp, or its first step vanishes into the page. */
-.ramp .hex i { width: auto; height: 56px; outline: 0; border: solid var(--n-divider); border-width: 1px 0; }
-.ramp .hex:nth-child(2) i { border-left-width: 1px; }
-.ramp .hex:last-child i { border-right-width: 1px; }
-.ramp .hex span { padding: 8px 0 14px; font-size: 13px; }
+.tone i { border: solid var(--n-divider); border-width: 1px 0; forced-color-adjust: none; }
+.tone:nth-child(2) i { border-left-width: 1px; }
+.tone:last-child i { border-right-width: 1px; }
+.slt-confirm.tone > span { grid-area: 2 / 1; margin: 14px 0; }
+.slt-confirm.tone > span:last-child { margin-left: 8px; }
+/* The colour is the first child, so the value is the second. */
+.tone[data-done] > span:nth-child(2) { visibility: hidden; }
+.tone .icon { display: inline-block; width: 13px; height: 13px; margin: -2px 4px -2px 0; vertical-align: calc(.5cap - 4.5px); }
 
 .every-colour { margin: 40px var(--site-gutter) clamp(56px, 9vw, 120px); border-top: 1px solid var(--n-divider); border-bottom: 1px solid var(--n-divider); }
 .every-colour summary { min-height: 56px; }
 .colour-groups { columns: 3 320px; column-gap: 48px; padding: 8px 0 32px; }
 .colour-groups section { break-inside: avoid; padding-bottom: 32px; }
 .colour-groups h3 { padding-bottom: 8px; }
-.colour-groups li { display: grid; grid-template-columns: minmax(0, 1fr) 104px 104px; align-items: center; font-size: 15px; }
+.colour-groups li { display: grid; grid-template-columns: minmax(0, 1fr) 116px 116px; align-items: center; font-size: 15px; }
 
 @media (hover: hover) {
-  .hex:enabled:hover { background: var(--aion-bg-button-hover); box-shadow: inset 0 0 0 1px var(--n-border); color: var(--n-text-primary); }
-  .ramp .hex:enabled:hover { background: none; box-shadow: none; }
-  .ramp .hex:enabled:hover i { position: relative; outline: 2px solid var(--n-text-primary); outline-offset: 0; }
-  .ramp .hex:enabled:hover .hex-value { text-decoration: underline 2px; text-underline-offset: 4px; }
+  .tone:enabled:hover:not([data-done]) { color: var(--n-text-primary); text-decoration: underline 2px; text-underline-offset: 4px; }
+  .tone:enabled:hover i { position: relative; outline: 2px solid var(--n-text-primary); }
   .every-colour summary:hover { background: var(--aion-bg-button-hover); }
 }
-@media (prefers-reduced-motion: no-preference) { .strip i { transition: flex-grow var(--site-scene) var(--site-ease); } .share-bar { transition: width var(--site-scene) var(--site-ease); } }
+@media (prefers-reduced-motion: no-preference) { .strip i { transition: flex-grow var(--slt-motion-disclosure) var(--slt-ease-out); } .share-bar { transition: width var(--slt-motion-disclosure) var(--slt-ease-out); } }
 @media (max-width: 1100px) {
   .roles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 0; }
   .ramp { flex-wrap: wrap; }
   .ramp > span { flex-basis: 100%; padding: 12px 0; line-height: 1.5; }
-  .ramp .hex { flex-basis: 8%; }
+  .tone { flex-basis: 8%; }
 }
 @media (max-width: 760px) {
   .palette-lead { grid-template-columns: 1fr; padding-bottom: 36px; }
   .roles { grid-template-columns: 1fr 1fr; }
-  .ramp .hex { flex: 0 0 25%; }
+  .tone { flex: 0 0 25%; }
 }

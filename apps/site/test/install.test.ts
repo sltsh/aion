@@ -82,9 +82,9 @@ describe('where Aion is available', () => {
     }
   });
   it('shows the kind of every app in one colour, in the list and beside its steps', () => {
-    const shown = steps(html), list = html.slice(html.indexOf('data-picker hidden'), html.indexOf('data-stage'));
-    for (const [index, kind] of KINDS.entries()) expect(list).toContain(`<p class="slt-tag" id="kind-${index}" data-kind="${index}">${kind}</p>`);
-    for (const app of APPS) expect(shown[app.id], app.id).toContain(`<p class="slt-tag" data-kind="${KINDS.indexOf(app.kind)}">${app.kind}</p>`);
+    const COLOURS = [' slt-kind-blue', ' slt-kind-teal', ' slt-kind-violet', ' slt-kind-copper', ''], shown = steps(html), list = html.slice(html.indexOf('data-picker hidden'), html.indexOf('data-stage'));
+    for (const [index, kind] of KINDS.entries()) expect(list).toContain(`<p class="slt-tag${COLOURS[index]}" id="kind-${index}">${kind}</p>`);
+    for (const app of APPS) expect(shown[app.id], app.id).toContain(`<p class="slt-tag${COLOURS[KINDS.indexOf(app.kind)]}">${app.kind}</p>`);
   });
   it('shows real captures of the apps, one per scheme, and ships every file', () => {
     const shots = Object.fromEntries(Object.entries(pictures).map(([id, item]) => [id, [...item.matchAll(/<img class="shot"[^>]* src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map((match) => match.slice(1))]));
@@ -134,9 +134,9 @@ describe('copying a value', () => {
     vi.useFakeTimers();
     try {
       const h = harness(() => true); expect(h.source.disabled).toBe(false);
-      await h.click(); expect(h.writeText).toHaveBeenCalledWith(COMMAND); expect(h.source.dataset['copied']).toBe('true');
+      await h.click(); expect(h.writeText).toHaveBeenCalledWith(COMMAND); expect(h.source.dataset['done']).toBe('');
       expect(h.status.textContent).toBe(CONTENT.copy.success); expect(h.status.attrs.has('data-visible')).toBe(false);
-      vi.advanceTimersByTime(1999); expect(h.source.dataset['copied']).toBe('true'); vi.advanceTimersByTime(1); expect(h.source.dataset['copied']).toBeUndefined();
+      vi.advanceTimersByTime(1999); expect(h.source.dataset['done']).toBe(''); vi.advanceTimersByTime(1); expect(h.source.dataset['done']).toBeUndefined();
       await h.click(); h.dispose(); expect(vi.getTimerCount()).toBe(0); await h.click(); expect(h.writeText).toHaveBeenCalledTimes(2);
     } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
   });
@@ -144,9 +144,9 @@ describe('copying a value', () => {
     vi.useFakeTimers();
     try {
       const h = harness(() => true); h.view.navigator.clipboard = undefined; await h.click();
-      expect(h.helper.value).toBe(COMMAND); expect(h.helper.remove).toHaveBeenCalledOnce(); expect(h.source.dataset['copied']).toBe('true'); h.dispose();
+      expect(h.helper.value).toBe(COMMAND); expect(h.helper.remove).toHaveBeenCalledOnce(); expect(h.source.dataset['done']).toBe(''); h.dispose();
       const refused = harness(() => false); refused.writeText.mockRejectedValue(new Error('denied')); await refused.click();
-      expect(refused.source.dataset['copied']).toBeUndefined(); expect(refused.status.textContent).toBe(CONTENT.copy.failed); expect(refused.status.attrs.has('data-visible')).toBe(true); refused.dispose();
+      expect(refused.source.dataset['done']).toBeUndefined(); expect(refused.status.textContent).toBe(CONTENT.copy.failed); expect(refused.status.attrs.has('data-visible')).toBe(true); refused.dispose();
     } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
   });
 });

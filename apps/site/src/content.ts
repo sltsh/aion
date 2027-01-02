@@ -10,7 +10,6 @@ export const SHELL = {
   skip: 'Skip to content', navigation: 'Main', footerNavigation: 'Footer',
   github: 'Aion on GitHub', darkName: 'Aion', lightName: 'Aion Light',
   nav: [{ id: 'install', label: 'Get Aion' }, { id: 'palette', label: 'Palette' }],
-  toggle: { dark: 'Switch to dark', light: 'Switch to light' },
   footer: [{ href: REPO, label: 'GitHub', icon: 'github' }, { href: `${REPO}/blob/main/DESIGN.md`, label: 'Design notes', icon: 'notes' }],
   maker: { href: 'https://slt.sh/', label: 'SLT, slt.sh' },
   name: 'Aion is Ancient Greek for an age, a span of existence.',

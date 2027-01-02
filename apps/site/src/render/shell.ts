@@ -15,9 +15,9 @@ const wordmark = themedImage('word-logo', '/aion-word.webp', '/aion-word-light.w
 export const withLogo = (text: string): string => text.replace(/\bAion\b/, wordmark);
 
 // It takes the colours of the layer it is in, so the hero's seam recolours it on the way across.
-const switchFace = `<span class="switch" aria-hidden="true">${icon('moon')}${icon('sun')}</span>`;
+const switchFace = icon('moon') + icon('sun');
 // Rendered for the dark scheme and hidden; the client sets it to the scheme in use.
-export const renderToggle = (): string => `<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="${SHELL.toggle.light}" hidden>${switchFace}</button>`;
+export const renderToggle = (): string => `<button type="button" class="slt-switch" role="switch" aria-checked="false" aria-label="${SHELL.lightName}" data-scheme-toggle hidden>${switchFace}</button>`;
 
 const brand = `<a class="site-brand" href="#overview">${lockup}</a>`;
 const navLinks = SHELL.nav.map(({ id, label }) => `<a href="#${id}">${withLogo(label)}</a>`).join('');
@@ -26,7 +26,7 @@ const sourceLink = `<a class="source-link slt-second slt-quiet slt-icon-only" hr
 export function renderHeader(mode: Mode): string {
   if (mode === 'picture') return `<div class="site-head"><span class="site-brand">${lockup}</span>
     <div class="site-nav">${SHELL.nav.map(({ label }) => `<span>${withLogo(label)}</span>`).join('')}</div>
-    <div class="site-controls"><span class="scheme-toggle" data-scheme-picture data-state="dark" hidden>${switchFace}</span><span class="source-link slt-second slt-quiet slt-icon-only">${icon('github')}</span></div></div>`;
+    <div class="site-controls"><span class="slt-switch" aria-checked="false" data-scheme-picture hidden>${switchFace}</span><span class="source-link slt-second slt-quiet slt-icon-only">${icon('github')}</span></div></div>`;
   return `<a class="skip-link" href="#content">${SHELL.skip}</a><header class="site-head">${brand}
     <nav class="site-nav" aria-label="${SHELL.navigation}">${navLinks}</nav>
     <div class="site-controls">${renderToggle()}${sourceLink}</div></header>`;

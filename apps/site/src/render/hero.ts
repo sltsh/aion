@@ -12,7 +12,7 @@ export function renderHero(flags: SiteFlags): string {
     const live = mode === 'live', heading = live ? 'h1' : 'div';
     const action = (className: string, href: string, label: string): string => live ? `<a class="${className}" href="${href}">${label}</a>` : `<span class="${className}">${label}</span>`;
     return `${renderHeader(mode)}
-    <div class="hero-copy"><${heading} class="hero-headline slt-word slt-stripes"${live ? ' id="hero-title"' : ''}>${hero.headline[0]} <span data-hero-edge>${hero.headline[1]}</span></${heading}>
+    <div class="hero-copy"><${heading} class="hero-headline slt-word slt-stripes slt-light"${live ? ' id="hero-title"' : ''}>${hero.headline[0]} <span data-hero-edge>${hero.headline[1]}</span></${heading}>
     <p class="hero-sub slt-lead">${hero.sub}</p>
     <div class="hero-actions">${action('hero-primary slt-action', storeLink(MARKETPLACE, flags), hero.install)}${action('hero-secondary slt-link on-wide', storeLink(PREVIEW, flags), icon('external') + hero.preview)}${action('hero-secondary slt-link on-phone', '#install', hero.apps)}</div></div>
     ${renderEditor(mode)}`;
