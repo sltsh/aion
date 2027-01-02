@@ -23,23 +23,17 @@ const MONASPACE_ENTRY = 'Variable Web Fonts/Monaspace Neon/Monaspace Neon Var.wo
 
 const curl = (args) => execFileSync('curl', ['-sSL', '--fail', ...args], { encoding: 'buffer' });
 
-const spread = (name) => {
-  for (const target of targets.slice(1)) copyFileSync(`${primary}${name}`, `${target}${name}`);
-};
+const present = (name, where = targets) => where.every((target) => existsSync(`${target}${name}`));
 
-const present = (name) => targets.every((target) => existsSync(`${target}${name}`));
-
+// The site takes Archivo and Big Shoulders Display from `src/brand/fonts`.
 const fetchArchivo = () => {
-  if (present('Archivo.woff2')) return console.log('Archivo.woff2 already present');
+  if (present('Archivo.woff2', [primary])) return console.log('Archivo.woff2 already present');
   const path = `${primary}Archivo.woff2`;
-  if (!existsSync(path)) {
-    const css = curl(['-A', CHROME, 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap']).toString();
-    const url = css.match(/url\((https:[^)]+\.woff2)\)/)?.[1];
-    if (!url) throw new Error('no woff2 url in the Google Fonts response');
-    execFileSync('curl', ['-sSL', '--fail', '-o', path, url]);
-  }
-  spread('Archivo.woff2');
-  console.log('Archivo.woff2 written to every app');
+  const css = curl(['-A', CHROME, 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap']).toString();
+  const url = css.match(/url\((https:[^)]+\.woff2)\)/)?.[1];
+  if (!url) throw new Error('no woff2 url in the Google Fonts response');
+  execFileSync('curl', ['-sSL', '--fail', '-o', path, url]);
+  console.log('Archivo.woff2 written to the lab');
 };
 
 const fetchMonaspace = async () => {
@@ -53,19 +47,17 @@ const fetchMonaspace = async () => {
     const { extractEntry } = await import('./unzip.mjs');
     writeFileSync(path, extractEntry(zip, MONASPACE_ENTRY));
   }
-  spread('MonaspaceNeon.woff2');
+  for (const target of targets.slice(1)) copyFileSync(path, `${target}MonaspaceNeon.woff2`);
   console.log('MonaspaceNeon.woff2 written to every app');
 };
 
 fetchArchivo();
 await fetchMonaspace();
 
-const licence = `Archivo — SIL Open Font License 1.1
-https://github.com/google/fonts/tree/main/ofl/archivo
+const ARCHIVO = 'Archivo — SIL Open Font License 1.1\nhttps://github.com/google/fonts/tree/main/ofl/archivo\n';
+const BIG_SHOULDERS = 'Big Shoulders Display — SIL Open Font License 1.1\nhttps://github.com/google/fonts/tree/main/ofl/bigshouldersdisplay\n';
+const MONASPACE = 'Monaspace Neon — SIL Open Font License 1.1\nhttps://github.com/githubnext/monaspace\n';
+const LICENCES = { lab: [ARCHIVO, MONASPACE], site: [ARCHIVO, BIG_SHOULDERS, MONASPACE] };
 
-Monaspace Neon — SIL Open Font License 1.1
-https://github.com/githubnext/monaspace
-`;
-
-for (const target of licenceTargets) writeFileSync(`${target}LICENSE.txt`, licence);
+for (const app of APPS) writeFileSync(`${dir(app, 'public')}LICENSE.txt`, LICENCES[app].join('\n'));
 console.log('public/fonts/LICENSE.txt written to every app');

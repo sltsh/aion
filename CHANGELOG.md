@@ -5,6 +5,17 @@ the versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Site: a new look. One large heading with the edge between Aion and Aion Light running through it, a
+  blue section on why Aion exists, and the install steps at the end of the page.
+- Site: every download is a blue button, each kind of app has its own colour, and buttons and links show
+  more clearly when the pointer is on them.
+- Site: the labels in the opening animation fit on a phone. They were cut off by their stripe or the edge.
+- Site: a copied value or command answers in green on its own button, the percentages turn over when you
+  open another file, and the scheme switch tells a screen reader which theme is on.
+- Site: a link to the site shows a picture of both themes instead of the logo alone.
+
 ## 3.0.0
 
 A site that uses `aion.css` looks softer after this update. The editor, terminal and Obsidian themes are

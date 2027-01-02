@@ -214,10 +214,13 @@ parameter, so the tests exercise the install copy at both settings.
 Keep homepage sentences in `src/content.ts` so build-time and interactive copy stay consistent.
 Consume the JSON measure island in chapter clients because `measures()` is build-time gate work.
 For site interaction or responsive changes, run the [production browser harness](apps/site/README.md#validation) and retain failed-case evidence because numerical gates do not prove rendering.
-Keep intentional opposite-scheme hero, chip and install previews separate from current-scheme visibility assertions.
+Keep intentional opposite-scheme hero and chip previews separate from current-scheme visibility assertions.
 Round uncut controls with `--site-radius`; an element with a 45 degree cut and the page structure stay square.
 `aion.css` rounds every control, so `base.css` resets it and each control opts in.
-Use approved motion-token fallbacks because the production document root does not define the SLT motion variables.
+`src/brand` is copied in by the brand tool and checked against it, so never edit it; override it in `src/styles`.
+Redraw `public/share.png` and `assets/readme-hero.png` with `share/draw.mjs` when the hero heading, the palette or the VS Code screenshots change.
+Read the timing from the `--slt-motion-*` and `--slt-ease-*` variables of `src/brand`; write no copy or fallback, and add no transition to a part that the kit moves.
+Use a brand kit part where one exists. The app steps keep their own code block, because the kit's leaves a phone too little of a long command, and the thumb of the scheme switch keeps the gold of a line, because the gold of a button misses 3:1 on Aion Light.
 No rival comparison on the site. That table belongs to the READMEs.
 
 ## Do not

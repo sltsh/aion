@@ -1,26 +1,19 @@
 /*
  * What stands inside the app panels. These are pictures of other people's software, so this is the
- * one sheet where windows are rounded and cast a shadow; the page around them stays flat and cut.
+ * one sheet where windows are rounded; the page around them stays square and flat.
  */
-/* A layer each: Safari's engine repaints every shadow on each frame of a scroll otherwise, and drops a third of them. */
-.app-picture { will-change: transform; position: absolute; inset: 0; color: var(--n-text-primary); font-size: 16px; line-height: 1.5; }
+.app-picture { position: absolute; inset: 0; color: var(--n-text-primary); font-size: 16px; line-height: 1.5; }
 .app-picture p, .app-picture b, .app-picture span { margin: 0; }
 
-.window { position: absolute; inset: 0; overflow: hidden; background: var(--n-editor); border-radius: 10px; box-shadow: 0 0 0 1px var(--n-divider), 0 18px 40px -12px rgb(0 0 0 / .42); }
+.window { position: absolute; inset: 0; overflow: hidden; background: var(--n-editor); border-radius: 10px; box-shadow: 0 0 0 1px var(--n-divider); }
 .shot { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 
-/* VS Code: pointing at it moves the cut between its two schemes. */
-/* Only the slide is registered and moves. Where the cut rests depends on the width, and must not animate in a resize. */
-@property --site-slide { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
-.app-vscode .app-picture { --site-cut: 61.3%; --site-slide: 0%; }
 /* The panel is squarer than the capture, so it loses some of the file list before any code. */
 .vscode .shot { object-position: 26% top; }
-.shot-half { position: absolute; inset: 0; }
-.shot-half[data-theme="light"] { clip-path: polygon(calc(var(--site-cut) + var(--site-slide) + 20%) 0, 100% 0, 100% 100%, calc(var(--site-cut) + var(--site-slide) - 42.55%) 100%); }
 
 /* Ovis: the desk, and the phone that asks for an answer. */
 .ovis { inset: 0 auto auto 0; width: 79%; aspect-ratio: 1500 / 1033; }
-.ovis-phone { inset: auto 6px 6px auto; height: calc(100% - 24px); aspect-ratio: 390 / 844; border-radius: 22px; box-shadow: 0 0 0 1px var(--n-border), 0 0 0 6px var(--n-sidebar), 0 0 0 7px var(--n-divider), 0 22px 44px -8px rgb(0 0 0 / .5); }
+.ovis-phone { inset: auto 6px 6px auto; height: calc(100% - 24px); aspect-ratio: 390 / 844; border-radius: 22px; box-shadow: 0 0 0 1px var(--n-border), 0 0 0 6px var(--n-sidebar), 0 0 0 7px var(--n-divider); }
 
 /* Every terminal. */
 .shell { color: var(--ansi-white); font: 400 17px/1.7 var(--site-mono); }
@@ -57,7 +50,7 @@
 
 /* CSS and Tailwind: a page of your own, built from the tokens. */
 .kit { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; height: 100%; font-size: 15px; }
-.kit-card { display: flex; flex-direction: column; gap: 18px; padding: 24px; background: var(--n-editor); border-radius: 16px; box-shadow: 0 0 0 1px var(--n-hairline), 0 12px 28px -14px rgb(0 0 0 / .34); }
+.kit-card { display: flex; flex-direction: column; gap: 18px; padding: 24px; background: var(--n-editor); border-radius: 16px; box-shadow: 0 0 0 1px var(--n-hairline); }
 .kit b { font-weight: 600; }
 .kit p span { color: var(--n-text-secondary); font-size: 14px; }
 .kit p b, .kit p span { display: block; line-height: 1.45; }
@@ -84,11 +77,8 @@
 .kit-slider { position: relative; height: 6px; margin-bottom: 8px; background: linear-gradient(to right, var(--a-blue) 72%, var(--n-hover) 0); border-radius: 99px; }
 .kit-slider::after { content: ''; position: absolute; top: -7px; left: 72%; width: 20px; height: 20px; margin-left: -10px; background: var(--n-editor); border: 2px solid var(--a-blue); border-radius: 50%; }
 
-@media (hover: hover) { .app-vscode .app-picture:hover { --site-slide: -34%; } }
-@media (prefers-reduced-motion: no-preference) { .app-vscode .app-picture { transition: --site-slide var(--site-scene) var(--site-ease); } }
 @media (max-width: 900px) {
   /* A whole window would be too small to read here, so it runs past the right edge of its panel. */
-  .app-vscode .app-picture { --site-cut: 36%; }
   .window { right: auto; width: max(100%, 544px); }
   .obsidian { width: max(100%, 420px); }
   .review-answer { right: auto; left: 20px; }

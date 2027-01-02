@@ -24,7 +24,7 @@ it('stays flat: no shadow blur or filter outside the app pictures', () => {
     expect(css, name).not.toMatch(/filter\s*:(?! none)|text-shadow/);
     // The pictures show other software as it looks. Nothing else on the page may borrow from them.
     if (name === 'pictures.css') continue;
-    for (const [shadow] of css.matchAll(/box-shadow:[^;}]*/g)) expect(shadow, name).toMatch(/inset -?\d+(?:px)? -?\d+(?:px)? 0 /);
+    for (const [shadow] of css.matchAll(/box-shadow:[^;}]*/g)) expect(shadow, name).toMatch(/inset -?\d+(?:px)? -?\d+(?:px)?(?: 0)? |: none$/);
   }
 });
 
@@ -41,7 +41,7 @@ it('rounds uncut controls by one radius, and leaves cut ones and the structure s
       rounded.push(selector);
     }
   }
-  expect(rounded.sort()).toEqual(['.command', '.command button', '.how pre', '.page-status[data-visible]', '.pick']);
+  expect(rounded.sort()).toEqual(['.hero-handle', '.hero-handle span:first-child', '.hero-handle span:last-child', '.skip-link']);
   const resets = sheets.find(([name]) => name === 'base.css')![1];
   expect(resets, 'the CSS package would round every button').toContain('button, select, input, code, pre { border-radius: 0; }');
 });

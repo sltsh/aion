@@ -7,7 +7,7 @@ import { dark, editorDark, editorLight, light } from '@sltsh/aion-css';
 import { variables } from '@sltsh/aion-lab/variables';
 import { obsidianColors } from '@sltsh/aion-obsidian/colors';
 import { buildPalette, flatten, lightPalette, semantic, semanticLight } from '@sltsh/aion-tokens';
-import { CONTENT, SHELL } from '../src/content.js';
+import { CONTENT, MARKETPLACE, SHELL } from '../src/content.js';
 import { DOWNLOADS } from '../src/downloads.js';
 import { FLAGS } from '../src/flags.js';
 import { ANSI_SLOTS, GROUP_IDS, groups } from '../src/groups.js';
@@ -35,7 +35,9 @@ describe('search and sharing metadata', () => {
   it('identifies the page with canonical and social metadata', () => {
     expect(html).toContain('<link rel="canonical" href="https://aion.slt.sh/" />');
     expect(html).toContain('<meta property="og:url" content="https://aion.slt.sh/" />');
-    expect(html).toContain('<meta property="og:image" content="https://aion.slt.sh/aion-lockup-horizontal-light.webp" />');
+    for (const name of ['property="og:image"', 'name="twitter:image"']) expect(html).toContain(`<meta ${name} content="https://aion.slt.sh/share.png" />`);
+    const image = readFileSync(join(root, 'public/share.png')), size = ['width', 'height'].map((side) => Number(new RegExp(`og:image:${side}" content="(\\d+)"`).exec(html)![1]));
+    expect(image.toString('latin1', 1, 4)).toBe('PNG'); expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual(size); expect(size).toEqual([1200, 630]);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).not.toMatch(/noindex/i);
   });
@@ -134,7 +136,7 @@ describe('curated colours', () => {
 
 describe('the palette on the page', () => {
   const html = renderPalette();
-  const copies = [...html.matchAll(/<button type="button" class="hex" data-copy data-text="([^"]+)" aria-label="([^"]+)" disabled><i style="background:([^"]+)"><\/i><span class="hex-value">([^<]+)<\/span>/g)].map((match) => match.slice(1, 5) as [string, string, string, string]);
+  const copies = [...html.matchAll(/<button type="button" class="(?:hex|tone) [^"]+" data-copy data-text="([^"]+)" aria-label="([^"]+)" disabled>(?:<span>)?<i(?: class="slt-swatch")? style="background:([^"]+)"><\/i>(?:<span>)?([^<]+)<\/span>/g)].map((match) => match.slice(1, 5) as [string, string, string, string]);
   it('copies exactly the value it shows and names it', () => {
     expect(copies).toHaveLength((html.match(/data-copy/g) ?? []).length);
     for (const [text, name, painted, shown] of copies) { expect(text).toBe(shown); expect(painted).toBe(shown); expect(name).toMatch(new RegExp(`^Copy .+ in Aion(?: Light)?, ${shown}$`)); }
@@ -152,6 +154,11 @@ describe('the palette on the page', () => {
     expect(shares.map((match) => match[1])).toEqual([...SHOWN_ROLES]);
     expect(shares.reduce((sum, match) => sum + Number(match[2]), 0)).toBeCloseTo(1, 2);
   });
+  it('gives every colour a bar, as long as its part of the largest one', () => {
+    const bars = [...html.matchAll(/data-share="([^"]+)" style="--site-bar:([\d.]+)/g)];
+    expect(bars.map((match) => match[1])).toEqual([...SHOWN_ROLES]);
+    expect(Math.max(...bars.map((match) => Number(match[2])))).toBe(1);
+  });
 });
 
 /** What a reader hears: tags gone, one name for the two versions of the logo. */
@@ -161,12 +168,19 @@ describe('the page', () => {
   for (const released of [true, false]) it(`leads through its sections in order, released=${released}`, () => {
     const html = landing({ released });
     expect([...html.matchAll(/<h[12]\b[^>]*>(.*?)<\/h[12]>/gs)].map((match) => spoken(match[1]!))).toEqual([
-      CONTENT.hero.headline.join(' '), CONTENT.palette.title, CONTENT.windows.title, `${CONTENT.install.title} ${CONTENT.install.every}VS Code`, CONTENT.why.title, CONTENT.how.title, CONTENT.close.title,
+      CONTENT.hero.headline.join(' '), CONTENT.palette.title, CONTENT.why.title, CONTENT.windows.title, `${CONTENT.install.title} ${CONTENT.install.every}VS Code`,
     ]);
     for (const id of [...SHELL.nav.map((link) => link.id), 'why']) expect(html.match(new RegExp(` id="${id}"`, 'g')), id).toHaveLength(1);
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]); expect(new Set(ids).size).toBe(ids.length);
     for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) expect(ids, target).toContain(target);
     for (const [, target] of html.matchAll(/aria-labelledby="([^"]+)"/g)) expect(ids, target).toContain(target);
+  });
+  it('follows the brand: one large word with the stripes, one section in colour, and the same gold button at both ends', () => {
+    const html = landing(FLAGS), near = html.replace(/<div class="hero-layer hero-far"[\s\S]*?<svg class="hero-seam-svg"/, '');
+    for (const name of ['slt-word', 'slt-stripes', 'slt-blue', 'slt-claim']) expect(near.match(new RegExp(`class="[^"]*\\b${name}\\b`, 'g')), name).toHaveLength(1);
+    expect(near).not.toMatch(/slt-(?:gold|inverted|cut)\b/);
+    expect(/class="hero-primary slt-action" href="([^"]+)">([^<]+)/.exec(near)!.slice(1)).toEqual([MARKETPLACE, CONTENT.hero.install]);
+    expect(/<article class="how" id="vscode".*?class="slt-action" href="([^"]+)"><svg.*?<\/svg>([^<]+)/s.exec(near)!.slice(1)).toEqual([MARKETPLACE, CONTENT.hero.install]);
   });
   it('compares Aion with no other theme and measures nothing at the visitor', () => {
     const html = landing(FLAGS).replace(/<script[\s\S]*?<\/script>/g, '');
@@ -187,13 +201,14 @@ describe('the page', () => {
     for (const part of [renderHeader('live'), renderBar()]) {
       const links = [...part.slice(part.indexOf('<nav'), part.indexOf('</nav>')).matchAll(/<a href="#([^"]+)">(.*?)<\/a>/g)];
       expect(links.map((match) => [match[1], spoken(match[2]!)])).toEqual(SHELL.nav.map(({ id, label }) => [id, label]));
-      expect(links[0]![2]).toContain('word-logo'); expect(part.match(/class="theme-image/g)).toHaveLength(1);
+      expect(links[0]![2]).toContain('word-logo'); expect(part.match(/class="theme-image word-logo/g)).toHaveLength(1);
+      expect(part).toMatch(/<a class="site-brand" href="#overview"><span class="theme-image lockup">/);
     }
-    expect(landing(FLAGS)).toMatch(/<h2 id="install-title"><span class="theme-image word-logo">/);
+    expect(landing(FLAGS)).toMatch(/<h2 class="slt-heading" id="install-title"><span class="theme-image word-logo">/);
   });
   it('offers the scheme switch in the header and the bar, once the client can work it', () => {
-    expect(renderFooter()).not.toContain('scheme-toggle'); for (const part of [renderHeader('live'), renderBar()]) expect(part.match(/<button type="button" class="scheme-toggle" data-scheme-toggle data-state="dark" aria-label="[^"]+" hidden>/g)).toHaveLength(1);
-    const face = (html: string) => /<span class="switch".*?<\/svg><\/span>/s.exec(html)![0]; expect(face(renderHeader('picture'))).toBe(face(renderHeader('live')));
+    expect(renderFooter()).not.toContain('slt-switch'); for (const part of [renderHeader('live'), renderBar()]) expect(part.match(/<button type="button" class="slt-switch" role="switch" aria-checked="false" aria-label="Aion Light" data-scheme-toggle hidden>/g)).toHaveLength(1);
+    const face = (html: string) => /class="slt-switch"[^>]*>(.*?)<\/(?:button|span)>/s.exec(html)![1]; expect(face(renderHeader('picture'))).toBe(face(renderHeader('live')));
     // No scheme of its own: the seam recolours it because each layer paints it in the colours of that layer.
     expect(face(renderHeader('live'))).not.toContain('data-theme');
   });
@@ -210,8 +225,8 @@ describe('the page', () => {
   });
   it('gives every header and footer target 44px', () => {
     const css = readFileSync(join(root, 'src/styles/shell.css'), 'utf8');
-    for (const selector of ['.site-nav a, .site-nav > span', '.site-bar .site-nav a', '.scheme-toggle', '.site-foot a']) expect(Number(new RegExp(`(?:^|\\n)${selector.replaceAll('.', '\\.')} \\{[^}]*min-height: (\\d+)px`).exec(css)?.[1]), selector).toBeGreaterThanOrEqual(44);
-    expect(css).toMatch(/\.source-link \{[^}]*width: 44px; height: 44px/);
+    for (const selector of ['.site-nav a, .site-nav > span', '.site-bar .site-nav a', '.site-maker']) expect(Number(new RegExp(`(?:^|\\n)${selector.replaceAll('.', '\\.')} \\{[^}]*min-height: (\\d+)px`).exec(css)?.[1]), selector).toBeGreaterThanOrEqual(44);
+    expect(renderFooter()).toContain('<div class="slt-links"><a '); expect(css).toMatch(/\.source-link \{[^}]*width: 44px; height: 44px/);
   });
 });
 
@@ -281,20 +296,20 @@ describe('the source guards', () => {
     }
   });
 
-  it('reads only variables the CSS package, lab map, Obsidian, site or motion contract names', () => {
-    const css = sources().filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('\n');
+  it('reads only variables the CSS package, lab map, Obsidian, site or brand kit names', () => {
+    const css = sources().filter((file) => file.endsWith('.css') && !file.includes('/brand/')).map((file) => readFileSync(file, 'utf8')).join('\n');
     const emitted = new Set([...Object.keys(dark()), ...Object.keys(variables(buildPalette())), ...Object.keys(obsidianColors('dark'))]);
     const declarations = sources().map((file) => readFileSync(file, 'utf8')).join('\n');
     const declared = new Set([
       ...[...declarations.matchAll(/(--site-[a-z0-9-]+)\s*:/g)].map((match) => match[1]),
+      ...[...declarations.matchAll(/(--slt-[a-z0-9-]+)\s*:/g)].map((match) => match[1]),
       ...[...declarations.matchAll(/setProperty\(['"](--site-[a-z0-9-]+)['"]/g)].map((match) => match[1]),
     ]);
-    const sharedMotion = new Set(['--slt-motion-feedback', '--slt-motion-disclosure', '--slt-motion-scene', '--slt-ease-out']);
     const read = css.match(/var\((--[a-z0-9-]+)/g) ?? [];
     expect(read.length).toBeGreaterThan(0);
     for (const entry of read) {
       const name = entry.slice(4);
-      expect(emitted.has(name) || declared.has(name) || sharedMotion.has(name), name).toBe(true);
+      expect(emitted.has(name) || declared.has(name), name).toBe(true);
     }
   });
 });

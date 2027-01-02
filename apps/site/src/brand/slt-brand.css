@@ -1,0 +1,741 @@
+/* SLT brand styles. Generated copy: change the source, not this file. */
+
+/* Needs the --aion-* variables of @sltsh/aion-css. Write text in normal case; these classes capitalise it. */
+
+@font-face { font-family: 'Archivo'; font-weight: 400 800; font-display: swap; src: url('fonts/archivo-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Archivo'; font-weight: 400 800; font-display: swap; src: url('fonts/archivo-latin-ext.woff2') format('woff2'); unicode-range: U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148, U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E; }
+@font-face { font-family: 'Big Shoulders Display'; font-weight: 800 900; font-display: swap; src: url('fonts/big-shoulders-display-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Big Shoulders Display'; font-weight: 800 900; font-display: swap; src: url('fonts/big-shoulders-display-latin-ext.woff2') format('woff2'); unicode-range: U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148, U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E; }
+/* System fonts sized like the real ones, so nothing jumps while they load. */
+@font-face { font-family: 'Archivo stand-in'; font-weight: 400 800; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 99.5%; ascent-override: 88.2%; descent-override: 21.1%; line-gap-override: 0%; }
+@font-face { font-family: 'Big Shoulders stand-in'; font-weight: 800 900; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); size-adjust: 70%; ascent-override: 140.6%; descent-override: 30.4%; line-gap-override: 0%; }
+
+/* The timing of every movement, from the motion guide. It is explained there. */
+/* slt-motion v3 */
+:root {
+  --slt-motion-feedback: 160ms;
+  --slt-motion-hover: 220ms;
+  --slt-motion-disclosure: 360ms;
+  --slt-motion-scene: 720ms;
+  --slt-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --slt-ease-move: cubic-bezier(.65, 0, .15, 1);
+  --slt-ease-leave: cubic-bezier(.5, 0, .9, .5);
+}
+
+/* A panel, a floating part, a notice, a code block and a blue section start from the page roles again, also inside another section. */
+:root, [data-theme], .slt-panel, .slt-blue, .slt-dialog, .slt-float, .slt-notice, .slt-code, .slt pre {
+  --slt-display: 'Big Shoulders Display', 'Big Shoulders stand-in', sans-serif;
+  --slt-text: 'Archivo', 'Archivo stand-in', system-ui, sans-serif;
+  --slt-field: var(--aion-bg-page);
+  --slt-ink: var(--aion-fg-primary);
+  --slt-soft: var(--aion-fg-secondary);
+  --slt-title: var(--aion-fg-primary);
+  --slt-link: var(--aion-fg-link);
+  --slt-rule: var(--aion-border-divider);
+  --slt-focus: var(--aion-gold-line);
+  --slt-action: var(--aion-gold-fill);
+  --slt-action-hover: var(--aion-gold-fill-hover);
+  --slt-action-ink: var(--aion-gold-on-fill);
+  --slt-second: var(--aion-bg-button);
+  --slt-second-hover: var(--aion-bg-button-hover);
+  --slt-second-ring: transparent;
+  --slt-selected: var(--aion-bg-selected);
+  --slt-hover-line: none;
+  --slt-status-now: var(--aion-gold-text);
+  --slt-status-good: var(--aion-status-success-text);
+  --slt-status-warning: var(--aion-status-warning-text);
+  --slt-status-error: var(--aion-status-error-text);
+  --slt-info: var(--aion-status-info-text);
+  --slt-none: var(--aion-fg-dim);
+  --slt-tag-now: var(--aion-gold-subtle);
+  --slt-tag-good: var(--aion-status-success-subtle);
+  --slt-tag-warning: var(--aion-status-warning-subtle);
+  --slt-tag-error: var(--aion-status-error-subtle);
+  --slt-tag-info: var(--aion-status-info-subtle);
+  --slt-transfer: var(--aion-blue-subtle);
+  --slt-transfer-ink: var(--aion-blue-text);
+  --slt-stop: var(--aion-status-warning-subtle);
+  --slt-stop-ink: var(--aion-status-warning-text);
+  --slt-delete: var(--aion-status-error-subtle);
+  --slt-delete-ink: var(--aion-status-error-text);
+  --slt-transfer-hover: var(--aion-blue-fill);
+  --slt-transfer-hover-ink: var(--aion-blue-on-fill);
+  --slt-stop-hover: var(--aion-status-warning-fill);
+  --slt-stop-hover-ink: var(--aion-status-warning-on-fill);
+  --slt-delete-hover: var(--aion-status-error-fill);
+  --slt-delete-hover-ink: var(--aion-status-error-on-fill);
+  --slt-second-edge: var(--aion-border-ui);
+  --slt-link-line: var(--aion-blue-border);
+  --slt-delete-final: var(--aion-status-error-fill);
+  --slt-delete-final-hover: var(--aion-status-error-fill-hover);
+  --slt-delete-final-ink: var(--aion-status-error-on-fill);
+  --slt-teal: var(--aion-teal-text);
+  --slt-tag-teal: var(--aion-teal-subtle);
+  --slt-violet: var(--aion-violet-text);
+  --slt-tag-violet: var(--aion-violet-subtle);
+  --slt-copper: var(--aion-copper-text);
+  --slt-tag-copper: var(--aion-copper-subtle);
+  --slt-coral: var(--aion-coral-text);
+  --slt-tag-coral: var(--aion-coral-subtle);
+}
+
+/* Put slt on the body. A colour section sets the same roles again, so everything inside it follows. At most one per page. */
+.slt, .slt-gold, .slt-blue, .slt-inverted, .slt-panel { background: var(--slt-field); color: var(--slt-ink); }
+.slt { margin: 0; font: 400 16px/1.55 var(--slt-text); }
+.slt-gold {
+  --slt-field: var(--aion-gold-fill);
+  --slt-ink: var(--aion-gold-on-fill);
+  --slt-soft: var(--aion-gold-on-fill);
+  --slt-title: var(--aion-gold-on-fill);
+  --slt-link: var(--aion-gold-on-fill);
+  --slt-rule: var(--aion-gold-on-fill);
+  --slt-focus: var(--aion-gold-on-fill);
+  --slt-action: var(--aion-gold-on-fill);
+  --slt-action-hover: var(--aion-gold-on-fill);
+  --slt-action-ink: var(--aion-gold-fill);
+  --slt-second: transparent;
+  --slt-second-hover: transparent;
+  --slt-second-ring: var(--slt-ink);
+  --slt-selected: transparent;
+  --slt-hover-line: underline;
+  --slt-status-now: var(--slt-ink);
+  --slt-status-good: var(--slt-ink);
+  --slt-status-warning: var(--slt-ink);
+  --slt-status-error: var(--slt-ink);
+  --slt-transfer: var(--slt-second);
+  --slt-transfer-ink: var(--slt-ink);
+  --slt-stop: var(--slt-second);
+  --slt-stop-ink: var(--slt-ink);
+  --slt-delete: var(--slt-second);
+  --slt-delete-ink: var(--slt-ink);
+  --slt-transfer-hover: var(--slt-ink);
+  --slt-transfer-hover-ink: var(--slt-field);
+  --slt-stop-hover: var(--slt-ink);
+  --slt-stop-hover-ink: var(--slt-field);
+  --slt-delete-hover: var(--slt-ink);
+  --slt-delete-hover-ink: var(--slt-field);
+  --slt-second-edge: var(--slt-ink);
+  --slt-link-line: var(--slt-ink);
+  --slt-tag-now: var(--slt-second);
+  --slt-tag-good: var(--slt-second);
+  --slt-tag-warning: var(--slt-second);
+  --slt-tag-error: var(--slt-second);
+  --slt-tag-info: var(--slt-second);
+  --slt-info: var(--slt-ink);
+  --slt-none: var(--slt-ink);
+  --slt-teal: var(--slt-ink);
+  --slt-tag-teal: var(--slt-second);
+  --slt-violet: var(--slt-ink);
+  --slt-tag-violet: var(--slt-second);
+  --slt-copper: var(--slt-ink);
+  --slt-tag-copper: var(--slt-second);
+  --slt-coral: var(--slt-ink);
+  --slt-tag-coral: var(--slt-second);
+}
+.slt-blue {
+  --slt-field: var(--aion-blue-subtle);
+  --slt-title: var(--aion-blue-text);
+  --slt-link: var(--aion-blue-text);
+  --slt-rule: var(--aion-blue-border);
+  --slt-transfer: var(--slt-second);
+  --slt-tag-info: var(--slt-second);
+  --slt-none: var(--aion-fg-secondary);
+}
+.slt-inverted {
+  --slt-field: var(--aion-fg-primary);
+  --slt-ink: var(--aion-bg-page);
+  --slt-soft: var(--aion-bg-page);
+  --slt-title: var(--aion-bg-page);
+  --slt-link: var(--aion-bg-page);
+  --slt-rule: var(--aion-bg-page);
+  --slt-focus: var(--aion-bg-page);
+  --slt-action: var(--aion-bg-page);
+  --slt-action-hover: var(--aion-bg-page);
+  --slt-action-ink: var(--aion-fg-primary);
+  --slt-second: transparent;
+  --slt-second-hover: transparent;
+  --slt-second-ring: var(--slt-ink);
+  --slt-selected: transparent;
+  --slt-hover-line: underline;
+  --slt-status-now: var(--slt-ink);
+  --slt-status-good: var(--slt-ink);
+  --slt-status-warning: var(--slt-ink);
+  --slt-status-error: var(--slt-ink);
+  --slt-transfer: var(--slt-second);
+  --slt-transfer-ink: var(--slt-ink);
+  --slt-stop: var(--slt-second);
+  --slt-stop-ink: var(--slt-ink);
+  --slt-delete: var(--slt-second);
+  --slt-delete-ink: var(--slt-ink);
+  --slt-transfer-hover: var(--slt-ink);
+  --slt-transfer-hover-ink: var(--slt-field);
+  --slt-stop-hover: var(--slt-ink);
+  --slt-stop-hover-ink: var(--slt-field);
+  --slt-delete-hover: var(--slt-ink);
+  --slt-delete-hover-ink: var(--slt-field);
+  --slt-second-edge: var(--slt-ink);
+  --slt-link-line: var(--slt-ink);
+  --slt-tag-now: var(--slt-second);
+  --slt-tag-good: var(--slt-second);
+  --slt-tag-warning: var(--slt-second);
+  --slt-tag-error: var(--slt-second);
+  --slt-tag-info: var(--slt-second);
+  --slt-info: var(--slt-ink);
+  --slt-none: var(--slt-ink);
+  --slt-teal: var(--slt-ink);
+  --slt-tag-teal: var(--slt-second);
+  --slt-violet: var(--slt-ink);
+  --slt-tag-violet: var(--slt-second);
+  --slt-copper: var(--slt-ink);
+  --slt-tag-copper: var(--slt-second);
+  --slt-coral: var(--slt-ink);
+  --slt-tag-coral: var(--slt-second);
+}
+
+/* Tall lettering. The padding keeps accents inside the box, where the stripes are cut to the letters. */
+.slt-word, .slt-claim, .slt-heading, .slt-number {
+  margin: -0.2em 0 -0.1em;
+  padding: 0.2em 0 0.1em;
+  color: var(--slt-title);
+  font-family: var(--slt-display);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.slt-word { font-size: clamp(56px, 17.5vw, 208px); }
+.slt-claim { font-size: clamp(40px, 10.5vw, 96px); }
+.slt-heading { font-size: clamp(32px, 4vw, 48px); }
+.slt-number { font-size: clamp(44px, 6vw, 72px); text-transform: none; white-space: nowrap; }
+:is(.slt-word, .slt-claim, .slt-heading):is(:lang(cs), :lang(sk), .slt-accented) { line-height: 1.08; }
+/* A heading below slt-heading. */
+.slt-subheading { margin: 0; font: 700 20px/1.3 var(--slt-text); }
+.slt-address { text-transform: none; }
+
+/* Gold and blue inside the letters, once per page. Move them with --slt-stripes-at. */
+@property --slt-stripes-at { syntax: '<length-percentage>'; inherits: true; initial-value: 0px; }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .slt-stripes {
+    --slt-stripes-at: 0.85em;
+    width: fit-content;
+    max-width: 100%;
+    background: linear-gradient(135deg,
+      transparent var(--slt-stripes-at),
+      var(--aion-gold-line) 0 calc(var(--slt-stripes-at) + 0.24em),
+      transparent 0 calc(var(--slt-stripes-at) + 0.31em),
+      var(--aion-blue-fill) 0 calc(var(--slt-stripes-at) + 0.55em),
+      transparent 0) var(--slt-title);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (forced-colors: active) { .slt-stripes { background: none; color: CanvasText; } }
+}
+
+/* One large cut shape per page of a website: a section, a picture or a panel. */
+.slt-cut { --slt-cut-size: clamp(32px, 7vw, 96px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slt-cut-size)), calc(100% - var(--slt-cut-size)) 100%, 0 100%); border-radius: 0; }
+
+/* The main action is the only small thing with cut corners. One per page; a long page may repeat it at the end. */
+.slt-action, .slt-second {
+  display: inline-block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 17.5px 23px;
+  border: 1px solid transparent;
+  font: 700 16px/1 var(--slt-text);
+  text-align: center;
+  text-decoration: none;
+  text-box: trim-both cap alphabetic;
+  cursor: pointer;
+}
+.slt-action { border-radius: 0; background: linear-gradient(var(--slt-shade, transparent) 0 0), var(--slt-action); color: var(--slt-action-ink); clip-path: polygon(0 0, calc(100% - var(--slt-cut-corner, 10px)) 0, 100% var(--slt-cut-corner, 10px), 100% 100%, var(--slt-cut-corner, 10px) 100%, 0 calc(100% - var(--slt-cut-corner, 10px))); }
+.slt-second { border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); border-color: var(--slt-second-ring); color: var(--slt-ink); }
+/* Add one to slt-second when the button does more than ordinary work. slt-transfer: data goes in or out. slt-stop: it ends, its record stays.
+   slt-delete: it goes away. slt-delete-final: the last click that deletes it, in the confirmation. */
+.slt-transfer { background: var(--slt-transfer); color: var(--slt-transfer-ink); }
+.slt-stop { background: var(--slt-stop); color: var(--slt-stop-ink); }
+.slt-delete { background: var(--slt-delete); color: var(--slt-delete-ink); }
+.slt-delete-final { background: var(--slt-delete-final); color: var(--slt-delete-final-ink); }
+.slt-small { padding: 12px 13px; font-size: 14px; }
+/* An icon stands before the label. It adds no height, so the label stays in the middle. */
+:is(.slt-action, .slt-second, .slt-confirm > :where(span)) > svg, :is(.slt-action, .slt-second) > :is(.slt-running, .slt-done) { display: inline-block; width: 20px; height: 20px; margin: -5px 8px -5px 0; vertical-align: calc(0.5cap - 5px); }
+:is(.slt-small, .slt-small > :where(span)) > svg, .slt-small > :is(.slt-running, .slt-done) { width: 16px; height: 16px; margin-block: -3px; }
+/* A finger needs 44px. */
+@media (pointer: coarse) {
+  .slt-small { padding-block: 16px; }
+  .slt-icon-only.slt-small { width: 44px; height: 44px; padding: 0; }
+}
+/* Only an icon, for an action that everyone knows, such as close. It needs an aria-label. */
+.slt-icon-only { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; }
+.slt-icon-only.slt-small { width: 36px; height: 36px; }
+.slt-icon-only > svg { margin: 0; }
+/* No ground until it is pointed at, for actions that repeat or matter little. */
+.slt-quiet { background: transparent; box-shadow: none; border-color: transparent; }
+.slt-quiet:not(.slt-transfer, .slt-stop, .slt-delete, :hover) { color: var(--slt-soft); }
+/* Pointed at, each button changes in a way nobody can miss: gold cuts deeper, neutral gets an edge, a tint fills up, and solid red shifts in brightness. */
+@media (hover: hover) {
+  .slt-action:hover { --slt-cut-corner: 18px; --slt-shade: var(--aion-bg-hover); background-color: var(--slt-action-hover); }
+  .slt-second:hover { border-color: var(--slt-second-edge); background: var(--slt-second-hover); color: var(--slt-ink); }
+  .slt-transfer:hover { border-color: transparent; background: var(--slt-transfer-hover); color: var(--slt-transfer-hover-ink); }
+  .slt-stop:hover { border-color: transparent; background: var(--slt-stop-hover); color: var(--slt-stop-hover-ink); }
+  .slt-delete:hover { border-color: transparent; background: var(--slt-delete-hover); color: var(--slt-delete-hover-ink); }
+  .slt-delete-final:hover { --slt-shade: var(--aion-bg-button-hover); border-color: transparent; background: linear-gradient(var(--slt-shade, transparent) 0 0), var(--slt-delete-final-hover); color: var(--slt-delete-final-ink); }
+  .slt-action:hover, .slt-second:hover { text-decoration: var(--slt-hover-line) 2px; text-underline-offset: 4px; }
+}
+/* Chosen: a filter, a tab, a toggle, a button whose menu is open. The line says it without the colour. */
+:is(.slt-second, .slt-pick):not(:disabled):is([aria-pressed="true"], [aria-expanded="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) { background: var(--slt-selected); box-shadow: inset 0 -3px var(--slt-focus), inset 0 0 0 1px var(--slt-second-ring); color: var(--slt-ink); }
+/* A set to choose from stands close together. */
+.slt-choices { display: flex; flex-wrap: wrap; gap: 2px; }
+/* A button that opens a menu, a list or details. The arrow turns over while it is open, by aria-expanded. */
+.slt-opens::after { content: ""; display: inline-block; box-sizing: border-box; width: 0.56em; height: 0.56em; margin-inline: 0.7em 0.1em; border: solid currentColor; border-width: 0 max(2px, 0.1em) max(2px, 0.1em) 0; vertical-align: calc(0.5cap - 0.16em); transform: rotate(45deg); }
+.slt-opens[aria-expanded="true"]::after { vertical-align: calc(0.5cap - 0.4em); transform: rotate(-135deg); }
+/* A button that is part of a heading: the word itself is what can be changed. */
+.slt-pick { display: inline-block; box-sizing: border-box; max-width: 100%; margin: 0; padding: 0.2em 0.26em; border: 1px solid transparent; border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-box: trim-both cap alphabetic; cursor: pointer; }
+.slt-pick.slt-opens::after { width: 0.34em; height: 0.34em; margin-inline: 0.34em 0.08em; vertical-align: calc(0.5cap - 0.08em); }
+.slt-pick.slt-opens[aria-expanded="true"]::after { vertical-align: calc(0.5cap - 0.24em); }
+@media (hover: hover) { .slt-pick:hover { border-color: var(--slt-second-edge); background: var(--slt-second-hover); } }
+@media (forced-colors: active) { .slt-pick { border-color: ButtonBorder; } }
+/* A button that confirms on itself, such as Copy. Both labels are in it as spans and share one place, so its width stays. Set data-done for two seconds. */
+.slt-confirm { display: inline-grid; }
+.slt-confirm > span { grid-area: 1 / 1; text-box: trim-both cap alphabetic; }
+.slt-confirm:not([data-done]) > span:last-child, .slt-confirm[data-done] > span:first-child { visibility: hidden; }
+.slt-confirm[data-done] { border-color: transparent; background: var(--slt-tag-good); color: var(--slt-status-good); }
+/* A colour that can be copied: an i before its value, with the colour as its background. */
+.slt-swatch { display: inline-block; box-sizing: border-box; width: 20px; height: 20px; margin: -5px 8px -5px 0; border: 1px solid var(--slt-rule); vertical-align: calc(0.5cap - 5px); forced-color-adjust: none; }
+/* What a person takes hold of to move a row or an edge. It is a button, so the arrow keys move it too. */
+.slt-grip { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.slt-grip:active, .slt-grip[data-dragging] { background: var(--slt-selected); box-shadow: inset 0 0 0 2px var(--slt-focus); color: var(--slt-ink); cursor: grabbing; }
+/* Dark or light: a button with role="switch", the moon first and the sun second. aria-checked="true" is light. The gold is on the theme in use. */
+.slt-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; place-items: center; box-sizing: border-box; width: 72px; height: 44px; margin: 0; padding: 0 3px; border: 0; background: transparent; color: var(--slt-soft); cursor: pointer; forced-color-adjust: none; }
+.slt-switch::before, .slt-switch::after { content: ""; position: absolute; border-radius: 3px; }
+.slt-switch::before { inset: 4px 0; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); }
+.slt-switch::after { inset: 7px auto 7px 3px; width: 33px; background: var(--slt-action); }
+.slt-switch[aria-checked="true"]::after { transform: translateX(100%); }
+.slt-switch > svg { position: relative; z-index: 1; width: 18px; height: 18px; }
+.slt-switch[aria-checked="false"] > svg:first-child, .slt-switch[aria-checked="true"] > svg:last-child { color: var(--slt-action-ink); }
+@media (hover: hover) {
+  .slt-switch:hover { color: var(--slt-ink); }
+  .slt-switch:hover::before { background: var(--slt-second-hover); box-shadow: inset 0 0 0 1px var(--slt-second-edge); }
+}
+/* It keeps its own colours there, so it needs its own ground. */
+@media (forced-colors: active) { .slt-switch::before { background: var(--aion-bg-raised); } }
+/* Running: the label says so too, such as "Saving". With work() in slt-motion.js two slabs say it instead, and the words are for screen readers and reduced motion. */
+:is(.slt-action, .slt-second)[aria-busy="true"] { cursor: progress; }
+.slt-action:disabled, .slt-second:disabled { background: var(--aion-bg-disabled); color: var(--aion-fg-disabled); cursor: not-allowed; }
+@media (forced-colors: active) { .slt-action, .slt-second { border-color: ButtonBorder; clip-path: none; } }
+
+/* No specificity, so a menu can style its own links. */
+:where(.slt a) { color: var(--slt-link); text-decoration: underline 1px var(--slt-link-line); text-underline-offset: 0.2em; }
+:where(.slt a:hover) { text-decoration: underline 2px currentColor; }
+/* A link that stands alone: in a list, beside a heading or a button. Its icon or its arrow says that it is a link, so the line waits for the pointer. */
+.slt-link { color: var(--slt-link); font-weight: 600; text-decoration: none; }
+.slt-link:hover { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+.slt-link > svg { display: inline-block; width: 18px; height: 18px; margin-inline-end: 6px; vertical-align: calc(0.5cap - 9px); }
+.slt-link:not(:has(> svg))::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline: 6px 3px; vertical-align: calc(0.5cap - 4px); border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.slt :focus-visible { outline: 2px solid var(--slt-focus); outline-offset: 3px; }
+/* A cut edge would hide an outline outside it. */
+.slt .slt-action:focus-visible { outline-color: var(--slt-action-ink); outline-offset: -6px; }
+.slt .slt-cut:focus-visible { outline-offset: -4px; }
+.slt-lead { max-width: 54ch; font-size: clamp(18px, 2vw, 21px); font-weight: 500; line-height: 1.42; }
+.slt-soft { color: var(--slt-soft); }
+
+/* Menu: a nav with links. aria-current marks the open page. */
+.slt-menu { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.slt-menu a { display: inline-block; padding-block: 16.5px; color: var(--slt-soft); font-weight: 600; line-height: 1; text-box: trim-both cap alphabetic; text-decoration: none; }
+.slt-menu a:hover, .slt-menu a[aria-current] { color: var(--slt-ink); }
+.slt-menu a[aria-current] { box-shadow: inset 0 -3px var(--slt-focus); }
+
+/* Links that are places to go and not words in a sentence: a list or nav of links, each with an icon and its name in a span. */
+.slt-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.slt-links a { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 48px; padding: 0 16px; border: 1px solid transparent; border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); color: var(--slt-ink); font-weight: 600; line-height: 1; text-decoration: none; }
+/* The blue icon tells a link from a button. */
+.slt-links svg { flex: none; width: 20px; height: 20px; color: var(--slt-link); }
+.slt-links a:hover { border-color: var(--slt-link); background: var(--slt-second-hover); text-decoration: var(--slt-hover-line) 2px; text-underline-offset: 4px; }
+.slt-links span { text-box: trim-both cap alphabetic; }
+@media (forced-colors: active) { .slt-links a { border-color: LinkText; } }
+
+/* A group of controls or facts that belong together. */
+/* Lighter than the page in both themes. A bar or sidebar takes --aion-bg-surface. */
+.slt-panel { --slt-field: var(--aion-bg-raised); padding: 20px; }
+
+/* Put slt-field on the label; the input or select goes inside it, after the words. With help or an error, slt-field is a div
+   around the label, the input and the text, so the text is not read as part of the name. */
+.slt-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 14px; font-weight: 600; }
+.slt-field :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--aion-border-ui); border-radius: 3px; background: var(--aion-bg-input); color: var(--aion-fg-primary); font: 400 16px/1.5 var(--slt-text); }
+.slt-field input[type="search"] { -webkit-appearance: none; appearance: none; }
+.slt-field textarea { padding-block: 12px; }
+.slt-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--aion-status-error-text); }
+/* A search field: the icon and the input in a slt-search, inside the slt-field. */
+.slt-search { position: relative; display: block; }
+.slt-field .slt-search > svg { position: absolute; top: 14px; left: 14px; width: 20px; height: 20px; color: var(--aion-fg-secondary); pointer-events: none; }
+.slt-field .slt-search > input { padding-left: 44px; }
+/* Under the input, tied to it with aria-describedby: help in slt-hint, what is wrong in slt-error. */
+.slt-hint { color: var(--slt-soft); font-size: 14px; font-weight: 400; }
+/* A checkbox or radio before its words. */
+.slt-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.slt :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--slt-action); }
+.slt-check input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-content: center; box-sizing: border-box; width: 20px; height: 20px; margin: 0; border: 1px solid var(--aion-border-ui); border-radius: 3px; background: var(--aion-bg-input); cursor: pointer; }
+.slt-check input[type="radio"] { border-radius: 50%; }
+/* The tick is two slabs cut at 45 degrees. */
+.slt-check input { position: relative; overflow: hidden; }
+.slt-check input[type="checkbox"]::before, .slt-check input[type="checkbox"]::after { content: ""; position: absolute; height: 2px; background: var(--aion-gold-on-fill); opacity: 0; }
+.slt-check input[type="checkbox"]::before { top: 9.9px; left: 2.3px; width: 6.4px; transform: rotate(45deg); translate: -7px -7px; }
+.slt-check input[type="checkbox"]::after { top: 8.2px; left: 5.2px; width: 11.3px; transform: rotate(-45deg); translate: 8px -8px; }
+.slt-check input[type="checkbox"]:checked::before, .slt-check input[type="checkbox"]:checked::after { opacity: 1; translate: 0 0; }
+.slt-check input[type="radio"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--aion-gold-on-fill); scale: 0; }
+.slt-check input[type="radio"]:checked::before { scale: 1; }
+.slt-check:hover input:not(:disabled) { border-color: var(--slt-focus); box-shadow: inset 0 0 0 1px var(--slt-focus); }
+.slt-check input:checked { border-color: var(--slt-focus); background: var(--aion-gold-fill); }
+.slt-check input:disabled { border-color: var(--aion-border-divider); background: var(--aion-bg-disabled); cursor: not-allowed; }
+@media (forced-colors: active) { .slt-check input { -webkit-appearance: auto; appearance: auto; } .slt-check input[type]::before, .slt-check input[type]::after { content: none; } }
+
+.slt-table tfoot :is(th, td) { border-bottom: 0; color: var(--slt-ink); font-weight: 700; }
+/* The sorted column. Put a button in the th; the arrow says which way. */
+.slt-table th[aria-sort] :is(button, a) { padding: 0; white-space: nowrap; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.slt-table th[aria-sort]:not([aria-sort="none"]) { color: var(--slt-ink); }
+.slt-table th[aria-sort="ascending"] :is(button, a)::after { content: " \2191"; }
+.slt-table th[aria-sort="descending"] :is(button, a)::after { content: " \2193"; }
+/* Each row opens something. */
+.slt-rows tbody tr:hover { background: var(--aion-bg-hover); }
+.slt-table tr[aria-selected="true"] { background: var(--slt-selected); }
+/* An action repeats on every row, so in a table only its label is coloured. */
+.slt-table { --slt-transfer: var(--aion-bg-hover); --slt-stop: var(--aion-bg-hover); --slt-delete: var(--aion-bg-hover); }
+/* Red is readable on blue or a lighter surface only without a ground. */
+:is(.slt-blue, .slt-panel, .slt-dialog) .slt-table { --slt-delete: transparent; }
+/* Table. With slt-stack, a narrow screen shows each row as a block, and data-label names each value. Give a cell with a sentence slt-wide. */
+.slt-table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.slt-table :is(th, td) { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--slt-rule); text-align: start; }
+.slt-table :is(th, td):last-child { padding-right: 0; }
+.slt-table thead th { color: var(--slt-soft); font-size: 14px; font-weight: 600; }
+.slt-table tbody th { color: var(--slt-ink); font-weight: 600; }
+/* No specificity, so a state or a key value in a cell keeps its own colour. */
+:where(.slt-table td) { color: var(--slt-soft); }
+.slt-table .slt-amount { text-align: end; white-space: nowrap; }
+@media (max-width: 720px) {
+  .slt-stack, .slt-stack :is(tbody, tfoot) { display: block; }
+  .slt-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .slt-stack tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding-block: 16px; border-bottom: 1px solid var(--slt-rule); }
+  .slt-table.slt-stack :is(tbody th, tbody td) { padding: 0; border: 0; text-align: start; }
+  .slt-stack :is(tbody th, .slt-wide) { grid-column: 1 / -1; }
+  .slt-stack td[data-label]::before { content: attr(data-label); display: block; color: var(--slt-soft); font-size: 14px; font-weight: 400; }
+}
+
+/* In a list or table: the value that people look for, and one that is missing. */
+.slt-key { color: var(--slt-ink); font-weight: 600; }
+.slt-none { color: var(--slt-none); }
+
+/* How far something is, on a progress element beside its number. Gold while it runs; add slt-good when it is complete. */
+.slt-progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 0; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); color: var(--slt-action); }
+.slt-progress::-webkit-progress-bar { background: transparent; }
+.slt-progress::-webkit-progress-value { background-color: currentColor; }
+.slt-progress::-moz-progress-bar { background-color: currentColor; }
+/* Its front is cut at 45 degrees until it is complete. */
+.slt-progress:not(.slt-good)::-webkit-progress-value { clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.slt-progress:not(.slt-good)::-moz-progress-bar { clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+
+/* Status. Always with a word, never the colour alone. slt-now is for what is open or running, slt-info for what is planned, paused or good to know. */
+.slt-now { color: var(--slt-status-now); font-weight: 600; }
+.slt-good { color: var(--slt-status-good); font-weight: 600; }
+.slt-warning { color: var(--slt-status-warning); font-weight: 600; }
+.slt-error { color: var(--slt-status-error); font-weight: 600; }
+/* A tag makes a state or a kind visible among other text. Words in blue are links, so slt-info is always a tag. */
+.slt-tag { display: inline-block; padding: 6px 8px; border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); font: 600 14px/1 var(--slt-text); text-box: trim-both cap alphabetic; white-space: nowrap; }
+.slt-tag.slt-now { background: var(--slt-tag-now); }
+.slt-tag.slt-good { background: var(--slt-tag-good); }
+.slt-tag.slt-warning { background: var(--slt-tag-warning); }
+.slt-tag.slt-error { background: var(--slt-tag-error); }
+.slt-tag.slt-info { background: var(--slt-tag-info); color: var(--slt-info); }
+
+/* A tag that fills up as a date comes closer. --slt-share is how much of the time is gone, 0 to 100. Its words say how long is left. */
+.slt-tag.slt-filling { --slt-mark: var(--slt-ink); position: relative; isolation: isolate; overflow: hidden; color: var(--slt-ink); }
+.slt-filling::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: calc(var(--slt-share, 0) * 1%); background-color: var(--slt-mark); opacity: 0.3; forced-color-adjust: none; }
+.slt-filling.slt-info { --slt-mark: var(--slt-info); }
+.slt-filling.slt-now { --slt-mark: var(--slt-status-now); }
+.slt-filling.slt-good { --slt-mark: var(--slt-status-good); }
+.slt-filling.slt-warning { --slt-mark: var(--slt-status-warning); }
+.slt-filling.slt-error { --slt-mark: var(--slt-status-error); }
+
+/* Kinds. On a tag they colour the tag, with slt-dot only the dot, and alone the word. Blue, copper and coral look like a state, so take them last. */
+.slt-kind-teal { --slt-kind: var(--slt-teal); --slt-kind-ground: var(--slt-tag-teal); }
+.slt-kind-violet { --slt-kind: var(--slt-violet); --slt-kind-ground: var(--slt-tag-violet); }
+.slt-kind-blue { --slt-kind: var(--slt-info); --slt-kind-ground: var(--slt-tag-info); }
+.slt-kind-copper { --slt-kind: var(--slt-copper); --slt-kind-ground: var(--slt-tag-copper); }
+.slt-kind-coral { --slt-kind: var(--slt-coral); --slt-kind-ground: var(--slt-tag-coral); }
+[class*="slt-kind-"] { color: var(--slt-kind); font-weight: 600; }
+.slt-tag[class*="slt-kind-"] { background: var(--slt-kind-ground); }
+.slt-dot[class*="slt-kind-"] { color: var(--slt-ink); }
+.slt-dot[class*="slt-kind-"]::before { background-color: var(--slt-kind); }
+
+/* A small mark before a state where a tag is too much, such as in a dense list. */
+.slt-dot::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 8px; border-radius: 50%; background-color: currentColor; }
+/* Not certain or not final yet: expected, partial, draft. */
+.slt-tag.slt-tentative { padding: 5px 7px; border: 1px dashed currentColor; background: transparent; box-shadow: none; }
+/* No longer counts, such as a cancelled amount. */
+.slt-void { color: var(--slt-soft); text-decoration: line-through; }
+
+/* Separate steps, done in any order or one after another: an ol with data-done on what is done and aria-current="step" on the open one. */
+.slt-steps { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.slt-steps li { flex: 1; min-width: 0; padding-top: 8px; border-top: 6px solid var(--slt-second); color: var(--slt-soft); font-size: 14px; }
+.slt-steps li[data-done] { border-color: var(--slt-status-good); }
+.slt-steps li[data-done]::before { content: "\2713\00a0"; color: var(--slt-status-good); font-weight: 700; }
+.slt-steps li[aria-current="step"] { border-color: var(--slt-action); color: var(--slt-ink); font-weight: 600; }
+
+/* The same as plain segments, where the words stand beside them or below. Give the ol role="img" and a label with the count. */
+.slt-segments li { padding: 0; }
+.slt-segments li[data-done]::before { content: none; }
+
+/* Charts. A part takes the colour of its state or kind, or data-series 1 to 6 in order when it has neither. --slt-share is 0 to 100.
+   Use them on the page or a panel. Each has its numbers in words beside it, and role="img" with a label. */
+[data-series] { --slt-series: var(--aion-chart-1); }
+[data-series="2"] { --slt-series: var(--aion-chart-2); }
+[data-series="3"] { --slt-series: var(--aion-chart-3); }
+[data-series="4"] { --slt-series: var(--aion-chart-4); }
+[data-series="5"] { --slt-series: var(--aion-chart-5); }
+[data-series="6"] { --slt-series: var(--aion-chart-6); }
+:is(.slt-bar, .slt-columns, .slt-legend) .slt-good { --slt-series: var(--aion-status-success-fill); }
+:is(.slt-bar, .slt-columns, .slt-legend) .slt-info { --slt-series: var(--aion-blue-fill); }
+:is(.slt-bar, .slt-columns, .slt-legend) .slt-now { --slt-series: var(--aion-gold-fill); }
+:is(.slt-bar, .slt-columns, .slt-legend) .slt-warning { --slt-series: var(--aion-copper-line); }
+:is(.slt-bar, .slt-columns, .slt-legend) :is(.slt-error, .slt-over) { --slt-series: var(--aion-status-error-fill); }
+:is(.slt-bar, .slt-columns, .slt-legend) [class*="slt-kind-"] { --slt-series: var(--slt-kind); }
+/* Parts of a whole, such as a turnover against its limit: an i for each part. The empty rest is what is left. */
+.slt-bar { position: relative; display: flex; height: 40px; background: var(--slt-second); forced-color-adjust: none; }
+.slt-bar > i { box-sizing: border-box; flex: none; width: calc(var(--slt-share) * 1%); min-width: 3px; border-right: 2px solid var(--slt-field); background-color: var(--slt-series, var(--aion-chart-2)); }
+/* Past the limit, everything is one outlined red part, whatever its state. A late part stays solid red. */
+.slt-bar > .slt-over { border: 2px solid var(--slt-series); background-color: var(--slt-tag-error); }
+.slt-legend .slt-over::before { box-sizing: border-box; border: 2px solid var(--slt-series); background-color: var(--slt-tag-error); }
+/* Where the limit is, once the whole has gone over it. data-label names it above the line. */
+.slt-bar > .slt-limit { position: absolute; inset: -6px auto -6px calc(var(--slt-share) * 1%); width: 2px; min-width: 0; border: 0; background-color: var(--slt-ink); box-shadow: 0 0 0 2px var(--slt-field); }
+.slt-bar:has(> .slt-limit[data-label]) { margin-top: 24px; }
+.slt-limit[data-label]::after { content: attr(data-label); position: absolute; right: 0; bottom: calc(100% + 4px); color: var(--slt-ink); font: 600 14px/1.2 var(--slt-text); white-space: nowrap; }
+/* Values side by side, such as months: an ol with a li for each. In it the value in a b, an i for each part, and the name in a span. */
+.slt-columns { display: flex; align-items: flex-end; gap: clamp(2px, 1.5%, 12px); margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
+.slt-columns li { flex: 1; min-width: 0; color: var(--slt-soft); }
+.slt-columns b { display: block; margin-bottom: 4px; color: var(--slt-ink); font-weight: 600; }
+.slt-columns i { display: block; box-sizing: border-box; height: calc(var(--slt-share) * var(--slt-chart-height, 140px) / 100); min-height: 3px; border-bottom: 2px solid var(--slt-field); background-color: var(--slt-series, var(--aion-chart-2)); forced-color-adjust: none; }
+.slt-columns span { display: block; padding-top: 4px; border-top: 1px solid var(--slt-rule); }
+.slt-columns li[aria-current] { --slt-series: var(--aion-gold-fill); }
+.slt-columns li[aria-current] span { color: var(--slt-ink); font-weight: 600; }
+/* A course over time: an svg with a polyline for each series and a line for each level, stretched to the width. Its names stand in a slt-axis below. */
+.slt-lines { display: block; width: 100%; height: var(--slt-chart-height, 140px); overflow: visible; forced-color-adjust: none; }
+.slt-lines :is(polyline, line) { fill: none; stroke: var(--slt-rule); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.slt-lines polyline { stroke: var(--slt-series, var(--aion-chart-2)); stroke-width: 2.5px; stroke-linejoin: round; }
+.slt-axis { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; color: var(--slt-soft); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* What each colour stands for: a ul. */
+.slt-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; color: var(--slt-soft); font-size: 14px; }
+.slt-legend li { color: var(--slt-soft); font-weight: 400; }
+.slt-legend li::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-inline-end: 8px; background-color: var(--slt-series, var(--aion-chart-2)); vertical-align: calc(0.5cap - 6px); forced-color-adjust: none; }
+
+/* Names and values: a dl with a div around each pair. */
+.slt-facts { display: grid; gap: 8px; margin: 0; font-variant-numeric: tabular-nums; }
+.slt-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.slt-facts dt { color: var(--slt-soft); }
+.slt-facts dd { margin: 0; font-weight: 600; }
+
+/* A message in the page. Add slt-info, slt-good, slt-warning or slt-error; its strong and its icon take that colour. */
+.slt-notice { --slt-field: var(--aion-bg-raised); --slt-mark: var(--slt-ink); padding: 14px 16px; border-radius: 3px; background: var(--slt-field); color: var(--slt-ink); font-weight: 400; }
+.slt-notice.slt-info { --slt-field: var(--slt-tag-info); --slt-mark: var(--slt-info); }
+.slt-blue .slt-notice.slt-info { --slt-field: var(--aion-bg-raised); }
+.slt-notice.slt-good { --slt-field: var(--slt-tag-good); --slt-mark: var(--slt-status-good); }
+.slt-notice.slt-warning { --slt-field: var(--slt-tag-warning); --slt-mark: var(--slt-status-warning); }
+.slt-notice.slt-error { --slt-field: var(--slt-tag-error); --slt-mark: var(--slt-status-error); }
+.slt-notice:is(.slt-info, .slt-good, .slt-warning, .slt-error) { color: var(--slt-ink); font-weight: 400; }
+.slt-notice > :is(strong, svg), .slt-notice > p > strong { color: var(--slt-mark); }
+
+/* What lies over the page: slt-dialog on a dialog element, slt-float on a menu, a tooltip or a short message. */
+.slt-dialog, .slt-float { --slt-field: var(--aion-bg-popover); box-sizing: border-box; border: 1px solid transparent; border-radius: 3px; background: var(--slt-field); color: var(--slt-ink); box-shadow: 0 0 1px var(--aion-shadow), 0 1px 3px var(--aion-shadow), 0 10px 28px -6px var(--aion-shadow); }
+.slt-dialog { width: min(480px, calc(100% - 32px)); padding: 24px; }
+.slt-dialog::backdrop { background: var(--aion-bg-scrim); }
+.slt-float { width: fit-content; max-width: min(360px, calc(100vw - 32px)); padding: 12px 16px; }
+/* Unsaved changes: with slt-float, as the last thing in the form. It stays in sight at the bottom while the form scrolls. Show it only while something is unsaved. */
+.slt-float.slt-unsaved { position: sticky; z-index: 4; bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: auto; max-width: none; margin-top: 16px; padding: 12px 12px 12px 20px; }
+.slt-unsaved > :first-child { margin: 0 auto 0 0; font-weight: 600; }
+@media (max-width: 480px) {
+  .slt-float.slt-unsaved { bottom: 8px; padding: 12px; }
+  .slt-unsaved > :first-child { flex-basis: 100%; }
+  .slt-unsaved > :is(.slt-action, .slt-second) { flex: 1; }
+}
+/* What a press on a picture does: the picture and a slt-float slt-label in a link or button with slt-picture. */
+.slt-picture { position: relative; display: block; padding: 0; border: 0; background: transparent; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+.slt-picture > img { display: block; width: 100%; height: auto; }
+.slt-float.slt-label { position: absolute; bottom: 8px; left: 8px; max-width: calc(100% - 16px); padding: 11px 12px; font: 600 14px/1 var(--slt-text); text-box: trim-both cap alphabetic; }
+.slt-label > svg { display: inline-block; width: 16px; height: 16px; margin: -3px 8px -3px 0; vertical-align: calc(0.5cap - 5px); color: var(--slt-link); }
+.slt-picture:is(:hover, :focus-visible) .slt-label { background: var(--slt-transfer-hover); color: var(--slt-transfer-hover-ink); }
+.slt-picture:is(:hover, :focus-visible) .slt-label > svg { color: inherit; }
+/* The buttons at the end of a dialog or form. The safe one comes first. */
+.slt-end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+/* Details that open: a details element with a summary. */
+.slt-disclosure > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; list-style: none; cursor: pointer; }
+.slt-disclosure > summary::-webkit-details-marker { display: none; }
+.slt-disclosure > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin-inline: 3px 2px; border: solid var(--slt-soft); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.slt-disclosure[open] > summary::before { border-color: var(--slt-focus); transform: rotate(45deg); }
+
+/* The place of something that is still loading. Give it the size of what comes. */
+.slt-loading { min-height: 1em; border-radius: 3px; background: var(--slt-second); box-shadow: inset 0 0 0 1px var(--slt-second-ring); }
+
+/* Code, paths and commands. */
+.slt :is(code, pre, kbd) { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; }
+.slt pre { margin: 12px 0 0; padding: 16px 20px; overflow-x: auto; border: 0; border-radius: 3px; background: var(--aion-bg-input); color: var(--slt-ink); line-height: 1.6; }
+/* Code to copy: the pre and its button. The code scrolls beside the button, never under it. */
+.slt-code { display: flex; align-items: flex-start; min-width: 0; margin-top: 12px; border-radius: 3px; background: var(--aion-bg-input); color: var(--slt-ink); }
+.slt-code > pre { flex: 1; min-width: 0; margin: 0; }
+.slt-code > .slt-second { flex: none; margin: 10px; }
+.slt kbd { padding: 2px 6px; border-radius: 3px; background: var(--slt-second); }
+
+/* A sheet for a short errand: slt-tray beside slt-dialog. It covers the page from below and leaves a strip of it visible. */
+.slt-dialog.slt-tray { width: 100%; max-width: none; max-height: calc(100dvh - 48px); margin: auto 0 0; padding: 28px max(24px, 50% - 280px); border: 0; border-radius: 0; clip-path: polygon(0 0, calc(100% - 44px) 0, 100% 44px, 100% 100%, 0 100%); }
+
+/* Two slabs as a sign, on an empty span with aria-hidden before the words. Only work() shows them alone in a button. slt-running: work goes on. slt-done: it has succeeded. */
+.slt-running, .slt-done { --slt-slab-a: var(--aion-blue-fill); --slt-slab-b: var(--aion-gold-line); position: relative; display: inline-block; flex: none; width: 24px; height: 24px; overflow: hidden; vertical-align: middle; }
+:is(.slt-action, .slt-second, .slt-gold, .slt-inverted) :is(.slt-running, .slt-done) { --slt-slab-a: currentColor; --slt-slab-b: currentColor; }
+:is(.slt-running, .slt-done)::before, :is(.slt-running, .slt-done)::after { content: ""; position: absolute; inset: 0; background: var(--slt-slab-a); forced-color-adjust: none; }
+.slt-running::before { clip-path: polygon(45.8% 12.5%, 70.8% 12.5%, 25% 58.3%, 25% 33.3%); }
+.slt-running::after { background: var(--slt-slab-b); clip-path: polygon(75% 41.7%, 75% 66.7%, 54.2% 87.5%, 29.2% 87.5%); }
+.slt-done::before { background: currentColor; clip-path: polygon(12.5% 52.5%, 23% 42%, 48% 67%, 37.5% 77.5%); }
+.slt-done::after { background: currentColor; clip-path: polygon(37.5% 77.5%, 37.5% 56.5%, 77% 17%, 87.5% 27.5%); }
+
+/* The line under the chosen one belongs to the group, so that it can run to the next. */
+@supports (anchor-scope: --slt-chosen) {
+  .slt-choices, .slt-menu { position: relative; anchor-scope: --slt-chosen; }
+  .slt-choices > :is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])), .slt-menu a[aria-current] { anchor-name: --slt-chosen; }
+  .slt-choices > .slt-second:not(:disabled):is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--slt-second-ring); }
+  .slt-menu a[aria-current] { box-shadow: none; }
+  /* Two lines on top of each other. One is fast at its left end and one at its right end, so together they stretch towards the new place. */
+  :is(.slt-choices, .slt-menu)::before, :is(.slt-choices, .slt-menu)::after { content: ""; position: absolute; position-anchor: --slt-chosen; left: anchor(left); right: anchor(right); bottom: anchor(bottom); height: 3px; background: var(--slt-focus); pointer-events: none; }
+  /* Where several are chosen, each keeps its own line. */
+  .slt-choices:has(> [aria-pressed="true"] ~ [aria-pressed="true"])::before, .slt-choices:has(> [aria-pressed="true"] ~ [aria-pressed="true"])::after { content: none; }
+  .slt-choices:has(> [aria-pressed="true"] ~ [aria-pressed="true"]) > .slt-second:not(:disabled)[aria-pressed="true"] { box-shadow: inset 0 -3px var(--slt-focus), inset 0 0 0 1px var(--slt-second-ring); }
+}
+
+/* The large word as letters: a span with aria-hidden, in it a span for each word and in that a span for each letter. */
+.slt-grow > span > span { display: inline-block; white-space: nowrap; }
+.slt-grow > span > span > span { display: inline-block; transform-origin: 50% 87%; }
+
+/* ---- Movement ----
+   All of it stands below, and none of it is needed: without it each part is at once what it becomes at the end.
+   What the movements mean and when to use them is in the motion guide. What needs a script is in slt-motion.js. */
+@property --slt-cut-corner { syntax: '<length>'; inherits: true; initial-value: 10px; }
+@property --slt-shade { syntax: '<color>'; inherits: false; initial-value: transparent; }
+/* Pressed: the cuts of the gold button close, and the others get a firm edge. */
+.slt-action:not(:disabled):active { --slt-cut-corner: 0px; }
+.slt-second:not(:disabled, [aria-pressed="true"], .slt-grip):active { box-shadow: inset 0 0 0 2px currentColor; }
+/* work() and roll() in slt-motion.js draw on a cover. What is under it keeps its place and its text, and only turns invisible. */
+:where([data-slt-covered]) { position: relative; }
+[data-slt-covered]:has(> [data-slt-cover]) { -webkit-text-fill-color: transparent; }
+:is(.slt-action, .slt-second)[data-slt-covered]:has(> [data-slt-cover]) { text-decoration: none; }
+[data-slt-covered]:has(> [data-slt-cover]) > :not([data-slt-cover]) { visibility: hidden; }
+[data-slt-cover] { position: absolute; top: 0; left: 0; width: max-content; white-space: pre; pointer-events: none; -webkit-text-fill-color: currentColor; }
+[data-slt-cover] > [data-slt-now]::before { content: attr(data-slt-now); display: inline-block; }
+[data-slt-cover] > [data-slt-was] { position: relative; display: inline-block; overflow: clip; margin-block: -0.14em; padding-block: 0.14em; }
+[data-slt-cover] > [data-slt-was]::after { content: attr(data-slt-was); position: absolute; top: 0.14em; left: 0; width: 100%; text-align: center; }
+:is(.slt-action, .slt-second) > [data-slt-cover] { inset: -1px; width: auto; overflow: hidden; }
+:is(.slt-action, .slt-second) > [data-slt-cover] > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+[data-slt-cover] > span > [data-slt-now] { text-box: trim-both cap alphabetic; }
+[data-slt-cover] > span > [data-slt-now]::before { content: attr(data-slt-now); }
+@media (forced-colors: active) { [data-slt-cover] { background: Canvas; } }
+/* Words that are being written over, see rewrite() in slt-motion.js. */
+::highlight(slt-turning) { color: var(--slt-status-now); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Bite: a button answers the pointer. */
+  .slt-action, .slt-second, .slt-links a { transition: --slt-cut-corner var(--slt-motion-hover) var(--slt-ease-out), --slt-shade var(--slt-motion-hover) var(--slt-ease-out), background-color var(--slt-motion-hover) var(--slt-ease-out), border-color var(--slt-motion-hover) var(--slt-ease-out), color var(--slt-motion-hover) var(--slt-ease-out), box-shadow var(--slt-motion-hover) var(--slt-ease-out); }
+  :is(.slt-action, .slt-second):active { transition-duration: calc(var(--slt-motion-hover) / 2); }
+  .slt-menu a { transition: color var(--slt-motion-feedback) var(--slt-ease-out); }
+
+  /* Runner: the line runs to the next choice. Only after a click or a key, so that it stays put when the page is laid out again. */
+  :is(.slt-choices, .slt-menu)::before { transition: left var(--slt-fast, 0s) var(--slt-ease-out), right var(--slt-slow, 0s) var(--slt-ease-out); }
+  :is(.slt-choices, .slt-menu)::after { transition: left var(--slt-slow, 0s) var(--slt-ease-out), right var(--slt-fast, 0s) var(--slt-ease-out); }
+  :is(.slt-choices, .slt-menu):is(:hover, :focus-within) { --slt-fast: var(--slt-motion-hover); --slt-slow: 400ms; }
+
+  /* Join: the two slabs of the tick slide in and meet. */
+  .slt-check input { transition: background-color var(--slt-motion-feedback) var(--slt-ease-out), border-color var(--slt-motion-feedback) var(--slt-ease-out); }
+  .slt-check input::before, .slt-check input::after { transition: translate var(--slt-motion-feedback) var(--slt-ease-out), scale var(--slt-motion-feedback) var(--slt-ease-out), opacity 80ms linear; }
+  .slt-check input:checked::before, .slt-check input:checked::after { transition-duration: 260ms, 260ms, 60ms; }
+
+  /* Shunt: two slabs pass each other like wagons while work goes on, and Join once it has succeeded. */
+  .slt-running::before { --slt-way: 1; }
+  .slt-running::after { --slt-way: -1; }
+  /* The slabs arrive first and stand still for a moment. Only then do they begin to pass each other, from where they stand. */
+  .slt-running::before, .slt-running::after { transition: transform 400ms var(--slt-ease-out) 120ms; animation: slt-shunt 620ms var(--slt-ease-move) 600ms infinite alternate; }
+  @starting-style { .slt-running::before, .slt-running::after { transform: translate(calc(100% * var(--slt-way)), calc(-100% * var(--slt-way))); } }
+  .slt-done::before { --slt-from: -60% -60%; }
+  .slt-done::after { --slt-from: 90% -90%; }
+  .slt-done::before, .slt-done::after { animation: slt-join var(--slt-motion-disclosure) var(--slt-ease-out) 120ms backwards; }
+  /* In a button they arrive with their place on the line, see work() in slt-motion.js. */
+  [data-slt-cover] .slt-running::before, [data-slt-cover] .slt-running::after { transition: none; animation-delay: 260ms; }
+  [data-slt-cover] .slt-done::before, [data-slt-cover] .slt-done::after { animation: none; }
+  .slt-progress::-webkit-progress-value { transition: inline-size var(--slt-motion-disclosure) var(--slt-ease-out), background-color var(--slt-motion-disclosure) linear; }
+  .slt-progress::-moz-progress-bar { transition: inline-size var(--slt-motion-disclosure) var(--slt-ease-out), background-color var(--slt-motion-disclosure) linear; }
+
+  /* Seam: the answer is one piece that slides out from under its question, and what is below rides on its edge. It closes the same way. */
+  .slt-disclosure { --slt-seam: 420ms cubic-bezier(.45, 0, .1, 1); interpolate-size: allow-keywords; }
+  .slt-disclosure > summary::before { transition: transform var(--slt-seam), border-color var(--slt-seam); }
+  .slt-disclosure::details-content { height: 0; overflow: clip; align-content: unsafe end; transition: height var(--slt-seam), content-visibility 420ms allow-discrete; }
+  .slt-disclosure[open]::details-content { height: auto; overflow: visible; transition: height var(--slt-seam), content-visibility 420ms allow-discrete, overflow 0s 420ms allow-discrete; }
+
+  /* Dock: what lies over the page slides in on the 45 degree line, and leaves the same way in half the time. */
+  .slt-dialog { --slt-from: -56px 56px; }
+  .slt-float { --slt-from: 14px -14px; }
+  .slt-float:is([role="status"], [role="alert"]) { --slt-from: -40px 40px; }
+  .slt-dialog.slt-tray { --slt-from: 0 100%; }
+  :is(dialog, [role="dialog"], [role="alertdialog"]).slt-dialog, .slt-float:is([role], [popover]) { transition: translate var(--slt-motion-disclosure) var(--slt-ease-out), opacity 80ms linear, display var(--slt-motion-disclosure) allow-discrete, overlay var(--slt-motion-disclosure) allow-discrete; }
+  @starting-style { :is(dialog, [role="dialog"], [role="alertdialog"]).slt-dialog, .slt-float:is([role], [popover]) { translate: var(--slt-from); opacity: 0; } }
+  dialog.slt-dialog:not([open]), .slt-dialog[hidden], .slt-float:is([hidden], [popover]:not(:popover-open)) { translate: var(--slt-from); opacity: 0; transition-duration: calc(var(--slt-motion-disclosure) / 2); transition-timing-function: var(--slt-ease-leave); }
+  .slt-dialog.slt-tray { opacity: 1; }
+  .slt-dialog.slt-tray[open] { transition-duration: 420ms; }
+  .slt-dialog::backdrop { transition: opacity var(--slt-motion-feedback) linear, display var(--slt-motion-disclosure) allow-discrete, overlay var(--slt-motion-disclosure) allow-discrete; }
+  .slt-dialog:not([open])::backdrop { opacity: 0; }
+  @starting-style { .slt-dialog[open]::backdrop { opacity: 0; } }
+
+  /* Openings. slt-motion.js sets data-slt-still on the html element when a visitor comes back, because nothing opens twice. */
+  /* Grow: the tall letters shoot up to their height. */
+  :root:not([data-slt-still]) .slt-grow > span > span > span { animation: slt-grow 520ms var(--slt-ease-out) calc(60ms + (var(--slt-word, 0) + var(--slt-letter, 0)) * 24ms) backwards; }
+  .slt-grow > span > span:nth-child(2) { --slt-word: 5; } .slt-grow > span > span:nth-child(n + 3) { --slt-word: 6; }
+  .slt-grow > span > span > :nth-child(2) { --slt-letter: 1; } .slt-grow > span > span > :nth-child(3) { --slt-letter: 2; } .slt-grow > span > span > :nth-child(4) { --slt-letter: 3; } .slt-grow > span > span > :nth-child(5) { --slt-letter: 4; } .slt-grow > span > span > :nth-child(6) { --slt-letter: 5; } .slt-grow > span > span > :nth-child(7) { --slt-letter: 6; } .slt-grow > span > span > :nth-child(n + 8) { --slt-letter: 7; }
+  /* Light: the stripes run through the letters to their place. */
+  :root:not([data-slt-still]) .slt-stripes.slt-light { animation: slt-light var(--slt-motion-scene) var(--slt-ease-out); }
+  /* Lock: on the svg of a mark whose parts each have --slt-from, their way in along the line in units of the drawing. slt-leaving sends them out again. */
+  .slt-lock > [style*="--slt-from"] { animation: slt-lock 560ms var(--slt-ease-out) backwards; }
+  .slt-lock > :nth-child(2) { animation-delay: 130ms; } .slt-lock > :nth-child(3) { animation-delay: 240ms; } .slt-lock > :nth-child(n + 4) { animation-delay: 380ms; }
+  .slt-lock.slt-leaving > [style*="--slt-from"] { animation: slt-unlock 280ms var(--slt-ease-leave) forwards; }
+}
+/* Switched on in the middle of a movement: it ends at once. */
+@media (prefers-reduced-motion: reduce) {
+  :is([class*="slt-"], .slt-check > input, .slt-disclosure > summary, :is(.slt-menu, .slt-links) a), :is([class*="slt-"], .slt-check > input, .slt-disclosure > summary)::before, :is([class*="slt-"], .slt-check > input)::after, .slt-disclosure::details-content, .slt-dialog::backdrop { transition: none; }
+}
+@keyframes slt-shunt { from { translate: 0 0; } to { translate: calc(-22% * var(--slt-way)) calc(22% * var(--slt-way)); } }
+@keyframes slt-join { from { translate: var(--slt-from); } }
+@keyframes slt-grow { from { transform: scaleY(.2); } }
+@keyframes slt-light { from { --slt-stripes-at: -0.6em; } }
+@keyframes slt-lock { 0% { opacity: 0; translate: var(--slt-from); } 22% { opacity: 1; } }
+@keyframes slt-unlock { 60% { opacity: 1; } 100% { opacity: 0; translate: var(--slt-from); } }
+
+/* From page to page. Where nothing of this is set, the new page is there at once.
+   Fold: the large word folds into a line and the next one rises from it, while the rest changes at once. fold() in slt-motion.js does it inside one document.
+   A website of several documents gets it with one rule in its own styles: @view-transition { navigation: auto; types: slt-page; } */
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-slt-move="fold"], :active-view-transition-type(slt-page)) h1.slt-word { view-transition-name: slt-word; }
+  :root:is([data-slt-move="fold"], :active-view-transition-type(slt-page)) header .slt-menu::after { view-transition-name: slt-line; }
+  :root:is([data-slt-move="fold"], :active-view-transition-type(slt-page)) header .slt-menu::before { visibility: hidden; }
+}
+/* The page itself takes no part in it. It stays live under the movement, so a click during it reaches what was clicked. */
+:root:is([data-slt-move], :active-view-transition-type(slt-page)) { view-transition-name: none; }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition { pointer-events: none; }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition-image-pair(*) { isolation: auto; }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition-old(*) { animation: none; mix-blend-mode: normal; }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition-new(*) { animation: none; mix-blend-mode: normal; }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition-group(slt-word) { animation-duration: 120ms; animation-timing-function: step-end; }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition-old(slt-word) { transform-origin: 50% 82%; animation: slt-fold 120ms cubic-bezier(.5, 0, .9, .5) both; }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition-new(slt-word) { transform-origin: 50% 82%; animation: slt-rise 300ms cubic-bezier(.22, 1, .36, 1) 120ms both; }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition-group(slt-line) { animation-duration: 360ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+:root:is([data-slt-move], :active-view-transition-type(slt-page))::view-transition-old(slt-line) { display: none; }
+@keyframes slt-fold { 99% { opacity: 1; transform: scaleY(.05); } 100% { opacity: 0; transform: scaleY(.05); } }
+@keyframes slt-rise { 0% { opacity: 0; transform: scaleY(.05); } 1% { opacity: 1; } }
+/* Coupling and Carry are drawn by couple() and carry() in slt-motion.js. */
+:root[data-slt-move="couple"]::view-transition-image-pair(slt-view) { overflow: clip; background-repeat: no-repeat; }
+:root[data-slt-move="carry"]::view-transition-group(*) { animation-duration: 440ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+:root[data-slt-move="carry"]::view-transition-old(*.carried) { display: none; }
+:root[data-slt-move="carry"]::view-transition-new(*.carried) { width: auto; height: 100%; }

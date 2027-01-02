@@ -1,15 +1,10 @@
-@font-face { font-family: 'Archivo'; src: url('../fonts/Archivo.woff2') format('woff2-variations'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: 'Monaspace Neon'; src: url('../fonts/MonaspaceNeon.woff2') format('woff2-variations'); font-weight: 200 800; font-display: swap; }
 
 :root {
-  --site-sans: 'Archivo', system-ui, sans-serif;
+  --site-sans: var(--slt-text);
   --site-mono: 'Monaspace Neon', ui-monospace, monospace;
-  --site-wide: 125%;
   --site-gutter: clamp(20px, 5vw, 80px);
   --site-radius: 3px;
-  --site-feedback: var(--slt-motion-feedback, 160ms);
-  --site-scene: var(--slt-motion-scene, 720ms);
-  --site-ease: var(--slt-ease-out, cubic-bezier(.22, 1, .36, 1));
   color-scheme: dark light;
   accent-color: var(--a-gold-line);
 }
@@ -19,11 +14,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* Room for the thin bar above whatever a link or the keyboard scrolls to. */
 html { scroll-padding-top: 48px; background: var(--n-editor); scrollbar-color: var(--n-border) var(--n-editor); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--n-editor); color: var(--n-text-primary); font: 400 18px/1.55 var(--site-sans); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, p, ul { margin: 0; padding: 0; }
+body { margin: 0; -webkit-font-smoothing: antialiased; }
+h3, p, ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
-a { color: inherit; }
-/* The CSS package rounds every control. Here most are cut, joined or part of a drawing, so the rest ask for it. */
+/* The CSS package rounds every control. Here many are joined or part of a drawing, so the rest ask for it. */
 button, select, input, code, pre { border-radius: 0; }
 button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
 /* The CSS package paints a region that switches scheme. The hero and the intro stack theirs as see-through layers. */
@@ -33,12 +27,11 @@ button:disabled { cursor: default; }
 [hidden] { display: none !important; }
 img { display: block; max-width: 100%; height: auto; }
 ::selection { background: var(--o-selection); }
-:focus-visible { outline: 2px solid var(--a-gold-line); outline-offset: 4px; }
-main:focus { outline: 0; }
-h2 { font-weight: 800; font-stretch: var(--site-wide); letter-spacing: -.03em; line-height: 1; text-wrap: balance; }
+/* The code field marks focus by its tab. */
+.slt main:focus-visible, .slt .code-input:focus-visible { outline: 0; }
 .icon { width: 1.1rem; height: 1.1rem; flex: none; }
-.visually-hidden, .page-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.page-status[data-visible] { position: fixed; z-index: 20; bottom: 24px; left: 50%; width: max-content; max-width: calc(100vw - 32px); height: auto; clip-path: none; transform: translateX(-50%); padding: 12px 18px; background: var(--n-widget); border: 1px solid var(--aion-status-error-solid); border-radius: var(--site-radius); font-size: 16px; white-space: normal; }
+.visually-hidden, .page-status:not([data-visible]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.page-status[data-visible] { position: fixed; z-index: 20; bottom: 24px; left: 50%; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); color: var(--slt-status-error); font-weight: 600; }
 
 /* The code colours, named by role so one tokenised text serves both schemes. */
 .t-keyword { color: var(--s-keyword); }
@@ -61,8 +54,6 @@ h2 { font-weight: 800; font-stretch: var(--site-wide); letter-spacing: -.03em; l
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) [data-only="dark"] { display: grid; } }
 @media (prefers-color-scheme: light) { :root:not([data-theme]) [data-only="light"] { display: grid; } }
 
-/* The answer to a copy: a green tick before the word. */
-.is-copied::before { content: ''; display: inline-block; width: 1em; height: 1em; margin-right: .4em; vertical-align: -.12em; background: var(--a-green); forced-color-adjust: none; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.4'%3E%3Cpath d='M2 8.6l4 4 8-9'/%3E%3C/svg%3E") center / contain no-repeat; }
 :root[data-theme="dark"] .theme-image [data-theme-asset="dark"], :root[data-theme="light"] .theme-image [data-theme-asset="light"] { display: block; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .theme-image [data-theme-asset="dark"] { display: block; } }
 @media (prefers-color-scheme: light) { :root:not([data-theme]) .theme-image [data-theme-asset="light"] { display: block; } }
@@ -80,7 +71,7 @@ html[data-theme-transition]::view-transition-new(root) {
 }
 html[data-theme-transition]::view-transition-old(root) { z-index: 0; opacity: 1; }
 html[data-theme-transition]::view-transition-new(root) { z-index: 1; clip-path: none; }
-html[data-theme-css-scene]::view-transition-new(root) { animation: theme-reveal var(--slt-motion-scene, 720ms) linear both; }
+html[data-theme-css-scene]::view-transition-new(root) { animation: theme-reveal var(--slt-motion-scene) linear both; }
 @keyframes theme-reveal {
   from { clip-path: polygon(calc(-1 * var(--site-theme-height)) 0, var(--site-theme-width) 0, var(--site-theme-width) var(--site-theme-top), calc(var(--site-theme-top) - var(--site-theme-height)) var(--site-theme-top), 0 100%, calc(-1 * var(--site-theme-height)) 100%); }
   to { clip-path: polygon(calc(-1 * var(--site-theme-height)) 0, var(--site-theme-width) 0, var(--site-theme-width) var(--site-theme-top), calc(var(--site-theme-width) + var(--site-theme-top)) var(--site-theme-top), calc(var(--site-theme-width) + var(--site-theme-height)) 100%, calc(-1 * var(--site-theme-height)) 100%); }

@@ -55,8 +55,8 @@ describe('drawing the lines', () => {
   it('keeps the height of an empty line', () => { expect(lineMarkup('')).toBe('<div class="code-line"><span> </span></div>'); });
   it('shares the strip by coloured characters, and evenly when there are none', () => {
     const shares = roleShares({ keyword: 3, string: 1 }, SHOWN_ROLES);
-    expect(shares.keyword).toEqual({ width: .75, percent: 75 }); expect(shares.string).toEqual({ width: .25, percent: 25 }); expect(shares.type).toEqual({ width: 0, percent: 0 });
-    for (const role of SHOWN_ROLES) expect(roleShares({}, SHOWN_ROLES)[role]).toEqual({ width: .125, percent: 0 });
+    expect(shares.keyword).toEqual({ width: .75, bar: 1, percent: 75 }); expect(shares.string).toEqual({ width: .25, bar: .3333, percent: 25 }); expect(shares.type).toEqual({ width: 0, bar: 0, percent: 0 });
+    for (const role of SHOWN_ROLES) expect(roleShares({}, SHOWN_ROLES)[role]).toEqual({ width: .125, bar: 0, percent: 0 });
   });
 });
 

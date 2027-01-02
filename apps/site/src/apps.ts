@@ -1,11 +1,9 @@
 import { COMMAND, MARKETPLACE, REPO } from './content.js';
 import type { Port } from './downloads.js';
 
-/** The seven accents of the palette. An app's own stays on its button. */
-export type Hue = 'blue' | 'violet' | 'green' | 'coral' | 'gold' | 'teal' | 'copper';
 /** The pictures beside the steps. Apps of one kind share a drawn one. */
-export const PICTURES = { vscode: 'blue', obsidian: 'violet', terminal: 'green', openvsx: 'coral', editor: 'coral', t3code: 'gold', ovis: 'teal', css: 'copper' } as const satisfies Record<string, Hue>;
-export type PictureId = keyof typeof PICTURES;
+export const PICTURES = ['vscode', 'obsidian', 'terminal', 'openvsx', 'editor', 't3code', 'ovis', 'css'] as const;
+export type PictureId = (typeof PICTURES)[number];
 
 export const KINDS = ['Editors', 'Terminals and tools', 'Notes and agents', 'Your own site', 'Shared formats'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -30,7 +28,8 @@ export interface App {
 
 const readme = (path: string): string => `${REPO}/blob/main/${path}`;
 const PORT_GUIDE = readme('packages/terminal/README.md'), CSS_GUIDE = readme('packages/css/README.md');
-const OPEN_VSX = 'https://open-vsx.org/extension/sltsh/aion-theme', NPM = 'https://www.npmjs.com/package/@sltsh/aion-css';
+const OPEN_VSX = 'https://open-vsx.org/extension/sltsh/aion-theme';
+export const NPM = 'https://www.npmjs.com/package/@sltsh/aion-css';
 const PICK_THEME: Step = ['Choose Aion or Aion Light under Preferences: Color Theme.'];
 const PACKAGE = 'npm install @sltsh/aion-css';
 const tinty = (system: 'base16' | 'base24'): string => `dir=~/.local/share/tinted-theming/tinty/custom-schemes/${system}

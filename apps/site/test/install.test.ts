@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { APPS, KINDS, listed, PICTURES, portGuide } from '../src/apps.js';
+import { APPS, KINDS, listed, NPM, PICTURES, portGuide } from '../src/apps.js';
 import { COMMAND, CONTENT, portRequest } from '../src/content.js';
 import { mountCopy } from '../src/copy.js';
 import { DOWNLOADS, PORTS } from '../src/downloads.js';
@@ -21,12 +21,12 @@ const pictures = Object.fromEntries(html.slice(html.indexOf('<div class="stage-v
 
 describe('where Aion is available', () => {
   it('lists every app once under its kind, each with steps and a picture to go with them', () => {
-    const shown = steps(html), choices = [...html.matchAll(/<a href="#([^"]+)" data-app="([^"]+)"/g)];
+    const shown = steps(html), choices = [...html.matchAll(/<a class="slt-second" href="#([^"]+)" data-app="([^"]+)"/g)];
     expect(choices.map((match) => match[1])).toEqual(choices.map((match) => match[2])); expect(new Set(choices.map((match) => match[1])).size).toBe(choices.length);
     expect(choices.map((match) => match[1]).sort()).toEqual(listed(PORTS).map((app) => app.id).sort()); expect(Object.keys(shown)).toEqual(listed(PORTS).map((app) => app.id));
     for (const kind of KINDS) expect(APPS.some((app) => app.kind === kind), kind).toBe(true);
-    for (const app of APPS) { expect(shown[app.id], app.id).toContain(`<h3>${app.name}</h3>`); expect(shown[app.id], app.id).toContain(`data-picture="${app.picture}"`); expect(app.steps.length, app.id).toBeGreaterThan(0); }
-    expect(Object.keys(pictures)).toEqual(Object.keys(PICTURES));
+    for (const app of APPS) { expect(shown[app.id], app.id).toContain(`<h3 class="slt-subheading">${app.name}</h3>`); expect(shown[app.id], app.id).toContain(`data-picture="${app.picture}"`); expect(app.steps.length, app.id).toBeGreaterThan(0); }
+    expect(Object.keys(pictures)).toEqual([...PICTURES]);
   });
   it('opens on VS Code, in the heading, the list, the steps and the picture alike', () => {
     expect(html).toContain('<b data-pick-name>VS Code</b>'); expect(html).toContain('data-app="vscode" data-words="visual studio code" aria-current="true"');
@@ -59,7 +59,7 @@ describe('where Aion is available', () => {
     const asked = new URL(portRequest('Zed & "co"')); expect(asked.origin + asked.pathname).toBe('https://github.com/sltsh/aion/issues/new'); expect([...asked.searchParams]).toEqual([['title', 'Port request: Zed & "co"']]);
   });
   it('shows whole windows above the steps, each a link to its app with the captures of that app', () => {
-    const windows = [...renderWindows().matchAll(/<li><a href="#([^"]+)">(.*?)<b>([^<]+)<\/b><\/a><\/li>/g)]; expect(windows.map((match) => match[1])).toEqual(['obsidian', 't3code', 'ovis']);
+    const windows = [...renderWindows().matchAll(/<li><a href="#([^"]+)">(.*?)<b class="slt-link">([^<]+)<\/b><\/a><\/li>/g)]; expect(windows.map((match) => match[1])).toEqual(['obsidian', 't3code', 'ovis']);
     for (const [, id, view, name] of windows) {
       expect(APPS.find((app) => app.id === id)?.name).toBe(name); expect(view!.match(/<img /g)).toHaveLength(2);
       for (const [image] of view!.matchAll(/<img [^>]+>/g)) { expect(pictures[id!], id).toContain(image); expect(image).toContain('alt=""'); }
@@ -71,10 +71,20 @@ describe('where Aion is available', () => {
     expect(landing({ released: false })).not.toContain(COMMAND);
     expect(landing({ released: true })).toContain(`data-text="${COMMAND}"`);
   });
-  it('colours the button of each picture with one accent of the palette, and only the button', () => {
-    const css = readFileSync(`${root}src/styles/install.css`, 'utf8');
-    for (const hue of Object.values(PICTURES)) expect(css).toContain(`[data-hue="${hue}"] { --site-fill: var(--a-${hue}-fill); --site-on: var(--a-${hue}-on-fill); }`);
-    expect(readFileSync(`${root}src/styles/pictures.css`, 'utf8')).not.toMatch(/--site-(?:hue|fill)|\.app-picture \{[^}]*background/);
+  it('makes a store gold, every download blue with its icon, and npm a place to go', () => {
+    const shown = steps(html);
+    for (const app of APPS) {
+      const page = shown[app.id]!, links = [...page.matchAll(/<a class="([^"]+)" href="([^"]+)"( download)?><svg/g)], npm = app.store?.href === NPM;
+      for (const [, name, href, download] of links) { expect(name!.includes('slt-transfer'), `${app.id} ${href}`).toBe(Boolean(download)); expect(href!.startsWith('/downloads/')).toBe(Boolean(download)); }
+      expect(page.match(/href="\/downloads\//g)?.length ?? 0, app.id).toBe(links.filter((link) => link[3]).length);
+      expect(links.filter((link) => link[1] === 'slt-action').map((link) => link[2]), app.id).toEqual(app.store && !npm ? [app.store.href] : []);
+      expect(page.includes(`<div class="slt-links"><a href="${NPM}">`), app.id).toBe(npm);
+    }
+  });
+  it('shows the kind of every app in one colour, in the list and beside its steps', () => {
+    const COLOURS = [' slt-kind-blue', ' slt-kind-teal', ' slt-kind-violet', ' slt-kind-copper', ''], shown = steps(html), list = html.slice(html.indexOf('data-picker hidden'), html.indexOf('data-stage'));
+    for (const [index, kind] of KINDS.entries()) expect(list).toContain(`<p class="slt-tag${COLOURS[index]}" id="kind-${index}">${kind}</p>`);
+    for (const app of APPS) expect(shown[app.id], app.id).toContain(`<p class="slt-tag${COLOURS[KINDS.indexOf(app.kind)]}">${app.kind}</p>`);
   });
   it('shows real captures of the apps, one per scheme, and ships every file', () => {
     const shots = Object.fromEntries(Object.entries(pictures).map(([id, item]) => [id, [...item.matchAll(/<img class="shot"[^>]* src="([^"]+)" width="(\d+)" height="(\d+)"/g)].map((match) => match.slice(1))]));
@@ -124,9 +134,9 @@ describe('copying a value', () => {
     vi.useFakeTimers();
     try {
       const h = harness(() => true); expect(h.source.disabled).toBe(false);
-      await h.click(); expect(h.writeText).toHaveBeenCalledWith(COMMAND); expect(h.source.dataset['copied']).toBe('true');
+      await h.click(); expect(h.writeText).toHaveBeenCalledWith(COMMAND); expect(h.source.dataset['done']).toBe('');
       expect(h.status.textContent).toBe(CONTENT.copy.success); expect(h.status.attrs.has('data-visible')).toBe(false);
-      vi.advanceTimersByTime(1999); expect(h.source.dataset['copied']).toBe('true'); vi.advanceTimersByTime(1); expect(h.source.dataset['copied']).toBeUndefined();
+      vi.advanceTimersByTime(1999); expect(h.source.dataset['done']).toBe(''); vi.advanceTimersByTime(1); expect(h.source.dataset['done']).toBeUndefined();
       await h.click(); h.dispose(); expect(vi.getTimerCount()).toBe(0); await h.click(); expect(h.writeText).toHaveBeenCalledTimes(2);
     } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
   });
@@ -134,9 +144,9 @@ describe('copying a value', () => {
     vi.useFakeTimers();
     try {
       const h = harness(() => true); h.view.navigator.clipboard = undefined; await h.click();
-      expect(h.helper.value).toBe(COMMAND); expect(h.helper.remove).toHaveBeenCalledOnce(); expect(h.source.dataset['copied']).toBe('true'); h.dispose();
+      expect(h.helper.value).toBe(COMMAND); expect(h.helper.remove).toHaveBeenCalledOnce(); expect(h.source.dataset['done']).toBe(''); h.dispose();
       const refused = harness(() => false); refused.writeText.mockRejectedValue(new Error('denied')); await refused.click();
-      expect(refused.source.dataset['copied']).toBeUndefined(); expect(refused.status.textContent).toBe(CONTENT.copy.failed); expect(refused.status.attrs.has('data-visible')).toBe(true); refused.dispose();
+      expect(refused.source.dataset['done']).toBeUndefined(); expect(refused.status.textContent).toBe(CONTENT.copy.failed); expect(refused.status.attrs.has('data-visible')).toBe(true); refused.dispose();
     } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
   });
 });

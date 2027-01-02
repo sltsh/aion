@@ -10,18 +10,19 @@ export const SHELL = {
   skip: 'Skip to content', navigation: 'Main', footerNavigation: 'Footer',
   github: 'Aion on GitHub', darkName: 'Aion', lightName: 'Aion Light',
   nav: [{ id: 'install', label: 'Get Aion' }, { id: 'palette', label: 'Palette' }],
-  toggle: { dark: 'Switch to dark', light: 'Switch to light' },
   footer: [{ href: REPO, label: 'GitHub', icon: 'github' }, { href: `${REPO}/blob/main/DESIGN.md`, label: 'Design notes', icon: 'notes' }],
   maker: { href: 'https://slt.sh/', label: 'SLT, slt.sh' },
-  licence: 'MIT licensed. Fonts: Archivo and Monaspace Neon, SIL OFL 1.1.',
+  name: 'Aion is Ancient Greek for an age, a span of existence.',
+  licence: 'MIT licensed. Fonts: Archivo, Big Shoulders Display and Monaspace Neon, SIL OFL 1.1.',
 } as const;
 
 export const CONTENT = {
   copy: { label: 'Copy', copied: 'Copied', success: 'Copied to clipboard', failed: 'Could not copy. Select and copy the text instead.' },
   intro: { label: 'Aion syntax colours', wordmark: 'Aion', skip: 'Any key skips', skipTouch: 'Tap to skip' },
   hero: {
-    headline: ['Your code is', 'the deepest thing', 'on the screen.'],
-    sub: 'Aion is a free dark and light theme for your editor, terminal and notes.',
+    /** The edge between the two schemes comes to rest in the last word. */
+    headline: ['Pick a', 'side'],
+    sub: 'Or take both. Aion is a free dark and light theme for your editor, terminal and notes, with CSS and Tailwind for the sites you build.',
     install: 'Install for VS Code', preview: 'Try it in your browser', apps: 'All apps',
     slider: 'Share of the hero shown in the other scheme', darkName: SHELL.darkName, lightName: SHELL.lightName,
   },
@@ -33,18 +34,18 @@ export const CONTENT = {
   },
   palette: {
     strip: 'How much of the code above each colour paints',
-    title: 'What your code is made of',
+    title: 'The colours in your code',
     lede: 'Eight colours, and how much of the code above each one paints. Click a value to copy it.',
     roles: { keyword: 'Keywords', function: 'Functions', type: 'Types', string: 'Strings', number: 'Numbers', variable: 'Variables', operator: 'Operators', comment: 'Comments' },
     neutrals: 'Backgrounds, borders and text',
     all: (count: number): string => `All ${count} colours by name`,
     copy: (name: string, scheme: string, hex: string): string => `Copy ${name} in ${scheme}, ${hex}`,
   },
-  windows: { title: 'One theme for every window' },
+  windows: { title: 'Also outside your editor' },
   install: {
     title: 'Aion for', every: 'your apps', change: 'Choose another app',
     find: 'Find your app', matches: (count: number): string => count === 1 ? '1 app' : `${count} apps`,
-    download: (name: string): string => `Download ${name}`, both: 'both themes', orDownload: (files: string): string => `Or download ${files}.`, guide: 'Full guide',
+    download: (name: string): string => `Download ${name}`, both: 'both themes', guide: 'Full guide',
     missing: 'Can’t find your app?', none: 'Nothing found for “*”', request: 'Request a port on GitHub',
   },
   scenes: {
@@ -69,12 +70,12 @@ export const CONTENT = {
     },
   },
   why: {
-    title: 'Why it exists',
-    body: 'Blue functions, green strings, violet keywords: Aion keeps the colours many people already know. Themes like that often leave comments too faint to read. In Aion you can read them. Aion Light sits on pale grey instead of white, so a full screen of code does not glare.',
+    title: 'Faint text does not ship',
+    lead: 'Select a line, search for a word, open a diff. Your code has to stay readable in all of them before a new version of Aion goes out.',
+    facts: [
+      { title: 'Colours you already know', body: 'Functions are blue, strings green, keywords violet and types gold, the way many themes do it.' },
+      { title: 'One palette for every app', body: 'Colours are defined once and generated for each app, so your terminal matches your editor.' },
+      { title: 'A light theme that is not white', body: 'Aion Light sits on pale grey, so a full screen of code does not glare.' },
+    ],
   },
-  how: {
-    title: 'How it was made',
-    body: 'Every colour is defined once and generated for each app, so they all match. A check runs on every change and stops text that is too faint to read.',
-  },
-  close: { title: 'Now put it in your editor.', name: 'Aion is Ancient Greek for an age, a span of existence.' },
 } as const;

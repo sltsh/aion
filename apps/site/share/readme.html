@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The picture at the top of the repository README, assets/readme-hero.png, at 1200 by 900. README.md says how to draw it again. -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Aion README picture</title>
+<link rel="stylesheet" href="../node_modules/@sltsh/aion-css/css/aion.css">
+<link rel="stylesheet" href="../src/brand/slt-brand.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  /* Where the edge crosses the middle of the picture. */
+  body { --at: 655px; }
+  .side { position: absolute; inset: 0; background: var(--slt-field); color: var(--slt-ink); }
+  .side + .side { clip-path: polygon(calc(var(--at) + 450px) 0, 100% 0, 100% 100%, calc(var(--at) - 450px) 100%); }
+  .side img { position: absolute; display: block; max-width: none; left: 52px; }
+  .lockup { top: 38px; height: 72px; }
+  /* The window runs off the right and the bottom, so its code is large enough to read on GitHub. */
+  .side .window { top: 414px; width: 1300px; }
+  .slt-word { position: absolute; top: 138px; left: 46px; width: max-content; font-size: 272px; white-space: nowrap; }
+  .slt-stripes { max-width: none; }
+</style>
+</head>
+<body class="slt">
+  <div class="side"><img class="lockup" src="../public/aion-lockup.webp" alt=""><h1 class="slt-word slt-stripes">Pick a side</h1><img class="window" src="../../../screenshots/vscode-dark.png" alt=""></div>
+  <div class="side" data-theme="light"><img class="lockup" src="../public/aion-lockup-light.webp" alt=""><div class="slt-word">Pick a side</div><img class="window" src="../../../screenshots/vscode-light.png" alt=""></div>
+  <script>
+    // The same stripes as on the page: gold, then blue, then the edge.
+    document.fonts.ready.then(() => {
+      const word = document.querySelector('.slt-stripes'), box = word.getBoundingClientRect(), at = parseFloat(getComputedStyle(document.body).getPropertyValue('--at'));
+      word.style.setProperty('--slt-stripes-at', `calc(${(at + 450 - box.left - box.top) / Math.SQRT2}px - .62em)`);
+      document.documentElement.dataset.ready = '';
+    });
+  </script>
+</body>
+</html>

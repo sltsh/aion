@@ -24,11 +24,13 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
   const view = doc.defaultView!, lifetime = new AbortController(), { signal } = lifetime;
   const find = <T extends HTMLElement>(selector: string): T => doc.querySelector<T>(selector)!;
   const section = find('[data-install]'), button = find<HTMLButtonElement>('[data-pick]'), name = find('[data-pick-name]');
-  const panel = find('[data-picker]'), field = find<HTMLInputElement>('[data-picker-field]'), none = find('[data-picker-none]'), stage = find('[data-stage]'), bar = find('[data-bar]');
+  const panel = find('[data-picker]'), field = find<HTMLInputElement>('[data-picker-field]'), none = find('[data-picker-none]'), stage = find('[data-stage]'), turns = find('[data-turns]'), bar = find('[data-bar]');
   const links = [...panel.querySelectorAll<HTMLAnchorElement>('a[data-app]')], kinds = [...panel.querySelectorAll<HTMLElement>('.picker-kind')];
   const pictures = [...stage.querySelectorAll<HTMLElement>('[data-shows]')];
   const scroll = (): void => section.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 
+  const settle = (): void => { for (const picture of pictures) { picture.removeAttribute('data-leaving'); picture.removeAttribute('data-arriving'); } };
+  let opened = false, turn = 0;
   const filter = (): void => {
     const typed = field.value.trim();
     let best: { link: HTMLElement; score: number } | undefined, count = 0;
@@ -44,11 +46,28 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
     none.hidden = count > 0; none.querySelector('b')!.textContent = missing; none.querySelector('a')!.href = portRequest(typed);
     if (typed) announce(count ? CONTENT.install.matches(count) : missing);
   };
+  const clear = (): void => { field.value = ''; filter(); };
+  /** Both stand in the page until the edge has crossed. Pressed again on the way, it turns round where it is. */
   const toggle = (open: boolean): void => {
-    button.setAttribute('aria-expanded', String(open)); panel.hidden = !open; stage.hidden = open;
-    field.value = ''; filter();
+    button.setAttribute('aria-expanded', String(open));
+    if (open) clear();
+    if (open === opened) return;
+    opened = open; const now = ++turn;
+    // Safari gives a pressed button no focus, and the list is about to lose it.
+    if (!open && panel.contains(doc.activeElement)) button.focus({ preventScroll: true });
+    panel.hidden = stage.hidden = false; panel.inert = !open; stage.inert = open;
+    turns.dataset['turn'] = open ? 'opening' : 'closing';
+    void panel.offsetWidth; // A list that was hidden needs its first position before it can move from there.
+    panel.toggleAttribute('data-open', open);
+    const rest = (): void => {
+      if (now !== turn) return;
+      panel.hidden = !open; stage.hidden = open; panel.inert = stage.inert = false; delete turns.dataset['turn'];
+      // A hidden picture ends its animation without saying so.
+      if (open) settle(); else clear();
+    };
+    const moving = panel.getAnimations();
+    if (moving.length) void Promise.allSettled(moving.map((one) => one.finished)).then(rest); else rest();
   };
-  const settle = (): void => { for (const picture of pictures) { picture.removeAttribute('data-leaving'); picture.removeAttribute('data-arriving'); } };
   const show = (id: string): void => {
     const link = links.find((one) => one.dataset['app'] === id)!, how = doc.getElementById(id)!;
     name.textContent = link.textContent;
@@ -57,8 +76,8 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
     const from = pictures.find((one) => one.hasAttribute('data-on'))!, to = pictures.find((one) => one.dataset['shows'] === how.dataset['picture'])!;
     if (from === to) return;
     settle(); from.removeAttribute('data-on'); to.setAttribute('data-on', '');
-    // The last picture stays underneath until the new one covers it.
-    if (!reducedMotion.matches) { from.setAttribute('data-leaving', ''); to.setAttribute('data-arriving', ''); to.addEventListener('animationend', settle, { once: true, signal }); }
+    // The last picture stays underneath until the new one covers it. Behind the list the new one is already there.
+    if (!opened && !reducedMotion.matches) { from.setAttribute('data-leaving', ''); to.setAttribute('data-arriving', ''); to.addEventListener('animationend', settle, { once: true, signal }); }
   };
   /** The list is taller than the steps, so closing it from further down would leave the heading above the screen. */
   const close = (): void => {
@@ -73,11 +92,11 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
   const follow = (): boolean => {
     const id = view.location.hash.slice(1);
     if (!links.some((link) => link.dataset['app'] === id)) return false;
-    toggle(false); show(id); return true;
+    show(id); toggle(false); return true;
   };
 
   button.addEventListener('click', () => {
-    const open = panel.hidden; toggle(open);
+    const open = !opened; toggle(open);
     if (!open) return;
     // On a touch screen the focus would bring up the keyboard over the list.
     if (view.matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true });
@@ -90,7 +109,7 @@ export function mountPicker(doc: Document, { reducedMotion, announce, arriving }
     event.preventDefault(); choose(link.hash.slice(1));
   }, { signal });
   section.addEventListener('keydown', (event) => {
-    if (panel.hidden || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+    if (!opened || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
     if (event.key === 'Escape') { event.preventDefault(); close(); return; }
     if (!panel.contains(event.target as Node)) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

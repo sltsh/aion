@@ -1,12 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SHELL } from '../src/content.js';
 import type { Hero } from '../src/hero/controller.js';
 import type { Theme, ThemeController } from '../src/theme.js';
 import { mountToggles } from '../src/toggle.js';
 
 class Button extends EventTarget {
-  dataset: Record<string, string> = {}; hidden = true; name = ''; box = { left: 100, right: 160, top: 10, bottom: 54 };
-  setAttribute(key: string, value: string) { if (key === 'aria-label') this.name = value; }
+  dataset: Record<string, string> = {}; hidden = true; checked = ''; box = { left: 100, right: 160, top: 10, bottom: 54 };
+  setAttribute(key: string, value: string) { if (key === 'aria-checked') this.checked = value; }
   contains(node: unknown) { return node === this; }
   getBoundingClientRect() { return this.box; }
   press() { this.dispatchEvent(new Event('click')); }
@@ -27,33 +26,33 @@ function harness(onScreen: boolean) {
 }
 
 describe('the scheme switch', () => {
-  it('appears with the client, shows the scheme in use and names the one it leads to', () => {
+  it('appears with the client, shows the scheme in use and is on for the light one', () => {
     const h = harness(false);
-    for (const button of [h.header, h.bar]) { expect(button.hidden).toBe(false); expect(button.dataset['state']).toBe('dark'); expect(button.name).toBe(SHELL.toggle.light); }
-    expect(h.picture.dataset['state']).toBe('dark'); expect(h.picture.hidden).toBe(false);
+    for (const button of [h.header, h.bar]) { expect(button.hidden).toBe(false); expect(button.checked).toBe('false'); }
+    expect(h.picture.checked).toBe('false'); expect(h.picture.hidden).toBe(false);
     h.bar.press(); expect(h.theme.request).toHaveBeenCalledWith('light', { scene: 'wipe' });
-    for (const face of [h.header, h.picture]) expect(face.dataset['state']).toBe('light'); expect(h.header.name).toBe(SHELL.toggle.dark); expect(h.hero.throwAcross).not.toHaveBeenCalled(); h.dispose();
+    for (const face of [h.header, h.picture]) expect(face.checked).toBe('true'); expect(h.hero.throwAcross).not.toHaveBeenCalled(); h.dispose();
   });
   it('throws the seam while the hero shows, and a second press turns it back', async () => {
     const h = harness(true);
     h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledOnce(); expect(h.theme.request).not.toHaveBeenCalled();
-    for (const face of [h.header, h.bar, h.picture]) expect(face.dataset['state'], 'the switch leaves with the seam').toBe('light');
-    h.header.press(); expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); expect(h.header.dataset['state']).toBe('dark'); await Promise.resolve(); await Promise.resolve();
+    for (const face of [h.header, h.bar, h.picture]) expect(face.checked, 'the switch leaves with the seam').toBe('true');
+    h.header.press(); expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); expect(h.header.checked).toBe('false'); await Promise.resolve(); await Promise.resolve();
     h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledTimes(2); h.dispose();
   });
   it('throws again after something else ended the first throw', async () => {
-    const h = harness(true); h.header.press(); h.hero.cancelThrow(); await new Promise((resolve) => setTimeout(resolve)); expect(h.header.dataset['state']).toBe('dark');
+    const h = harness(true); h.header.press(); h.hero.cancelThrow(); await new Promise((resolve) => setTimeout(resolve)); expect(h.header.checked).toBe('false');
     h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledTimes(2); h.dispose();
   });
   it('turns back from a throw that has arrived while the page has not, and starts afresh once it has', async () => {
     const h = harness(true), wait = () => new Promise((resolve) => setTimeout(resolve)); h.hero.throwAcross.mockImplementation(() => Promise.resolve('committed'));
-    h.header.press(); await wait(); expect(h.header.dataset['state']).toBe('light'); h.header.press();
-    expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); expect(h.header.dataset['state']).toBe('dark');
+    h.header.press(); await wait(); expect(h.header.checked).toBe('true'); h.header.press();
+    expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); expect(h.header.checked).toBe('false');
     h.header.press(); await wait(); h.theme.request('light'); h.header.press(); expect(h.hero.throwAcross).toHaveBeenCalledTimes(3); expect(h.hero.cancelThrow).toHaveBeenCalledOnce(); h.dispose();
   });
   it('answers the next press when a throw changes the page at once', async () => {
     const h = harness(true); h.hero.throwAcross.mockImplementation(() => { h.theme.request(h.theme.theme === 'dark' ? 'light' : 'dark'); return Promise.resolve('committed'); });
-    for (const state of ['light', 'dark', 'light']) { h.header.press(); expect(h.header.dataset['state']).toBe(state); await new Promise((resolve) => setTimeout(resolve)); }
+    for (const state of ['light', 'dark', 'light']) { h.header.press(); expect(h.header.checked).toBe(String(state === 'light')); await new Promise((resolve) => setTimeout(resolve)); }
     expect(h.hero.cancelThrow).not.toHaveBeenCalled(); h.dispose();
   });
   it('still answers during the wipe, when the page is only a snapshot', () => {

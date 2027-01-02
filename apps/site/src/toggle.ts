@@ -1,4 +1,3 @@
-import { SHELL } from './content.js';
 import type { Hero } from './hero/controller.js';
 import type { Theme, ThemeController } from './theme.js';
 
@@ -15,8 +14,7 @@ export function mountToggles(doc: Document, theme: ThemeController, hero: Hero |
   let throwing: Promise<unknown> | undefined;
 
   const show = (scheme: Theme): void => {
-    for (const face of faces) { face.dataset['state'] = scheme; face.hidden = false; }
-    for (const button of buttons) button.setAttribute('aria-label', SHELL.toggle[other(scheme)]);
+    for (const face of faces) { face.setAttribute('aria-checked', String(scheme === 'light')); face.hidden = false; }
   };
   const settle = (): void => { throwing = undefined; show(theme.theme); };
   const press = (): void => {
